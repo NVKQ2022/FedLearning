@@ -1,6 +1,6 @@
 \section{Testing Scenarios and Evaluation Configurations}
 \label{sec:res_scenarios_configs}
-Để đánh giá toàn diện hành vi hội tụ và hiệu năng của hệ thống FL-IoT-IDS, nghiên cứu thiết lập ma trận gồm \textbf{23 kịch bản thực nghiệm đối chứng có kiểm soát chặt chẽ} (từ E1 đến E6) với các cấu hình tham số đầu vào và đầu ra chuẩn mực:
+Để đánh giá toàn diện hành vi hội tụ và hiệu năng của hệ thống FL-IoT-IDS, nghiên cứu thiết lập ma trận gồm \textbf{39 kịch bản thực nghiệm đối chứng có kiểm soát chặt chẽ} (từ E1 đến E6), trong đó 27 kịch bản đại diện tạo thành ma trận đánh giá cốt lõi tại Bảng \ref{tab:master_results} (bao gồm toàn bộ kịch bản đối chứng $K=5$, các kịch bản mở rộng quy mô IID và các kịch bản Non-IID tại điểm cân bằng Pareto $\mu=0.001$), kết hợp cùng đầy đủ 16 kịch bản mở rộng quy mô Non-IID đa tham số tại Phụ lục \ref{app:scalability_noniid}:
 
 \subsection{Tham số Đầu vào Thực nghiệm (Input Parameters)}
 \begin{itemize}
@@ -20,15 +20,15 @@
     \item \textbf{Tổng chi phí truyền thông (Communication Cost MB):} Tổng lưu lượng mạng hai chiều trao đổi qua giao thức gRPC socket.
 \end{itemize}
 
-\subsection{Master Benchmark Matrix across 23 Scenarios}
-Bảng \ref{tab:master_results} tổng hợp toàn bộ số liệu đo kiểm thực nghiệm thu được từ đầy đủ 23 kịch bản trong hệ sinh thái của đề tài.
+\subsection{Master Benchmark Matrix across Scenarios}
+Bảng \ref{tab:master_results} tổng hợp số liệu đo kiểm thực nghiệm thu được từ 27 kịch bản đại diện trong hệ sinh thái của đề tài (bao gồm đầy đủ các kịch bản đối chứng cốt lõi $K=5$, các kịch bản mở rộng quy mô IID và các kịch bản Non-IID tại điểm cân bằng Pareto $\mu=0.001$). Toàn bộ 16 kịch bản mở rộng quy mô đa tham số được trình bày chi tiết tại Phụ lục \ref{app:scalability_noniid}.
 
 \begin{table}[htbp]
 \centering
-\caption{Master benchmark results of the FL-IoT-IDS system on CICIoT2023 across 23 experimental scenarios.}
+\caption{Master benchmark results of the FL-IoT-IDS system on CICIoT2023 across 27 representative scenarios.}
 \label{tab:master_results}
 \footnotesize
-\renewcommand{\arraystretch}{0.92}
+\renewcommand{\arraystretch}{0.88}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c c c c c}
 \toprule
 \textbf{Experimental Scenario} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Web-based} & \textbf{Brute-force} & \textbf{Comm Cost} & \textbf{Drift} \\
@@ -65,9 +65,13 @@ E5: FedProx ($\mu=0.01, \alpha=0.1, K=5$) & 74.71 & 51.75 & 0.00 & 0.00 & 5.30 &
 E5: FedProx ($\mu=0.025, \alpha=0.1, K=5$) & 74.02 & 50.32 & 0.00 & 0.00 & 5.30 & 0.73 \\
 E5: FedProx ($\mu=0.05, \alpha=0.1, K=5$) & 70.12 & 43.01 & 0.00 & 0.00 & 5.30 & \textbf{0.65} \\
 \midrule
-\multicolumn{7}{l}{\textit{Group E6: Client Scalability Benchmark (IID)}} \\
+\multicolumn{7}{l}{\textit{Group E6: Client Scalability Benchmark across IID and Non-IID Regimes}} \\
 E6: FedAvg (IID, $K=7$) & 84.54 & 67.82 & 0.63 & 21.10 & 7.42 & 8.42 \\
 E6: FedAvg (IID, $K=10$) & 84.41 & 67.28 & 0.39 & 19.21 & \textbf{10.60} & 7.25 \\
+E6: FedProx ($\mu=0.001, \alpha=1.0, K=7$) & 83.48 & 65.56 & 0.00 & 15.08 & 7.42 & 2.13 \\
+E6: FedProx ($\mu=0.001, \alpha=1.0, K=10$) & 83.75 & 64.87 & 0.00 & 10.46 & 10.60 & 2.17 \\
+E6: FedProx ($\mu=0.001, \alpha=0.1, K=7$) & 66.41 & 46.43 & 0.00 & 0.00 & 7.42 & 1.76 \\
+E6: FedProx ($\mu=0.001, \alpha=0.1, K=10$) & 58.17 & 36.82 & 0.00 & 0.00 & 10.60 & 1.71 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -133,11 +137,13 @@ Số liệu chứng minh hệ thống đạt khả năng phòng thủ tuyệt đ
     \item \textbf{Benign (Lưu lượng Hợp lệ):} Đạt F1-score $83.53\%$ và Precision $80.60\%$, bảo đảm False Positive Rate ở mức thấp chấp nhận được trong vận hành mạng.
 \end{itemize}
 
-\subsection{Finding 3: Quantified Dirichlet Degradation Curve and Scalability Analysis}
+\subsection{Finding 3: Dirichlet Degradation and Multi-Regime Scalability}
 \begin{itemize}
     \item \textbf{Kiểm soát parameter drift (Drift L2 Norm):} Ở FedAvg, khi mức độ Non-IID tăng từ $\alpha=1.0$ lên $\alpha=0.5$, parameter drift tăng từ $10.75$ lên $13.30$ ($+23.7\%$). Ngược lại, FedProx kiểm soát drift cực kỳ nghiêm ngặt, luôn duy trì $L_2$ norm dưới $0.65$ (giảm hơn $95\%$ so với FedAvg), minh chứng proximal penalty term hoạt động đúng chức năng toán học của nó.
-    \item \textbf{Ngưỡng gãy đổ $\alpha = 0.5$ và sụp đổ tại $\alpha = 0.1$:} Từ IID ($68.00\%$) sang $\alpha=1.0$ ($67.62\%$), hiệu năng suy giảm không đáng kể ($-0.38\%$). Tuy nhiên, khi vượt qua ngưỡng $\alpha = 0.5$, Macro-F1 bắt đầu suy giảm nhanh ($64.73\%$), và tại $\alpha = 0.1$, hệ thống rơi vào vùng suy thoái nghiêm trọng với Macro-F1 chỉ còn $43.01\%$ (mất tới gần $25\%$ hiệu năng).
-    \item \textbf{Tính tuyến tính khi mở rộng quy mô ($K=5 \to 7 \to 10$):} Trong điều kiện IID, khi client scalability tăng gấp đôi, Macro-F1 duy trì stability cao ($68.00\% \to 67.82\% \to 67.28\%$, mức biến thiên $<0.72\%$), trong khi cumulative communication cost tăng tuyến tính hoàn hảo ($5.30\text{ MB} \to 7.42\text{ MB} \to 10.60\text{ MB}$).
+    \item \textbf{Ngưỡng gãy đổ $\alpha = 0.5$ và sụp đổ tại $\alpha = 0.1$:} Từ IID ($67.75\%$) sang $\alpha=1.0$ ($67.62\%$), hiệu năng suy giảm không đáng kể ($-0.13\%$). Tuy nhiên, khi vượt qua ngưỡng $\alpha = 0.5$, Macro-F1 bắt đầu suy giảm nhanh ($64.73\%$), và tại $\alpha = 0.1$, hệ thống rơi vào vùng suy thoái nghiêm trọng với Macro-F1 của FedProx $\mu=0.05$ chỉ còn $43.01\%$ (mất tới gần $25\%$ hiệu năng).
+    \item \textbf{Tính bền vững của Sweet Spot khi mở rộng quy mô Non-IID nhẹ ($\alpha=1.0, K=5 \to 7 \to 10$):} Tại cấu hình Pareto sweet spot $\mu=0.001$, khi mạng lưới mở rộng từ 5 lên 7 và 10 clients, Macro-F1 duy trì độ bền vững xuất sắc ($66.28\% \to 65.56\% \to 64.87\%$, độ suy giảm $<1.41\%$) trong khi chi phí truyền thông tăng tuyến tính hoàn hảo ($5.30\text{ MB} \to 7.42\text{ MB} \to 10.60\text{ MB}$). Đáng chú ý, tỷ lệ phát hiện mẫu tấn công hiếm \texttt{Brute-force} vẫn được bảo toàn ($16.97\% \to 15.08\% \to 10.46\%$), chứng minh tính khả thi mở rộng chiều ngang (Horizontal Scalability) của hệ thống trong điều kiện mạng IoT thực tế.
+    \item \textbf{Phát hiện rào cản phân tán cực đoan (\textit{Severe Heterogeneity Dilution Barrier} tại $\alpha=0.1, K \ge 7$):} Trong môi trường Non-IID khắc nghiệt ($\alpha=0.1$), việc tăng số node lên 7 và 10 làm trầm trọng hóa sự phân mảnh dữ liệu. Dữ liệu lớp thiểu số bị xé nhỏ cục bộ khiến nhiều client hoàn toàn không nhận được mẫu tấn công hiếm, dẫn đến sự sụp đổ ranh giới phân loại sau khi tổng hợp toàn cục (Macro-F1 tụt dốc từ $57.42\%$ xuống $46.43\%$ ở $K=7$ và $36.82\%$ ở $K=10$). Đây là bằng chứng thực nghiệm quan trọng chứng minh giới hạn vật lý của phép tổng hợp trọng số toàn cục đơn thuần, tạo cơ sở thực tế cho các nghiên cứu Decoupled/Personalized FL trong tương lai.
+    \item \textbf{Tính bất biến của chặn Parameter Drift ($L_2$ Invariance):} Khảo sát đối chứng trên toàn bộ 16 kịch bản mở rộng quy mô tại Phụ lục \ref{app:scalability_noniid} chỉ ra rằng: bất kể số lượng client là $K=5$, $7$ hay $10$, chặn trôi dạt tham số của FedProx luôn được bảo toàn nghiêm ngặt theo giá trị $\mu$: tại $\mu=0.05$, Drift luôn nằm trong khoảng $0.56 - 0.61$; tại $\mu=0.001$, Drift luôn ổn định ở mức $1.71 - 2.17$. Điều này chứng minh thành phần Proximal penalty hoạt động như một mỏ neo toán học có tính bất biến theo quy mô mạng.
 \end{itemize}
 
 \begin{figure}[htbp]

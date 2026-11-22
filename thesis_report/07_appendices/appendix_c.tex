@@ -1,0 +1,38 @@
+\chapter[Extended Scalability Benchmark across Non-IID Regimes]{Extended Scalability Benchmark\\across Non-IID Regimes}
+\label{app:scalability_noniid}
+
+Bảng \ref{tab:scalability_noniid_full} cung cấp số liệu đo kiểm thực nghiệm đầy đủ của 16 kịch bản mở rộng quy mô ($K=7$ và $K=10$ clients) trên hai môi trường dữ liệu Non-IID lệch nhãn Dirichlet ($\alpha=1.0$ và $\alpha=0.1$) kết hợp dải siêu tham số Proximal Penalty $\mu \in \{0.001, 0.01, 0.025, 0.05\}$.
+
+\begin{table}[H]
+\centering
+\caption{Comprehensive experimental results of 16 Non-IID scalability scenarios on CICIoT2023.}
+\label{tab:scalability_noniid_full}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c c c c c}
+\toprule
+\textbf{Experimental Scenario} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Web-based} & \textbf{Brute-force} & \textbf{Comm Cost} & \textbf{Drift} \\
+& \textbf{(\%)} & \textbf{(\%)} & \textbf{Recall (\%)} & \textbf{Recall (\%)} & \textbf{(MB)} & \textbf{L2 Norm} \\
+\midrule
+\multicolumn{7}{l}{\textit{Part 1: Mild Non-IID Scalability Benchmark ($\alpha=1.0$)}} \\
+FedProx ($\mu=0.001, \alpha=1.0, K=7$) & 83.48 & 65.56 & 0.00 & 15.08 & 7.42 & 2.13 \\
+FedProx ($\mu=0.001, \alpha=1.0, K=10$) & 83.75 & 64.87 & 0.00 & 10.46 & 10.60 & 2.17 \\
+FedProx ($\mu=0.01, \alpha=1.0, K=7$) & 81.21 & 59.75 & 0.05 & 0.00 & 7.42 & 1.00 \\
+FedProx ($\mu=0.01, \alpha=1.0, K=10$) & 81.70 & 60.54 & 0.05 & 0.00 & 10.60 & 0.99 \\
+FedProx ($\mu=0.025, \alpha=1.0, K=7$) & 78.56 & 57.00 & 0.00 & 0.00 & 7.42 & 0.75 \\
+FedProx ($\mu=0.025, \alpha=1.0, K=10$) & 79.64 & 58.33 & 0.00 & 0.00 & 10.60 & 0.77 \\
+FedProx ($\mu=0.05, \alpha=1.0, K=7$) & 76.34 & 53.49 & 0.00 & 0.00 & 7.42 & 0.58 \\
+FedProx ($\mu=0.05, \alpha=1.0, K=10$) & 76.98 & 54.84 & 0.00 & 0.00 & 10.60 & 0.61 \\
+\midrule
+\multicolumn{7}{l}{\textit{Part 2: Severe Non-IID Scalability Benchmark ($\alpha=0.1$)}} \\
+FedProx ($\mu=0.001, \alpha=0.1, K=7$) & 66.41 & 46.43 & 0.00 & 0.00 & 7.42 & 1.76 \\
+FedProx ($\mu=0.001, \alpha=0.1, K=10$) & 58.17 & 36.82 & 0.00 & 0.00 & 10.60 & 1.71 \\
+FedProx ($\mu=0.01, \alpha=0.1, K=7$) & 62.72 & 36.56 & 0.00 & 0.00 & 7.42 & 0.91 \\
+FedProx ($\mu=0.01, \alpha=0.1, K=10$) & 56.13 & 35.94 & 0.00 & 0.00 & 10.60 & 1.02 \\
+FedProx ($\mu=0.025, \alpha=0.1, K=7$) & 65.14 & 44.57 & 0.00 & 0.00 & 7.42 & 0.71 \\
+FedProx ($\mu=0.025, \alpha=0.1, K=10$) & 55.27 & 34.52 & 0.13 & 0.00 & 10.60 & 0.70 \\
+FedProx ($\mu=0.05, \alpha=0.1, K=7$) & 66.96 & 45.38 & 0.00 & 0.00 & 7.42 & 0.61 \\
+FedProx ($\mu=0.05, \alpha=0.1, K=10$) & 54.15 & 33.85 & 0.00 & 0.00 & 10.60 & 0.59 \\
+\bottomrule
+\end{tabularx}
+\end{table}
