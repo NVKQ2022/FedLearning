@@ -9,17 +9,18 @@
 \toprule
 \textbf{Parameter} & \textbf{Configuration Value} \\
 \midrule
-Model Architecture & \texttt{TabularIoTMLP} ($39 \to 128 \to 64 \to 8$) \\
-Parameter Count & $14,024$ parameters ($\approx 54.28\text{ KB}$) \\
-Optimizer & AdamW ($\beta_1 = 0.9, \beta_2 = 0.999$, weight decay $= 10^{-4}$) \\
+Model Architecture & \texttt{TabularIoTMLP} ($39 \to 128 \to 64 \to 8$, Dropout $0.2$ after hidden layers) \\
+Parameter Count & $13,896$ parameters ($55,584\text{ bytes} \approx 54.28\text{ KB}$ at FP32) \\
+Loss Function & \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, unweighted in FL E2--E6; \texttt{balanced} weights in E1) \\
+Optimizer & AdamW ($\beta_1 = 0.9, \beta_2 = 0.999$, weight decay $= 10^{-4}$, grad clip $\le 5.0$) \\
 Learning Rate ($\eta$) & $0.001$ \\
 Batch Size ($B_{\text{size}}$) & 64 \\
-Communication Rounds ($T$) & 10 rounds \\
+Communication Rounds ($T$) & 10 rounds (E1 centralized: max 12 epochs, early stopped at 11) \\
 Local Epochs ($E$) & 2 epochs \\
-FedProx Penalty ($\mu$) & $0.05$ (Standard Baseline) / $\{0.001, 0.01, 0.025, 0.05\}$ (Multi-Regime Sweeps across E2, E3, E4, E5) \\
-Train / Test Split Ratio & $70\% / 30\%$ (Global Holdout Test Set) \\
-Normalization Method & \texttt{RobustScaler} (fitted only on Train split) \\
-Communication Protocol & Google gRPC over TCP/IP sockets \\
+FedProx Penalty ($\mu$) & $\{0.001, 0.01, 0.025, 0.05\}$ across E2--E5 and scalability sweeps ($K \in \{5, 7, 10\}$) \\
+Data Split Ratio & $60\% / 10\% / 30\%$ (Train Pool $3,069,833$ / Val $511,640$ / Global Holdout Test $1,534,918$; internal client split $70\% / 10\% / 20\%$) \\
+Normalization Method & \texttt{log1p} + \texttt{RobustScaler} (fitted strictly on $60\%$ Train Pool) \\
+Software Stack & PyTorch 2.x, Flower (\texttt{flwr 1.39.0}), Google gRPC over TCP/IP sockets \\
 \bottomrule
 \end{tabularx}
 \end{table}

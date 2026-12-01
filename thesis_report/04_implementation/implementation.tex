@@ -12,30 +12,30 @@ Hệ thống được tổ chức thành 4 phân tầng kỹ thuật có kiểm 
 \end{enumerate}
 
 \subsection{Distributed System Implementation on Flower gRPC}
-Hệ thống sử dụng nền tảng Flower (phiên bản $1.13.0$) kết nối qua giao thức Google Remote Procedure Call (gRPC). Mỗi client chạy trên một tiến trình hệ điều hành riêng biệt, thiết lập kết nối TCP/IP socket thực với server tại địa chỉ port chỉ định.
+Hệ thống sử dụng nền tảng Flower (phiên bản $1.39.0$) kết nối qua giao thức Google Remote Procedure Call (gRPC). Mỗi client chạy trên một tiến trình hệ điều hành riêng biệt, thiết lập kết nối TCP/IP socket thực với server tại địa chỉ port chỉ định.
 
-Chiến lược tùy biến \texttt{AggregateCustomStrategy} được hiện thực hóa bằng cách kế thừa trực tiếp từ chiến lược cơ sở của Flower (\texttt{flwr.server.strategy.FedAvg} và \texttt{FedProx}):
+Chiến lược tùy biến \texttt{TrackingStrategyWrapper} được hiện thực hóa bằng cơ chế bọc (wrapper) quanh chiến lược chuẩn của Flower (\texttt{flwr.server.strategy.FedAvg} và \texttt{FedProx}):
 \begin{itemize}
     \item \textbf{Parameter Aggregation:} Thực hiện tính trung bình gia quyền vector trọng số gửi về từ các client hợp lệ sau mỗi communication round theo công thức (\ref{eq:fedavg_agg}).
     \item \textbf{Centralized Evaluation:} Sau mỗi round aggregation, server tự động nạp vector trọng số global model mới nhất vào một mô hình đánh giá độc lập, chạy inference trên toàn bộ $1,534,918$ mẫu của global holdout test set $30\%$. Quá trình này bảo đảm kết quả đo lường giữa các vòng là hoàn toàn nhất quán và không phụ thuộc vào dữ liệu phân mảnh của client.
-    \item \textbf{Model Checkpointing:} Hệ thống tự động theo dõi Macro-F1 toàn cục sau mỗi round; trọng số đạt đỉnh cao nhất được lưu trữ vào tệp \texttt{best\_weights.npz} để sử dụng cho việc phân tích ma trận nhầm lẫn cuối cùng.
+    \item \textbf{Model Checkpointing:} Hệ thống tự động theo dõi Macro-F1 toàn cục sau mỗi round; trọng số đạt đỉnh cao nhất được lưu trữ vào tệp \texttt{flower\_best\_weights.npz} để sử dụng cho việc phân tích ma trận nhầm lẫn cuối cùng.
 \end{itemize}
 
 \subsection{Data Preprocessing Pipeline and Leakage Control}
-Module tiền xử lý (\texttt{src/data/preprocess.py}) thực hiện tuần tự các bước:
+Module tiền xử lý (\texttt{src/data/preprocessor.py}, nạp qua proxy \texttt{src/data/preprocess.py}) thực hiện tuần tự các bước:
 \begin{enumerate}
     \item Loại bỏ các dòng chứa giá trị khuyết thiếu (NaN) hoặc giá trị vô hạn (Inf) phát sinh trong quá trình tính toán thống kê dòng mạng.
     \item Ánh xạ 33 nhãn tấn công chi tiết về 8 classes chính theo chuẩn phân loại của benchmark dataset CICIoT2023.
-    \item Áp dụng bộ chuẩn hóa \texttt{RobustScaler}: chỉ \texttt{fit} thông số trung vị và khoảng tứ phân vị trên tập $70\%$ train, triệt tiêu nguy cơ rò rỉ phân phối vào holdout test set.
+    \item Áp dụng phép biến đổi \texttt{log1p} và bộ chuẩn hóa \texttt{RobustScaler}: chỉ \texttt{fit} thông số trung vị và khoảng tứ phân vị trên tập train pool $60\%$ ($3,069,833$ mẫu), triệt tiêu nguy cơ rò rỉ phân phối vào tập validation ($10\%$) và global holdout test set ($30\%$).
 \end{enumerate}
 
 \subsection{Local Training Pipeline and FedProx In-Batch Regularization}
 Local training module (\texttt{src/training/federated\_trainer.py}) điều khiển vòng lặp PyTorch training tại từng client:
 \begin{itemize}
-    \item Sử dụng AdamW optimizer với learning rate $\eta = 10^{-3}$ và weight decay $10^{-4}$.
-    \item Đối với FedProx, loss function được bổ sung trực tiếp proximal penalty term trong mỗi batch:
+    \item Sử dụng AdamW optimizer với learning rate $\eta = 10^{-3}$, weight decay $10^{-4}$ và gradient clipping ngưỡng $\|\mathbf{g}\|_2 \le 5.0$.
+    \item Hàm mất mát tác vụ sử dụng \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, không gán class weights ở các kịch bản phân tán E2--E6; riêng Centralized Baseline E1 áp dụng trọng số cân bằng \texttt{balanced}) \cite{lin2017focal}. Đối với FedProx, loss function được bổ sung trực tiếp proximal penalty term trong mỗi batch:
     \begin{equation}
-        \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{CE}}(\hat{y}, y) + \frac{\mu}{2} \sum_{p} \|\mathbf{w}_p - \mathbf{w}_{p, \text{global}}\|_2^2
+        \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Focal}}(\hat{y}, y; \gamma=2.0) + \frac{\mu}{2} \sum_{p} \|\mathbf{w}_p - \mathbf{w}_{p, \text{global}}\|_2^2
     \end{equation}
     Gradient của proximal penalty term được lan truyền ngược tự động thông qua cơ chế Autograd của PyTorch, kéo các tham số của client không bị trôi dạt quá xa khỏi global model.
 \end{itemize}

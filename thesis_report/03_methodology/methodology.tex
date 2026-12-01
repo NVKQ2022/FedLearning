@@ -8,13 +8,13 @@
 \subsection{Controlled Empirical Benchmarking Pipeline}
 Nhằm bảo đảm tính trung thực khoa học và loại bỏ hoàn toàn hiện tượng rò rỉ dữ liệu (Data Leakage), quy trình phân chia và tiền xử lý dữ liệu được thiết kế theo 3 nguyên tắc chuẩn mực:
 \begin{enumerate}
-    \item \textbf{Phân tách Global Holdout Test Set Độc lập:} Tập dữ liệu CICIoT2023 ($5,116,391$ mẫu) được chia ngẫu nhiên thành $70\%$ tập phát triển ($3,581,473$ mẫu) và $30\%$ holdout test set ($1,534,918$ mẫu). Tập $30\%$ này được cô lập hoàn toàn, không tham gia vào quá trình local training của bất kỳ client nào, và dùng làm thước đo chuẩn duy nhất để đánh giá global model sau mỗi communication round.
-    \item \textbf{Chuẩn hóa không rò rỉ tri thức (Leakage-Free Normalization):} Phép biến đổi chuẩn hóa \texttt{RobustScaler} (sử dụng trung vị và khoảng tứ phân vị IQR để loại trừ ảnh hưởng của giá trị ngoại lai) chỉ được \texttt{fit} trên tập dữ liệu $70\%$ huấn luyện, sau đó áp dụng phép chuyển đổi \texttt{transform} một chiều lên holdout test set.
-    \item \textbf{Centralized Upper-bound Baseline:} Thiết lập kịch bản E1 huấn luyện mô hình tập trung trên toàn bộ $70\%$ dữ liệu với cùng kiến trúc \texttt{TabularIoTMLP} để xác định trần hiệu năng lý thuyết tối đa mà kiến trúc này có thể đạt được khi không có sự cản trở của môi trường phân tán.
+    \item \textbf{Phân tách Global Holdout Test Set Độc lập:} Tập dữ liệu CICIoT2023 ($5,116,391$ mẫu) được chia phân tầng (stratified) thành $70\%$ tập phát triển ($3,581,473$ mẫu, gồm $60\%$ tập train pool $3,069,833$ mẫu và $10\%$ tập server validation $511,640$ mẫu) cùng $30\%$ global holdout test set ($1,534,918$ mẫu). Tập $30\%$ này được cô lập hoàn toàn, không tham gia vào quá trình local training của bất kỳ client nào, và dùng làm thước đo chuẩn duy nhất để đánh giá global model sau mỗi communication round.
+    \item \textbf{Chuẩn hóa không rò rỉ tri thức (Leakage-Free Normalization):} Phép biến đổi \texttt{log1p} kết hợp bộ chuẩn hóa \texttt{RobustScaler} (sử dụng trung vị và khoảng tứ phân vị IQR để loại trừ ảnh hưởng của giá trị ngoại lai) chỉ được \texttt{fit} trên tập train pool $60\%$ ($3,069,833$ mẫu), sau đó áp dụng phép chuyển đổi \texttt{transform} một chiều lên validation và global holdout test set.
+    \item \textbf{Centralized Upper-bound Baseline:} Thiết lập kịch bản E1 huấn luyện mô hình tập trung trên tập $60\%$ train pool ($3,069,833$ mẫu) kết hợp $10\%$ validation ($511,640$ mẫu) với cùng kiến trúc \texttt{TabularIoTMLP} để xác định trần hiệu năng lý thuyết tối đa mà kiến trúc này có thể đạt được khi không có sự cản trở của môi trường phân tán.
 \end{enumerate}
 
 \subsection{Data Partitioning Strategies}
-Tập $70\%$ dữ liệu huấn luyện được phân chia cho $K$ client theo hai chiến lược:
+Tập $60\%$ train pool ($3,069,833$ mẫu) được phân chia cho $K$ client theo hai chiến lược (tại mỗi client, dữ liệu cục bộ tiếp tục được chia nội bộ theo tỷ lệ $70\%$ local train / $10\%$ local validation / $20\%$ local test):
 \begin{itemize}
     \item \textbf{Phân vùng IID (Stratified Random Sampling):} Dữ liệu của từng lớp được xáo trộn ngẫu nhiên và phân bổ đồng đều theo tỷ lệ mẫu vào $K$ clients, bảo đảm phân phối xác suất tiên nghiệm của nhãn $P_k(y)$ tại mọi client là tương đương nhau.
     \item \textbf{Phân vùng Dirichlet Non-IID:} Sử dụng phân phối Dirichlet $\text{Dir}(\alpha)$ trên từng nhãn với các mức tham số $\alpha \in \{1.0, 0.5, 0.1\}$. Khi $\alpha = 0.1$, hiện tượng phân cực nhãn xảy ra cực đoan, mô phỏng chính xác các mạng con IoT chuyên biệt trong thực tế.
@@ -25,9 +25,9 @@ Mô hình \texttt{TabularIoTMLP} được thiết kế tối ưu hóa cho dữ l
 \begin{itemize}
     \item \textbf{Input Layer:} Tiếp nhận feature vector kích thước $39$.
     \item \textbf{Hidden Layer 1:} Kết nối tuyến tính $\text{Linear}(39, 128)$, hàm kích hoạt $\text{ReLU}$, kết hợp tầng điều hòa $\text{Dropout}(0.2)$ chống overfitting.
-    \item \textbf{Hidden Layer 2:} Kết nối tuyến tính $\text{Linear}(128, 64)$, hàm kích hoạt $\text{ReLU}$.
+    \item \textbf{Hidden Layer 2:} Kết nối tuyến tính $\text{Linear}(128, 64)$, hàm kích hoạt $\text{ReLU}$, kết hợp tầng điều hòa $\text{Dropout}(0.2)$.
     \item \textbf{Output Classifier Head:} Kết nối tuyến tính $\text{Linear}(64, 8)$ đưa ra điểm số logit cho 8 classes tấn công.
-    \item \textbf{Kích thước mô hình:} Tổng số tham số có thể huấn luyện là $14,024$ tham số (tương đương $\approx 54.28\text{ KB}$ ở định dạng FP32), bảo đảm truyền tải siêu nhẹ qua mạng IoT biên.
+    \item \textbf{Kích thước mô hình:} Tổng số tham số có thể huấn luyện là $13,896$ tham số (tương đương $55,584\text{ bytes} \approx 54.28\text{ KB}$ ở định dạng FP32), bảo đảm truyền tải siêu nhẹ qua mạng IoT biên.
 \end{itemize}
 
 \subsection{Multi-Dimensional Evaluation Criteria}
@@ -53,15 +53,15 @@ Nhằm hiện thực hóa giải thuật và xây dựng hệ thống đo kiểm
 Hệ thống tận dụng sức mạnh của 3 công nghệ nền tảng:
 \begin{enumerate}
     \item \textbf{PyTorch 2.x Engine:} Đảm nhiệm việc xây dựng kiến trúc mạng \texttt{TabularIoTMLP}, quản lý bộ nhớ tensor trên CPU/GPU, và tính toán đạo hàm tự động qua cơ chế Autograd.
-    \item \textbf{Flower Framework (flwr 1.13.0):} Cung cấp cấu trúc điều phối Federated Learning phân tán, quản lý giao thức bắt tay giữa server và client, và các interface chiến lược cơ sở (\texttt{flwr.server.strategy.FedAvg}, \texttt{flwr.server.strategy.FedProx}).
+    \item \textbf{Flower Framework (flwr 1.39.0):} Cung cấp cấu trúc điều phối Federated Learning phân tán, quản lý giao thức bắt tay giữa server và client, và các interface chiến lược cơ sở (\texttt{flwr.server.strategy.FedAvg}, \texttt{flwr.server.strategy.FedProx}).
     \item \textbf{Google gRPC:} Đóng vai trò lớp truyền thông (Transport Layer), thực hiện đóng gói và truyền tải các tensor trọng số mô hình qua socket TCP/IP thực giữa các tiến trình hệ điều hành độc lập.
 \end{enumerate}
 
 \subsection{Các Module Phần mềm Tự Phát triển (What Was Developed)}
 Đề tài đã thiết kế và phát triển toàn bộ hệ thống mã nguồn phục vụ đo kiểm chuyên biệt trong thư mục \texttt{src/}:
 \begin{enumerate}
-    \item \textbf{Chiến lược Aggregation Tùy biến (\texttt{AggregateCustomStrategy}):} Mở rộng từ lớp cơ sở của Flower để tích hợp hai tính năng then chốt: (i) Tự động đo đạc khoảng cách trôi tham số parameter drift ($L_2$ norm) sau mỗi vòng aggregation; (ii) Thực hiện Centralized Server Evaluation định kỳ trên $1.53$ triệu mẫu holdout test set và tự động checkpointing trọng số mô hình đạt Macro-F1 cao nhất.
-    \item \textbf{Module Tiền Xử lý và Phân vùng Không Rò rỉ (\texttt{DirichletPartitioner}):} Hiện thực hóa thuật toán phân vùng Dirichlet nhiều chiều trên nhãn lớp, lưu trữ file ánh xạ chỉ số mẫu (\texttt{partition\_indices.json}) bảo đảm tính tái lập thực nghiệm $100\%$.
-    \item \textbf{Module Huấn luyện Cục bộ FedProx (\texttt{FederatedTrainer}):} Tích hợp trực tiếp proximal penalty loss $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ vào hàm mất mát Cross-Entropy trong từng mini-batch, cho phép điều hòa độ dịch chuyển tham số cục bộ.
-    \item \textbf{Bộ Điều phối Đa Tiến trình Tự động hóa (\texttt{run\_grpc.py}):} Tự động khởi tạo tiến trình server và $K$ tiến trình client độc lập, đồng bộ hóa chu kỳ huấn luyện và xuất nhật ký đo kiểm định lượng ra các tệp \texttt{metrics.json}.
+    \item \textbf{Chiến lược Aggregation Tùy biến (\texttt{TrackingStrategyWrapper}):} Mở rộng bọc quanh chiến lược chuẩn của Flower để tích hợp hai tính năng then chốt: (i) Tự động đo đạc khoảng cách trôi tham số parameter drift ($L_2$ norm) và chi phí truyền thông tích lũy sau mỗi vòng aggregation; (ii) Thực hiện Centralized Server Evaluation định kỳ trên $1.53$ triệu mẫu holdout test set và tự động checkpointing trọng số mô hình đạt Macro-F1 cao nhất.
+    \item \textbf{Module Tiền Xử lý và Phân vùng Dữ liệu (\texttt{DirichletNonIID\-Partitioner}):} Hiện thực hóa thuật toán phân vùng Dirichlet nhiều chiều trên nhãn lớp kết hợp hạt giống ngẫu nhiên cố định (\texttt{seed=42}), xuất dữ liệu cô lập ra từng thư mục client (\texttt{client\_i/\allowbreak{}partition.npz}) bảo đảm tính tái lập thực nghiệm $100\%$.
+    \item \textbf{Module Huấn luyện Cục bộ FedProx (\texttt{FederatedClient\-Trainer}):} Tích hợp trực tiếp proximal penalty loss $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ vào hàm mất mát \texttt{MultiClass\-FocalLoss} ($\gamma = 2.0$) \cite{lin2017focal} cùng gradient clipping ($\|\mathbf{g}\|_2 \le 5.0$) trong từng mini-batch, cho phép điều hòa độ dịch chuyển tham số cục bộ.
+    \item \textbf{Bộ Điều phối Đa Tiến trình Tự động hóa (\texttt{run\_grpc.py} và \texttt{grpc\_runner.py}):} Tự động khởi tạo tiến trình server và $K$ tiến trình client độc lập, đồng bộ hóa chu kỳ huấn luyện và xuất nhật ký đo kiểm định lượng ra các tệp \texttt{metrics.json}.
 \end{enumerate}

@@ -48,6 +48,7 @@ REQUIRED_SECTIONS=(
     "06_conclusions/conclusions.tex"
     "07_appendices/appendix_a.tex"
     "07_appendices/appendix_b.tex"
+    "07_appendices/appendix_c.tex"
 )
 
 echo "Verifying modular section files..."
