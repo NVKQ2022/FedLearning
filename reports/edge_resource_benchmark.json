@@ -1,0 +1,110 @@
+{
+  "host_environment": {
+    "os": "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "arch": "x86_64",
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logical_cpus": 20,
+    "total_ram_gb": 7.57
+  },
+  "inference_profile": {
+    "torch_version": "2.14.0+cpu",
+    "num_threads": 1,
+    "param_count": 13896,
+    "param_bytes": 55584,
+    "param_kb": 54.28,
+    "weights_npz_bytes": 57058,
+    "rss_after_imports_mb": 218.7,
+    "rss_after_model_mb": 355.36,
+    "model_rss_delta_mb": 136.66,
+    "inference_modes": {
+      "batch_1_streaming": {
+        "batch_size": 1,
+        "iterations": 10000,
+        "mean_latency_us": 15.95,
+        "p50_latency_us": 15.03,
+        "p95_latency_us": 18.18,
+        "p99_latency_us": 30.43,
+        "throughput_flows_per_sec": 62102.9,
+        "cpu_util_pct_single_core": 105.6
+      },
+      "batch_64": {
+        "batch_size": 64,
+        "iterations": 3000,
+        "mean_batch_latency_ms": 0.0311,
+        "p95_batch_latency_ms": 0.0414,
+        "mean_per_flow_us": 0.485,
+        "throughput_flows_per_sec": 2047776.3,
+        "cpu_util_pct_single_core": 106.7
+      },
+      "batch_1024": {
+        "batch_size": 1024,
+        "iterations": 1000,
+        "mean_batch_latency_ms": 0.256,
+        "p95_batch_latency_ms": 0.2894,
+        "mean_per_flow_us": 0.25,
+        "throughput_flows_per_sec": 3994967.7,
+        "cpu_util_pct_single_core": 109.2
+      }
+    },
+    "peak_rss_mb": 360.36,
+    "final_rss_mb": 360.36
+  },
+  "client_training_profiles": {
+    "k5_fedavg": {
+      "train_samples": 429778,
+      "mu": 0.0,
+      "strategy": "fedavg",
+      "tensor_payload_mb": 67.22,
+      "rss_torch_imports_mb": 218.59,
+      "rss_torch_flwr_imports_mb": 374.21,
+      "rss_after_data_mb": 442.05,
+      "rss_training_ready_mb": 511.76,
+      "peak_rss_mb": 540.86,
+      "steps_measured": 300,
+      "ms_per_batch_64": 0.897,
+      "cpu_util_pct_single_core": 96.6
+    },
+    "k5_fedprox": {
+      "train_samples": 429778,
+      "mu": 0.001,
+      "strategy": "fedprox",
+      "tensor_payload_mb": 67.22,
+      "rss_torch_imports_mb": 218.59,
+      "rss_torch_flwr_imports_mb": 374.54,
+      "rss_after_data_mb": 442.38,
+      "rss_training_ready_mb": 512.75,
+      "peak_rss_mb": 541.39,
+      "steps_measured": 300,
+      "ms_per_batch_64": 0.979,
+      "cpu_util_pct_single_core": 105.6
+    },
+    "k7_fedprox": {
+      "train_samples": 306985,
+      "mu": 0.001,
+      "strategy": "fedprox",
+      "tensor_payload_mb": 48.01,
+      "rss_torch_imports_mb": 218.29,
+      "rss_torch_flwr_imports_mb": 373.96,
+      "rss_after_data_mb": 422.7,
+      "rss_training_ready_mb": 493.01,
+      "peak_rss_mb": 516.95,
+      "steps_measured": 300,
+      "ms_per_batch_64": 0.939,
+      "cpu_util_pct_single_core": 106.5
+    },
+    "k10_fedprox": {
+      "train_samples": 214890,
+      "mu": 0.001,
+      "strategy": "fedprox",
+      "tensor_payload_mb": 33.61,
+      "rss_torch_imports_mb": 218.55,
+      "rss_torch_flwr_imports_mb": 374.54,
+      "rss_after_data_mb": 408.8,
+      "rss_training_ready_mb": 479.26,
+      "peak_rss_mb": 500.66,
+      "steps_measured": 300,
+      "ms_per_batch_64": 0.966,
+      "cpu_util_pct_single_core": 107.0
+    }
+  }
+}
