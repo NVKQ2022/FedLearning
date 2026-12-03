@@ -1,6 +1,6 @@
 \section{Testing Scenarios and Evaluation Configurations}
 \label{sec:res_scenarios_configs}
-Để đánh giá toàn diện hành vi hội tụ và hiệu năng của hệ thống FL-IoT-IDS, nghiên cứu thiết lập ma trận gồm \textbf{39 kịch bản thực nghiệm đối chứng có kiểm soát chặt chẽ} (từ E1 đến E6), trong đó 27 kịch bản đại diện tạo thành ma trận đánh giá cốt lõi tại Bảng \ref{tab:master_results} (bao gồm toàn bộ kịch bản đối chứng $K=5$, các kịch bản mở rộng quy mô IID và các kịch bản Non-IID tại điểm cân bằng Pareto $\mu=0.001$), kết hợp cùng đầy đủ 16 kịch bản mở rộng quy mô Non-IID đa tham số tại Phụ lục \ref{app:scalability_noniid} (giao nhau 4 cấu hình $\mu=0.001$ tại $K \in \{7, 10\}$):
+Để đánh giá toàn diện hành vi hội tụ và hiệu năng của hệ thống FL-IoT-IDS, nghiên cứu thiết lập hệ sinh thái gồm \textbf{43 kịch bản thực nghiệm đối chứng có kiểm soát chặt chẽ}: bao gồm Centralized Baseline (E1), $4$ kịch bản đối chứng Local-Only không cộng tác trên các chế độ phân tán, và $38$ kịch bản phân tán gRPC (từ E2 đến E6), trong đó 27 kịch bản đại diện của E1--E6 tạo thành ma trận đánh giá cốt lõi tại Bảng \ref{tab:master_results}, kết hợp cùng 16 kịch bản mở rộng quy mô Non-IID đa tham số tại Phụ lục \ref{app:scalability_noniid} (giao nhau 4 cấu hình $\mu=0.001$ tại $K \in \{7, 10\}$) và bảng đối chứng Local-Only vs. FL tại Bảng \ref{tab:local_only_comparison}:
 
 \subsection{Tham số Đầu vào Thực nghiệm (Input Parameters)}
 \begin{itemize}
@@ -218,7 +218,53 @@ Phân tích định lượng tổng hợp trên 20 kịch bản đối chứng �
     \end{itemize}
 
     \item \textbf{Ý nghĩa định hướng cho thiết kế hệ thống FL-IoT trong thực tế:}
-    Các kết quả thực nghiệm xuyên suốt 39 kịch bản đặt dấu chấm hết cho quan niệm sai lầm phổ biến cho rằng "hệ số $\mu$ càng lớn thì thuật toán FedProx càng chống chịu Non-IID tốt hơn". Trong các hệ thống FL-IoT-IDS thực tế với tabular data bị class imbalance, việc áp dụng proximal penalty đòi hỏi $\mu$ phải được hiệu chỉnh ở mức nhỏ ($\mu \approx 10^{-3}$) để vừa kiểm soát được parameter drift vừa bảo toàn local plasticity cho các minority classes.
+    Các kết quả thực nghiệm xuyên suốt $38$ kịch bản FL gRPC (trong tổng thể $43$ kịch bản đối chứng) đặt dấu chấm hết cho quan niệm sai lầm phổ biến cho rằng "hệ số $\mu$ càng lớn thì thuật toán FedProx càng chống chịu Non-IID tốt hơn". Trong các hệ thống FL-IoT-IDS thực tế với tabular data bị class imbalance, việc áp dụng proximal penalty đòi hỏi $\mu$ phải được hiệu chỉnh ở mức nhỏ ($\mu \approx 10^{-3}$) để vừa kiểm soát được parameter drift vừa bảo toàn local plasticity cho các minority classes.
+\end{enumerate}
+
+\subsection{Local-Only Baseline vs. Collaborative Federated Learning}
+\label{sec:res_local_only}
+Nhằm định lượng khách quan giá trị cộng tác của Federated Learning so với phương án để từng nút biên tự huấn luyện cô lập không trao đổi trọng số, nghiên cứu thực hiện thêm 4 kịch bản \textbf{Local-Only Baseline} ($K=5$) qua notebook \texttt{local\_only\_baseline.ipynb} trên cùng phân vùng dữ liệu IID và Dirichlet ($\alpha \in \{1.0, 0.5, 0.1\}$), cùng kiến trúc \texttt{TabularIoTMLP}, hàm mất mát \texttt{MultiClassFocalLoss} ($\gamma=2.0$, unweighted) và tổng cộng $20$ epochs cục bộ (tương đương $10$ rounds $\times$ $2$ epochs của FL). Các mô hình cục bộ của 5 client được đánh giá đồng thời trên tập test riêng $20\%$ của từng client (\textit{Local Test}) và trên toàn bộ Global Holdout Test Set $30\%$ ($1,534,918$ mẫu), đối chiếu trực diện với FedAvg và FedProx ($\mu=0.001$) tại Bảng \ref{tab:local_only_comparison} và Hình \ref{fig:local_only_vs_fl}.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative comparison between isolated Local-Only client training (Mean $\pm$ Std across $K=5$) and collaborative Federated Learning on the 30\% Global Holdout Test Set.}
+\label{tab:local_only_comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X c c c c c}
+\toprule
+\textbf{Regime} & \textbf{Method} & \textbf{Global} & \textbf{Global} & \textbf{Local} & \textbf{Web} & \textbf{Brute-force} \\
+\textbf{($K=5$)} & & \textbf{Acc (\%)} & \textbf{F1 (\%)} & \textbf{Acc (\%)} & \textbf{Rec (\%)} & \textbf{Rec (\%)} \\
+\midrule
+\multirow{2}{*}{IID} & Local-Only & $84.32 \pm 0.11$ & $67.45 \pm 0.29$ & $84.38 \pm 0.14$ & $\mathbf{0.92}$ & $20.07$ \\
+& FedAvg ($\mu=0.0$) & $\mathbf{84.52}$ & $\mathbf{67.75}$ & --- & $0.85$ & $\mathbf{20.75}$ \\
+\midrule
+\multirow{2}{*}{Non-IID ($\alpha=1.0$)} & Local-Only & $80.75 \pm 1.90$ & $64.34 \pm 3.40$ & $87.54 \pm 3.85$ & $\mathbf{4.54}$ & $19.59$ \\
+& FedAvg ($\mu=0.0$) & $\mathbf{84.42}$ & $\mathbf{67.62}$ & --- & $0.39$ & $\mathbf{21.54}$ \\
+\midrule
+\multirow{2}{*}{Non-IID ($\alpha=0.5$)} & Local-Only & $75.38 \pm 9.60$ & $59.29 \pm 6.13$ & $89.95 \pm 3.74$ & $\mathbf{10.73}$ & $\mathbf{19.24}$ \\
+& FedAvg ($\mu=0.0$) & $\mathbf{81.94}$ & $\mathbf{64.73}$ & --- & $1.44$ & $18.37$ \\
+\midrule
+\multirow{3}{*}{Non-IID ($\alpha=0.1$)} & Local-Only & $41.06 \pm 11.52$ & $26.88 \pm 5.25$ & $94.85 \pm 3.89$ & $\mathbf{20.94}$ & $\mathbf{32.98}$ \\
+& FedAvg ($\mu=0.0$) & $74.84$ & $53.25$ & --- & $0.00$ & $0.00$ \\
+& \textbf{FedProx ($\mu=0.001$)} & $\mathbf{77.75}$ & $\mathbf{57.42}$ & --- & $0.00$ & $12.38$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/local_only_vs_fl_comparison.png}
+    \caption[Collaborative FL gain over isolated Local-Only baselines across IID and Non-IID regimes]{Collaborative FL advantage over isolated Local-Only baselines: (a) Global Holdout Macro-F1 across IID and Dirichlet Non-IID regimes; (b) Local Test accuracy illusion vs. Global Holdout collapse per client under severe skew ($\alpha=0.1$).}
+    \label{fig:local_only_vs_fl}
+\end{figure}
+
+Đối chiếu số liệu từ 4 kịch bản Local-Only mang lại ba luận cứ thực nghiệm then chốt:
+\begin{enumerate}
+    \item \textbf{Lợi ích hợp tác vượt trội của FL khi dữ liệu phân tán mạnh:} Trong điều kiện IID, Local-Only tiệm cận FedAvg ($67.45\%$ so với $67.75\%$ Macro-F1) do mọi client đều sở hữu $\approx 430,000$ mẫu cân bằng. Tuy nhiên, khi mức độ phân tán tăng qua $\alpha=1.0 \to 0.5 \to 0.1$, mô hình tự học đơn lẻ suy thoái nhanh và phân hóa mạnh giữa các node (Macro-F1 tụt từ $64.34\% \to 59.29\% \to \mathbf{26.88\% \pm 5.25\%}$; trung bình có trọng số theo số mẫu đạt $28.79\%$; nút thấp nhất C3 chỉ còn $19.06\%$). Tại $\alpha=0.1$, cộng tác qua FedProx $\mu=0.001$ nâng Macro-F1 toàn cục lên $\mathbf{57.42\%}$ (\textbf{vượt $+30.54\%$ tuyệt đối}, gấp hơn $2\times$ Local-Only) và Accuracy lên $77.75\%$ ($+36.69\%$). Ngay cả tại điểm suy thoái nặng nhất do \textit{Dilution Barrier} ($K=10, \alpha=0.1$, Macro-F1 $36.82\%$), FL vẫn vượt xa các client tự huấn luyện cô lập ($26.88\%$).
+    \item \textbf{Hiện tượng ``Ảo giác hiệu năng cục bộ'' (\textit{Local Personalization Illusion}):} Trên tập kiểm thử cục bộ $20\%$ của chính mỗi trạm ở $\alpha=0.1$, các mô hình Local-Only đạt độ chính xác trung bình lên tới $\mathbf{94.85\% \pm 3.89\%}$ (Client 0 đạt tới $98.94\%$, Client 2 đạt $97.82\%$). Tuy nhiên khi đưa ra Global Holdout Test $30\%$ phản ánh đầy đủ 8 loại tấn công, Client 0 lập tức sụp đổ xuống $39.71\%$ Accuracy và $24.94\%$ Macro-F1 (Hình \ref{fig:local_only_vs_fl}(b)). Điều này khẳng định đánh giá trên Global Holdout Test độc lập là bắt buộc để tránh ngộ nhận khả năng tổng quát hóa trong các hệ thống NIDS Non-IID.
+    \item \textbf{Bằng chứng vi mô lý giải cơ chế $n_k / N$ xóa sổ \texttt{Web-based}:} Phân tích chi tiết từng node tại \texttt{local\_only\_dirichlet\_alpha=0.1} cho thấy Client 4 dù chỉ sở hữu $3,565$ mẫu train ($0.17\%$ tổng tập huấn luyện, lớp chủ đạo là \texttt{Web-based}) vẫn tự học đạt tới $\mathbf{95.61\%}$ \texttt{Web-based} Recall trên Global Test; tương tự Client 2 ($99,591$ mẫu) đạt $\mathbf{99.13\%}$ \texttt{Brute-force} Recall. Song khi tổng hợp bằng FedAvg, trọng số của Client 1 ($1,157,111$ mẫu DDoS $= 53.85\%$ trọng số toàn mạng, có $0.00\%$ \texttt{Web-based} và \texttt{Brute-force} Recall) áp đảo hoàn toàn Client 4 ($0.17\%$), nuốt chửng tri thức phát hiện tấn công web về mức $0.00\%$ sau khi aggregation. Đây là bằng chứng thực nghiệm trực tiếp củng cố cho hướng thiết kế Decoupled FL và Imbalance-Aware Aggregation tại Chương V.
 \end{enumerate}
 
 \subsection{System Training Time, Edge Resource Footprint, and Scalability Profile}

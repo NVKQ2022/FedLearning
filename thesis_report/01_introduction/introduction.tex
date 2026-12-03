@@ -26,7 +26,7 @@ Federated Learning (FL) do McMahan et al. \cite{mcmahan2017communication} khởi
 \begin{itemize}
     \item Khảo sát, chuẩn hóa và phân vùng dữ liệu không rò rỉ (Leakage-free) trên benchmark dataset CICIoT2023 ($5,116,391$ mẫu) theo phân phối IID và chuỗi lệch phân phối Dirichlet Non-IID ($\alpha \in \{1.0, 0.5, 0.1\}$).
     \item Thiết kế kiến trúc nơ-ron nhẹ \texttt{TabularIoTMLP} ($13,896$ tham số, dung lượng $\approx 54.28\text{ KB}$) phù hợp với ràng buộc phần cứng IoT edge client.
-    \item Vận hành hệ thống đo kiểm phân tán sử dụng Flower framework qua giao thức gRPC socket thực, đánh giá trực tiếp hai thuật toán aggregation nền tảng là FedAvg và FedProx xuyên suốt 39 kịch bản thực nghiệm.
+    \item Vận hành hệ thống đo kiểm phân tán sử dụng Flower framework qua giao thức gRPC socket thực, đánh giá trực tiếp hai thuật toán aggregation nền tảng là FedAvg và FedProx đối chứng với Centralized Baseline và Local-Only Baseline xuyên suốt 43 kịch bản thực nghiệm.
 \end{itemize}
 
 Thông qua hệ sinh thái đo kiểm, nghiên cứu mang lại 3 kết quả khoa học cốt lõi:
@@ -51,6 +51,6 @@ Báo cáo khóa luận được cấu trúc thành 5 chương chính theo chuẩ
     \item \textbf{Chapter I: Introduction (Giới thiệu):} Trình bày tổng quan bối cảnh, đặt vấn đề về các thách thức cốt tử trong mạng IoT phân tán, tóm tắt phương pháp luận và các kết quả cốt lõi, phạm vi, giới hạn của đề tài và cấu trúc báo cáo.
     \item \textbf{Chapter II: Literature Review (Các nghiên cứu, công nghệ liên quan):} Trình bày kiến thức nền tảng về IoT, công nghệ ảo hóa hạ tầng phân tán, các framework phát triển ứng dụng phân tán, nền tảng toán học Federated Learning (FedAvg, FedProx, Dirichlet Non-IID skew), và phân tích đối sánh các công trình khoa học giai đoạn 2022--2026.
     \item \textbf{Chapter III: Methodology (Phương pháp luận):} Trình bày giải thuật và hướng tiếp cận giải quyết vấn đề (quy trình đo kiểm có kiểm soát, phân vùng dữ liệu không rò rỉ, kiến trúc mạng \texttt{TabularIoTMLP}), và chi tiết việc hiện thực giải thuật, thừa kế phần mềm (PyTorch, Flower, gRPC) cùng các module tự phát triển.
-    \item \textbf{Chapter IV: Implementation, Testing Scenarios, and Results (Hiện thực, Kịch bản thử nghiệm và Kết quả):} Chi tiết hóa kiến trúc 4 phân tầng kỹ thuật của hệ thống, thiết lập ma trận 39 kịch bản thực nghiệm đối chứng, phân tích định lượng kết quả đo kiểm, các phát hiện khoa học cốt lõi về đường cong biên Pareto đa điều kiện, mở rộng quy mô và định vị phòng thủ chiều sâu.
+    \item \textbf{Chapter IV: Implementation, Testing Scenarios, and Results (Hiện thực, Kịch bản thử nghiệm và Kết quả):} Chi tiết hóa kiến trúc 4 phân tầng kỹ thuật của hệ thống, thiết lập ma trận 43 kịch bản thực nghiệm đối chứng (bao gồm Centralized, Local-Only và 38 kịch bản FL gRPC), phân tích định lượng kết quả đo kiểm, các phát hiện khoa học cốt lõi về đường cong biên Pareto đa điều kiện, tài nguyên hệ thống và định vị phòng thủ chiều sâu.
     \item \textbf{Chapter V: Conclusions and Future Work (Kết luận và Hướng phát triển):} Tổng kết các đóng góp thực nghiệm của đề tài, thiết lập đề xuất kiến trúc Decoupled Federated Learning (FedPer/FedRep) như giải pháp lý thuyết hóa giải sự sụp đổ của minority classes, và định hướng các nghiên cứu tiếp nối.
 \end{itemize}
