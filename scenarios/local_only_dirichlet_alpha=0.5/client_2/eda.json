@@ -1,0 +1,32 @@
+{
+  "client_id": 2,
+  "total_samples": 250950,
+  "num_classes": 8,
+  "dominant_class": "DoS",
+  "dominant_class_pct": 65.0,
+  "shannon_entropy": 1.0061,
+  "normalized_entropy": 0.4838,
+  "imbalance_ratio": 2631.06,
+  "present_classes_count": 8,
+  "missing_classes": [],
+  "class_counts": {
+    "Benign": 5058,
+    "Brute-force": 62,
+    "DDoS": 10196,
+    "DoS": 163126,
+    "Mirai": 13476,
+    "Recon": 58252,
+    "Spoof": 109,
+    "Web-based": 671
+  },
+  "class_percentages": {
+    "Benign": 2.02,
+    "Brute-force": 0.02,
+    "DDoS": 4.06,
+    "DoS": 65.0,
+    "Mirai": 5.37,
+    "Recon": 23.21,
+    "Spoof": 0.04,
+    "Web-based": 0.27
+  }
+}

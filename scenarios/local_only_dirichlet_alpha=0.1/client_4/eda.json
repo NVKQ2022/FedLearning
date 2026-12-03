@@ -1,0 +1,37 @@
+{
+  "client_id": 4,
+  "total_samples": 3565,
+  "num_classes": 8,
+  "dominant_class": "Web-based",
+  "dominant_class_pct": 67.69,
+  "shannon_entropy": 0.9057,
+  "normalized_entropy": 0.4356,
+  "imbalance_ratio": 42.33,
+  "present_classes_count": 4,
+  "missing_classes": [
+    "Brute-force",
+    "DDoS",
+    "Recon",
+    "Spoof"
+  ],
+  "class_counts": {
+    "Benign": 540,
+    "Brute-force": 0,
+    "DDoS": 0,
+    "DoS": 555,
+    "Mirai": 57,
+    "Recon": 0,
+    "Spoof": 0,
+    "Web-based": 2413
+  },
+  "class_percentages": {
+    "Benign": 15.15,
+    "Brute-force": 0.0,
+    "DDoS": 0.0,
+    "DoS": 15.57,
+    "Mirai": 1.6,
+    "Recon": 0.0,
+    "Spoof": 0.0,
+    "Web-based": 67.69
+  }
+}

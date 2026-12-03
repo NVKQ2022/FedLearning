@@ -1,0 +1,15 @@
+{
+  "scenario_name": "local_only_iid",
+  "mode": "local_only",
+  "strategy": "local_only",
+  "num_clients": 5,
+  "total_local_epochs": 20,
+  "partition_type": "iid",
+  "dirichlet_alpha": null,
+  "input_dim": 39,
+  "num_classes": 8,
+  "loss_type": "focal_loss",
+  "focal_gamma": 2.0,
+  "use_class_weights": false,
+  "seed": 42
+}

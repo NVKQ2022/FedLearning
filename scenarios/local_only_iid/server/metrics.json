@@ -1,0 +1,229 @@
+{
+  "scenario_name": "local_only_iid",
+  "mode": "local_only",
+  "num_clients": 5,
+  "partition_type": "iid",
+  "dirichlet_alpha": null,
+  "comm_cost_mb": 0.0,
+  "drift_l2": 0.0,
+  "total_train_time_sec": 1768.46,
+  "global_accuracy": {
+    "mean": 0.8431753357508349,
+    "std": 0.001083524828969138,
+    "weighted_mean": 0.8431753343119364,
+    "min": 0.8416508243437109,
+    "max": 0.8442646447562671
+  },
+  "global_macro_f1": {
+    "mean": 0.6745453734811541,
+    "std": 0.002949609844421607,
+    "weighted_mean": 0.6745453686994666,
+    "min": 0.6695722881798414,
+    "max": 0.6776452861773363
+  },
+  "global_web_recall": {
+    "mean": 0.009155591354544235,
+    "std": 0.004320475962454174,
+    "weighted_mean": 0.009155589592816595,
+    "min": 0.002819170358437374,
+    "max": 0.015572560075177877
+  },
+  "global_bf_recall": {
+    "mean": 0.20066343454963,
+    "std": 0.008613317716076818,
+    "weighted_mean": 0.20066342405264356,
+    "min": 0.18678234243429445,
+    "max": 0.2092370502679255
+  },
+  "local_accuracy": {
+    "mean": 0.8437771302992717,
+    "std": 0.001394589075159647,
+    "weighted_mean": 0.8437771287664761,
+    "min": 0.8417430819095395,
+    "max": 0.8450412886623125
+  },
+  "local_present_macro_f1": {
+    "mean": 0.6755906689141696,
+    "std": 0.0033983021633788384,
+    "weighted_mean": 0.6755906672256831,
+    "min": 0.6707180570941891,
+    "max": 0.6811494647977349
+  },
+  "per_client_summary": [
+    {
+      "client_id": 0,
+      "train_samples": 429778,
+      "local_test_samples": 122794,
+      "present_classes": 8,
+      "train_time_sec": 354.41,
+      "entropy": 0.7819,
+      "dominant_class": "DDoS",
+      "local_acc": 0.8424515855823574,
+      "local_present_macro_f1": 0.676349916709495,
+      "global_acc": 0.8416508243437109,
+      "global_macro_f1": 0.6695722881798414,
+      "global_web_recall": 0.002819170358437374,
+      "global_bf_recall": 0.19469252360295994,
+      "global_per_class_f1": {
+        "Benign": 0.8324256193861194,
+        "Brute-force": 0.3213984835720303,
+        "DDoS": 0.912050428400977,
+        "DoS": 0.7092561660773553,
+        "Mirai": 0.9966957472603228,
+        "Recon": 0.7289758738901189,
+        "Spoof": 0.8501774797870243,
+        "Web-based": 0.005598507064782724
+      },
+      "global_per_class_recall": {
+        "Benign": 0.896065659355669,
+        "Brute-force": 0.19469252360295994,
+        "DDoS": 0.9670968312576634,
+        "DoS": 0.5969064777752929,
+        "Mirai": 0.994387085553465,
+        "Recon": 0.6810677737014867,
+        "Spoof": 0.8084793836585118,
+        "Web-based": 0.002819170358437374
+      }
+    },
+    {
+      "client_id": 1,
+      "train_samples": 429777,
+      "local_test_samples": 122794,
+      "present_classes": 8,
+      "train_time_sec": 354.77,
+      "entropy": 0.7819,
+      "dominant_class": "DDoS",
+      "local_acc": 0.8449598514585404,
+      "local_present_macro_f1": 0.6707180570941891,
+      "global_acc": 0.8442646447562671,
+      "global_macro_f1": 0.6776452861773363,
+      "global_web_recall": 0.015572560075177877,
+      "global_bf_recall": 0.20464404184741006,
+      "global_per_class_f1": {
+        "Benign": 0.8339296764385781,
+        "Brute-force": 0.33500417710944025,
+        "DDoS": 0.9123909215111952,
+        "DoS": 0.7173205049064476,
+        "Mirai": 0.9964267321633721,
+        "Recon": 0.744636198074755,
+        "Spoof": 0.8510278497067061,
+        "Web-based": 0.03042622950819672
+      },
+      "global_per_class_recall": {
+        "Benign": 0.8733192091252906,
+        "Brute-force": 0.20464404184741006,
+        "DDoS": 0.9618800522371622,
+        "DoS": 0.6152175004449962,
+        "Mirai": 0.9942289752873654,
+        "Recon": 0.7253427302568063,
+        "Spoof": 0.8179026574257117,
+        "Web-based": 0.015572560075177877
+      }
+    },
+    {
+      "client_id": 2,
+      "train_samples": 429776,
+      "local_test_samples": 122794,
+      "present_classes": 8,
+      "train_time_sec": 351.16,
+      "entropy": 0.7819,
+      "dominant_class": "DDoS",
+      "local_acc": 0.8450412886623125,
+      "local_present_macro_f1": 0.6740081168082577,
+      "global_acc": 0.8441174056203654,
+      "global_macro_f1": 0.6728629125842207,
+      "global_web_recall": 0.007517787622499664,
+      "global_bf_recall": 0.18678234243429445,
+      "global_per_class_f1": {
+        "Benign": 0.8336485828311392,
+        "Brute-force": 0.31315508021390376,
+        "DDoS": 0.9122830647830504,
+        "DoS": 0.7151437679175046,
+        "Mirai": 0.9965303632820546,
+        "Recon": 0.7456189031534032,
+        "Spoof": 0.8516812379361243,
+        "Web-based": 0.014842300556586271
+      },
+      "global_per_class_recall": {
+        "Benign": 0.8702110739456926,
+        "Brute-force": 0.18678234243429445,
+        "DDoS": 0.9632171987214729,
+        "DoS": 0.6102563634455028,
+        "Mirai": 0.9945135737663446,
+        "Recon": 0.7296292720602433,
+        "Spoof": 0.8205436744516764,
+        "Web-based": 0.007517787622499664
+      }
+    },
+    {
+      "client_id": 3,
+      "train_samples": 429776,
+      "local_test_samples": 122794,
+      "present_classes": 8,
+      "train_time_sec": 353.49,
+      "entropy": 0.7819,
+      "dominant_class": "DDoS",
+      "local_acc": 0.8417430819095395,
+      "local_present_macro_f1": 0.6811494647977349,
+      "global_acc": 0.842102314260436,
+      "global_macro_f1": 0.6763864972746514,
+      "global_web_recall": 0.01194791247147268,
+      "global_bf_recall": 0.2092370502679255,
+      "global_per_class_f1": {
+        "Benign": 0.8290828389492465,
+        "Brute-force": 0.3410981697171381,
+        "DDoS": 0.9116929861941425,
+        "DoS": 0.7219399610462172,
+        "Mirai": 0.9963478495092175,
+        "Recon": 0.7405970215570548,
+        "Spoof": 0.8469305743112304,
+        "Web-based": 0.02340257691296345
+      },
+      "global_per_class_recall": {
+        "Benign": 0.8674519969161472,
+        "Brute-force": 0.2092370502679255,
+        "DDoS": 0.9554457935383394,
+        "DoS": 0.6310182882023523,
+        "Mirai": 0.9942447863139754,
+        "Recon": 0.7241359335779108,
+        "Spoof": 0.811026636766395,
+        "Web-based": 0.01194791247147268
+      }
+    },
+    {
+      "client_id": 4,
+      "train_samples": 429774,
+      "local_test_samples": 122793,
+      "present_classes": 8,
+      "train_time_sec": 354.63,
+      "entropy": 0.7819,
+      "dominant_class": "DDoS",
+      "local_acc": 0.844689843883609,
+      "local_present_macro_f1": 0.6757277891611714,
+      "global_acc": 0.843741489773395,
+      "global_macro_f1": 0.6762598831897204,
+      "global_web_recall": 0.007920526245133576,
+      "global_bf_recall": 0.20796121459556008,
+      "global_per_class_f1": {
+        "Benign": 0.8317603461975935,
+        "Brute-force": 0.33915938410320434,
+        "DDoS": 0.91201368556975,
+        "DoS": 0.7184876838692273,
+        "Mirai": 0.9961402813552606,
+        "Recon": 0.7460979175722132,
+        "Spoof": 0.8507491161201022,
+        "Web-based": 0.015670650730411687
+      },
+      "global_per_class_recall": {
+        "Benign": 0.8689696410468102,
+        "Brute-force": 0.20796121459556008,
+        "DDoS": 0.9597329869355066,
+        "DoS": 0.6199732545880248,
+        "Mirai": 0.9936281562761871,
+        "Recon": 0.7291562077621162,
+        "Spoof": 0.8188246692868473,
+        "Web-based": 0.007920526245133576
+      }
+    }
+  ]
+}
