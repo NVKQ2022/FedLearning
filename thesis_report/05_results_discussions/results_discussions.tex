@@ -80,11 +80,11 @@ E6: FedProx ($\mu=0.001, \alpha=0.1, K=10$) & 58.17 & 36.82 & 0.00 & 0.00 & 10.6
 \label{sec:res_analysis_findings}
 
 \subsection{Finding 1: Minority Class Collapse and Counter-Evidence}
-Đối chiếu trực diện giữa Centralized Baseline (E1) và các kịch bản phân tán (E2--E6) mang lại một phát hiện khoa học mang tính bước ngoặt:
+Đối chiếu trực diện giữa Centralized Baseline (E1) và các kịch bản phân tán (E2--E6) ghi nhận một kết quả đối chứng đáng chú ý:
 \begin{itemize}
-    \item \textbf{Năng lực nội tại của kiến trúc mô hình:} Khi huấn luyện tập trung (E1), \texttt{TabularIoTMLP} đạt Recall $\mathbf{52.41\%}$ ở lớp Web-based và $\mathbf{53.36\%}$ ở lớp Brute-force (Hình \ref{fig:cm_e1_centralized}). Điều này chứng minh rằng mạng MLP có đủ capacity để nhận diện minority classes.
-    \item \textbf{Sự sụp đổ của Minority Classes ở FedAvg:} Khi chuyển sang Federated Learning với FedAvg, Recall của Web-based sụt giảm xuống $0.85\%$ ($K=5$) và chỉ còn $0.39\%$ khi mở rộng $K=10$ clients. Nguyên nhân toán học nằm ở công thức (\ref{eq:fedavg_agg}): minority class Web-based chỉ chiếm $0.49\%$ dữ liệu, khiến gradient của client chứa lớp này bị triệt tiêu bởi số lượng áp đảo của majority classes khi aggregation $n_k/N$.
-    \item \textbf{Hiệu ứng triệt tiêu local plasticity của FedProx (Loss of Local Plasticity):} Đáng chú ý, ở tất cả các kịch bản sử dụng FedProx với $\mu=0.05$, Recall của cả Web-based và Brute-force đều rơi thẳng về $\mathbf{0.00\%}$. Proximal penalty term $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ đã cưỡng chế vector tham số client không được dịch chuyển xa khỏi global model, dập tắt hoàn toàn nỗ lực gradient update để học các minority classes.
+    \item \textbf{Năng lực nội tại của kiến trúc mô hình:} Khi huấn luyện tập trung (E1), \texttt{TabularIoTMLP} đạt Recall $\mathbf{52.41\%}$ ở lớp Web-based và $\mathbf{53.36\%}$ ở lớp Brute-force (Hình \ref{fig:cm_e1_centralized}). Điều này cho thấy mạng MLP có đủ dung lượng để nhận diện minority classes khi dữ liệu tập trung và dùng loss có trọng số cân bằng.
+    \item \textbf{Sự suy giảm của Minority Classes ở FedAvg:} Khi chuyển sang Federated Learning với FedAvg, Recall của Web-based giảm xuống $0.85\%$ ($K=5$) và chỉ còn $0.39\%$ khi mở rộng $K=10$ clients. Nguyên nhân chính liên quan trực tiếp đến công thức (\ref{eq:fedavg_agg}): minority class Web-based chỉ chiếm $0.49\%$ dữ liệu, khiến tín hiệu cập nhật của client chứa lớp này bị lấn át bởi số lượng lớn mẫu của majority classes khi gộp theo tỷ lệ $n_k/N$.
+    \item \textbf{Hiệu ứng giảm local plasticity của FedProx (Loss of Local Plasticity):} Đáng chú ý, ở các kịch bản đã thử với FedProx mức $\mu=0.05$, Recall của cả Web-based và Brute-force đều rơi về $\mathbf{0.00\%}$. Proximal penalty term $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ ghìm chặt vector tham số client gần với global model, làm hạn chế mạnh nỗ lực cập nhật gradient cục bộ để học các minority classes.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -106,7 +106,7 @@ E6: FedProx ($\mu=0.001, \alpha=0.1, K=10$) & 58.17 & 36.82 & 0.00 & 0.00 & 10.6
     \label{fig:confusion_comparison}
 \end{figure}
 
-\subsection{Finding 2: Superior Detection Performance on High-Volume Infrastructure Attacks}
+\subsection{Finding 2: Detection Performance on High-Volume Infrastructure Attacks}
 Bảng \ref{tab:per_class_e2} chi tiết hóa hiệu năng phân loại theo từng class của kịch bản E2 FedAvg trên global holdout test set $1,534,918$ mẫu.
 
 \begin{table}[H]
@@ -130,20 +130,20 @@ Bảng \ref{tab:per_class_e2} chi tiết hóa hiệu năng phân loại theo t�
 \end{tabular}
 \end{table}
 
-Số liệu chứng minh hệ thống đạt khả năng phòng thủ tuyệt đối trước các mối nguy hại hạ tầng nguy hiểm nhất của thế giới IoT:
+Số liệu cho thấy hệ thống đạt hiệu quả phân loại cao đối với các nhóm tấn công hạ tầng có lưu lượng lớn:
 \begin{itemize}
     \item \textbf{Mã độc Mirai Botnet:} Đạt F1-score $\mathbf{99.69\%}$ với Recall lên tới $\mathbf{99.51\%}$ trên $63,247$ mẫu kiểm định.
     \item \textbf{Tấn công DDoS:} Đạt F1-score $\mathbf{91.27\%}$ và Recall $\mathbf{96.07\%}$ trên $576,601$ gói tin kiểm định.
-    \item \textbf{Benign (Lưu lượng Hợp lệ):} Đạt F1-score $83.45\%$ và Precision $80.29\%$, bảo đảm False Positive Rate ở mức thấp chấp nhận được trong vận hành mạng.
+    \item \textbf{Benign (Lưu lượng Hợp lệ):} Đạt F1-score $83.45\%$ và Precision $80.29\%$, giữ mức cảnh báo nhầm tương đối ổn định trong ngữ cảnh đánh giá trên CICIoT2023.
 \end{itemize}
 
 \subsection{Finding 3: Dirichlet Degradation and Multi-Regime Scalability}
 \begin{itemize}
-    \item \textbf{Kiểm soát parameter drift (Drift L2 Norm):} Ở FedAvg, khi mức độ Non-IID tăng từ $\alpha=1.0$ lên $\alpha=0.5$, parameter drift tăng từ $10.75$ lên $13.30$ ($+23.7\%$). Ngược lại, FedProx kiểm soát drift cực kỳ nghiêm ngặt, duy trì $L_2$ norm trong khoảng $0.52 - 0.65$ tại $\mu=0.05$ (giảm $94.6\% - 97.1\%$ so với FedAvg), minh chứng proximal penalty term hoạt động đúng chức năng toán học của nó.
-    \item \textbf{Ngưỡng gãy đổ $\alpha = 0.5$ và sụp đổ tại $\alpha = 0.1$:} Từ IID ($67.75\%$) sang $\alpha=1.0$ ($67.62\%$), hiệu năng suy giảm không đáng kể ($-0.13\%$). Tuy nhiên, khi vượt qua ngưỡng $\alpha = 0.5$, Macro-F1 bắt đầu suy giảm nhanh ($64.73\%$), và tại $\alpha = 0.1$, hệ thống rơi vào vùng suy thoái nghiêm trọng với Macro-F1 của FedProx $\mu=0.05$ chỉ còn $43.01\%$ (mất tới gần $25\%$ hiệu năng).
-    \item \textbf{Tính bền vững của Sweet Spot khi mở rộng quy mô Non-IID nhẹ ($\alpha=1.0, K=5 \to 7 \to 10$):} Tại cấu hình Pareto sweet spot $\mu=0.001$, khi mạng lưới mở rộng từ 5 lên 7 và 10 clients, Macro-F1 duy trì độ bền vững xuất sắc ($66.28\% \to 65.56\% \to 64.87\%$, độ suy giảm $<1.41\%$) trong khi chi phí truyền thông tăng tuyến tính hoàn hảo ($5.30\text{ MB} \to 7.42\text{ MB} \to 10.60\text{ MB}$). Đáng chú ý, tỷ lệ phát hiện mẫu tấn công hiếm \texttt{Brute-force} vẫn được bảo toàn ($16.97\% \to 15.08\% \to 10.46\%$), chứng minh tính khả thi mở rộng chiều ngang (Horizontal Scalability) của hệ thống trong điều kiện mạng IoT thực tế.
-    \item \textbf{Phát hiện rào cản phân tán cực đoan (\textit{Severe Heterogeneity Dilution Barrier} tại $\alpha=0.1, K \ge 7$):} Trong môi trường Non-IID khắc nghiệt ($\alpha=0.1$), việc tăng số node lên 7 và 10 làm trầm trọng hóa sự phân mảnh dữ liệu. Dữ liệu lớp thiểu số bị xé nhỏ cục bộ khiến nhiều client hoàn toàn không nhận được mẫu tấn công hiếm, dẫn đến sự sụp đổ ranh giới phân loại sau khi tổng hợp toàn cục (Macro-F1 tụt dốc từ $57.42\%$ xuống $46.43\%$ ở $K=7$ và $36.82\%$ ở $K=10$). Đây là bằng chứng thực nghiệm quan trọng chứng minh giới hạn vật lý của phép tổng hợp trọng số toàn cục đơn thuần, tạo cơ sở thực tế cho các nghiên cứu Decoupled/Personalized FL trong tương lai.
-    \item \textbf{Tính bất biến của chặn Parameter Drift ($L_2$ Invariance):} Khảo sát đối chứng trên toàn bộ 16 kịch bản mở rộng quy mô tại Phụ lục \ref{app:scalability_noniid} chỉ ra rằng: bất kể số lượng client là $K=5$, $7$ hay $10$, chặn trôi dạt tham số của FedProx luôn được bảo toàn nghiêm ngặt theo giá trị $\mu$: tại $\mu=0.05$, Drift luôn nằm trong khoảng $0.56 - 0.61$; tại $\mu=0.001$, Drift luôn ổn định ở mức $1.71 - 2.17$. Điều này chứng minh thành phần Proximal penalty hoạt động như một mỏ neo toán học có tính bất biến theo quy mô mạng.
+    \item \textbf{Kiểm soát parameter drift (Drift L2 Norm):} Ở FedAvg, khi mức độ Non-IID tăng từ $\alpha=1.0$ lên $\alpha=0.5$, parameter drift tăng từ $10.75$ lên $13.30$ ($+23.7\%$). Ngược lại, FedProx kiểm soát drift chặt chẽ, duy trì $L_2$ norm trong khoảng $0.52 - 0.65$ tại $\mu=0.05$ (giảm $94.6\% - 97.1\%$ so với FedAvg), phản ánh đúng cơ chế điều hòa của proximal penalty term.
+    \item \textbf{Ngưỡng suy giảm $\alpha = 0.5$ và giảm mạnh tại $\alpha = 0.1$:} Từ IID ($67.75\%$) sang $\alpha=1.0$ ($67.62\%$), hiệu năng giảm rất ít ($-0.13\%$). Tuy nhiên, khi đi qua mốc $\alpha = 0.5$, Macro-F1 bắt đầu giảm rõ rệt ($64.73\%$), và tại $\alpha = 0.1$, hệ thống suy thoái đáng kể với Macro-F1 của FedProx $\mu=0.05$ chỉ còn $43.01\%$ (giảm gần $25\%$ điểm so với IID).
+    \item \textbf{Độ ổn định khi mở rộng quy mô ở Non-IID nhẹ ($\alpha=1.0, K=5 \to 7 \to 10$):} Tại cấu hình $\mu=0.001$, khi mạng lưới mở rộng từ 5 lên 7 và 10 clients, Macro-F1 duy trì ổn định ($66.28\% \to 65.56\% \to 64.87\%$, giảm $<1.41\%$) trong khi chi phí truyền thông tăng tuyến tính ($5.30\text{ MB} \to 7.42\text{ MB} \to 10.60\text{ MB}$). Đáng chú ý, tỷ lệ phát hiện mẫu tấn công hiếm \texttt{Brute-force} vẫn giữ được một phần ($16.97\% \to 15.08\% \to 10.46\%$), cho thấy khả năng mở rộng chiều ngang khả quan trên kịch bản mô phỏng khi mức phân mảnh còn nhẹ.
+    \item \textbf{Rào cản phân mảnh cực đoan (\textit{Severe Heterogeneity Dilution Barrier} tại $\alpha=0.1, K \ge 7$):} Trong môi trường Non-IID khắc nghiệt ($\alpha=0.1$), việc tăng số node lên 7 và 10 làm phân mảnh dữ liệu mạnh hơn. Nhiều client hầu như thiếu vắng mẫu tấn công hiếm, làm giảm hiệu năng sau khi tổng hợp toàn cục (Macro-F1 tụt từ $57.42\%$ xuống $46.43\%$ ở $K=7$ và $36.82\%$ ở $K=10$). Đây là minh họa thực tế cho giới hạn của phép tổng hợp trọng số toàn cục đơn thuần, tạo cơ sở cho việc nghiên cứu Decoupled/Personalized FL ở giai đoạn sau.
+    \item \textbf{Tính ổn định theo $K$ của Parameter Drift ($L_2$ Stability):} Khảo sát đối chứng trên toàn bộ 16 kịch bản mở rộng quy mô tại Phụ lục \ref{app:scalability_noniid} chỉ ra rằng: với $K=5, 7, 10$, độ lớn trung bình parameter drift dưới FedProx phụ thuộc chủ yếu vào $\mu$ hơn là số lượng client $K$: tại $\mu=0.05$, Drift nằm trong khoảng $0.56 - 0.61$; tại $\mu=0.001$, Drift ổn định quanh $1.71 - 2.17$.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -184,41 +184,41 @@ Số liệu chứng minh hệ thống đạt khả năng phòng thủ tuyệt đ
     \label{fig:convergence_e5_comparison}
 \end{figure}
 
-\subsection{Finding 4: Cross-Regime Invariance of Stability-Plasticity Trade-Off and Pareto Frontier}
+\subsection{Finding 4: Cross-Regime Stability-Plasticity Trade-Off and Empirical Pareto Frontier}
 \label{sec:res_pareto}
-Việc hoàn thành trọn vẹn dải siêu tham số $\mu \in \{0.001, 0.01, 0.025, 0.05\}$ trên toàn bộ 4 điều kiện phân tán khác biệt---bao gồm IID ($K=5$), Non-IID nhẹ ($\alpha=1.0, K=5$), Non-IID vừa phải ($\alpha=0.5, K=5$) và Non-IID cực đoan ($\alpha=0.1, K=5$)---mở ra phát hiện học thuật quan trọng của luận văn: xác lập Cross-Regime Invariance của sự trade-off giữa kiểm soát parameter drift và local plasticity cho minority classes (Hình \ref{fig:pareto_multiregime}).
+Việc hoàn thành dải siêu tham số $\mu \in \{0.001, 0.01, 0.025, 0.05\}$ trên cả 4 điều kiện phân tán khác biệt---bao gồm IID ($K=5$), Non-IID nhẹ ($\alpha=1.0, K=5$), Non-IID vừa phải ($\alpha=0.5, K=5$) và Non-IID cực đoan ($\alpha=0.1, K=5$)---cho phép quan sát xu hướng đánh đổi nhất quán giữa kiểm soát parameter drift và giữ tính dẻo cục bộ cho minority classes (Hình \ref{fig:pareto_multiregime}).
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{figures/pareto_frontier_multiregime.png}
-    \caption{Multi-regime empirical analysis of the Stability-Plasticity trade-off across IID, $\alpha=1.0$, $\alpha=0.5$, and $\alpha=0.1$: (a) Parameter drift stabilization, (b) Global Macro-F1 utility, (c) Minority class extinction cliff at $\mu \ge 0.01$, and (d) 2D Pareto trade-off plane.}
+    \caption{Multi-regime empirical analysis of the Stability-Plasticity trade-off across IID, $\alpha=1.0$, $\alpha=0.5$, and $\alpha=0.1$: (a) Parameter drift stabilization, (b) Global Macro-F1 utility, (c) Minority class recall drop at $\mu \ge 0.01$, and (d) 2D Pareto trade-off plane.}
     \label{fig:pareto_multiregime}
 \end{figure}
 
-Phân tích định lượng tổng hợp trên 20 kịch bản đối chứng đa chế độ ($K=5$) trong hệ sinh thái 39 kịch bản thực nghiệm mang lại 4 kết luận khoa học cốt lõi:
+Phân tích định lượng trên 20 kịch bản đối chứng đa chế độ ($K=5$) trong hệ sinh thái thực nghiệm rút ra 4 nhận xét chính:
 \begin{enumerate}
-    \item \textbf{Tính phổ quát của Minority Extinction Cliff khi $\mu \ge 0.01$:}
-    Trước đây, sự sụp đổ của minority classes thường bị quy kết đơn giản cho dữ liệu Non-IID. Tuy nhiên, bằng chứng thực nghiệm đối chứng trên Bảng \ref{tab:master_results} và Hình \ref{fig:pareto_multiregime}(c) chỉ ra rằng: \textbf{ngay cả trong điều kiện IID và Non-IID nhẹ ($\alpha=1.0$)}, chỉ cần tăng $\mu$ từ $0.001$ lên $0.01$, Recall của minority class \texttt{Brute-force} lập tức rơi tự do từ $14.72\%$ (IID) và $16.97\%$ ($\alpha=1.0$) về đúng $\mathbf{0.00\%}$. Hiện tượng tương tự lặp lại chính xác ở $\alpha=0.5$ ($7.94\% \to 0.00\%$) và $\alpha=0.1$ ($12.38\% \to 0.00\%$). Điều này chứng minh rằng sự biến mất của minority classes không phải là lỗi ngẫu nhiên do data partitioning, mà là \textbf{hệ quả toán học mang tính quy luật} của proximal penalty term $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ khi tối ưu hóa trên loss landscape bị class imbalance trầm trọng. Khi $\mu \ge 0.01$, proximal penalty ghìm chặt local model vào global model vốn đang bị áp đảo bởi các majority classes (DDoS/DoS), triệt tiêu hoàn toàn khả năng di chuyển gradient về phía vùng phân loại của các minority classes.
+    \item \textbf{Hiện tượng suy giảm lớp thiểu số khi $\mu \ge 0.01$ trên cả 4 chế độ:}
+    Trước khi kiểm thử đa chế độ, sự sụp đổ của minority classes dễ bị quy giản thuần túy cho dữ liệu Non-IID. Tuy nhiên, số liệu trên Bảng \ref{tab:master_results} và Hình \ref{fig:pareto_multiregime}(c) cho thấy: \textbf{ngay cả trong điều kiện IID và Non-IID nhẹ ($\alpha=1.0$)}, khi tăng $\mu$ từ $0.001$ lên $0.01$, Recall của minority class \texttt{Brute-force} giảm từ $14.72\%$ (IID) và $16.97\%$ ($\alpha=1.0$) về đúng $\mathbf{0.00\%}$. Hiện tượng tương tự cũng xảy ra ở $\alpha=0.5$ ($7.94\% \to 0.00\%$) và $\alpha=0.1$ ($12.38\% \to 0.00\%$). Điều này cho thấy trong cấu hình MLP và dữ liệu CICIoT2023 đã thử, proximal penalty term $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ với $\mu \ge 0.01$ giữ local model quá sát với global model (vốn nghiêng về majority classes như DDoS/DoS), làm hạn chế đáng kể sự dịch chuyển gradient về phía minority classes.
 
-    \item \textbf{Universal Pareto Sweet Spot tại $\mu = 0.001$:}
-    Tại mức proximal parameter siêu nhẹ $\mu = 0.001$, FedProx phát huy hiệu năng tối ưu trên toàn bộ phổ dữ liệu:
+    \item \textbf{Điểm cân bằng hiệu quả nhất trong dải tham số thử nghiệm ($\mu = 0.001$):}
+    Trong 4 mức $\mu$ được khảo sát, mức proximal nhẹ $\mu = 0.001$ đạt cân bằng tốt nhất:
     \begin{itemize}
-        \item Kéo giảm parameter drift $L_2$ norm một cách ngoạn mục: giảm $78.7\%$ ở IID ($9.63 \to 2.05$), giảm $80.0\%$ ở $\alpha=1.0$ ($10.75 \to 2.15$), giảm $83.5\%$ ở $\alpha=0.5$ ($13.30 \to 2.19$), và giảm tới $\mathbf{90.8\%}$ ở $\alpha=0.1$ ($22.39 \to 2.06$).
-        \item Bảo toàn trọn vẹn local plasticity cho minority classes, cho phép hệ thống duy trì Recall lớp \texttt{Brute-force} ($14.72\%$ ở IID, $16.97\%$ ở $\alpha=1.0$, $7.94\%$ ở $\alpha=0.5$, và $12.38\%$ ở $\alpha=0.1$).
-        \item Riêng ở kịch bản Non-IID khắc nghiệt $\alpha=0.1$, $\mu=0.001$ vượt mặt cả FedAvg chuẩn trên điểm Macro-F1 ($\mathbf{57.42\%}$ so với $53.25\%$) và bỏ xa FedProx chuẩn $\mu=0.05$ tới $\mathbf{+14.41\%}$, xác lập điểm cực đại trên đường biên Pareto thực nghiệm.
+        \item Giảm parameter drift $L_2$ norm đáng kể: giảm $78.7\%$ ở IID ($9.63 \to 2.05$), giảm $80.0\%$ ở $\alpha=1.0$ ($10.75 \to 2.15$), giảm $83.5\%$ ở $\alpha=0.5$ ($13.30 \to 2.19$), và giảm $90.8\%$ ở $\alpha=0.1$ ($22.39 \to 2.06$).
+        \item Duy trì được phần nào local plasticity cho các lớp hiếm, giữ Recall lớp \texttt{Brute-force} ở mức $14.72\%$ (IID), $16.97\%$ ($\alpha=1.0$), $7.94\%$ ($\alpha=0.5$), và $12.38\%$ ($\alpha=0.1$).
+        \item Riêng ở kịch bản Non-IID khắc nghiệt $\alpha=0.1$, $\mu=0.001$ đạt Macro-F1 cao hơn FedAvg chuẩn ($\mathbf{57.42\%}$ so với $53.25\%$) và cao hơn FedProx $\mu=0.05$ tới $\mathbf{+14.41\%}$, nằm tại biên đánh đổi tốt nhất trong các kịch bản thử nghiệm.
     \end{itemize}
 
-    \item \textbf{Hiệu ứng quá điều hòa và sự suy thoái toàn diện khi $\mu = 0.05$:}
-    Khi thiết lập $\mu = 0.05$ (giá trị mặc định hay dùng trong nhiều công trình FL kinh điển), mặc dù parameter drift đạt mức thấp nhất ($0.52 - 0.65$), mô hình toàn cục phải trả giá bằng sự suy giảm nghiêm trọng trên mọi chỉ số:
+    \item \textbf{Hiệu ứng quá điều hòa và suy giảm tổng thể khi $\mu = 0.05$:}
+    Khi thiết lập $\mu = 0.05$, dù parameter drift xuống thấp nhất ($0.52 - 0.65$), mô hình toàn cục giảm hiệu năng trên nhiều phân lớp:
     \begin{itemize}
         \item Macro-F1 ở IID giảm từ $67.75\%$ xuống $59.06\%$ ($-8.69\%$).
         \item Macro-F1 ở $\alpha=1.0$ giảm từ $67.62\%$ xuống $55.45\%$ ($-12.17\%$).
         \item Macro-F1 ở $\alpha=0.5$ giảm từ $64.73\%$ xuống $53.01\%$ ($-11.72\%$).
-        \item Ở $\alpha=0.1$, mô hình suy thoái nghiêm trọng nhất: Macro-F1 rơi xuống $43.01\%$ (thấp hơn FedAvg hơn $10\%$), và thậm chí lớp mã độc có thể tích trung bình như \texttt{Mirai Botnet} cũng bị suy sụp chỉ số F1 từ $95.28\%$ xuống chỉ còn $47.25\%$.
+        \item Ở $\alpha=0.1$, Macro-F1 giảm xuống $43.01\%$ (thấp hơn FedAvg hơn $10\%$ điểm), và ngay cả lớp có thể tích trung bình như \texttt{Mirai Botnet} cũng giảm chỉ số F1 từ $95.28\%$ xuống $47.25\%$.
     \end{itemize}
 
-    \item \textbf{Ý nghĩa định hướng cho thiết kế hệ thống FL-IoT trong thực tế:}
-    Các kết quả thực nghiệm xuyên suốt $38$ kịch bản FL gRPC (trong tổng thể $43$ kịch bản đối chứng) đặt dấu chấm hết cho quan niệm sai lầm phổ biến cho rằng "hệ số $\mu$ càng lớn thì thuật toán FedProx càng chống chịu Non-IID tốt hơn". Trong các hệ thống FL-IoT-IDS thực tế với tabular data bị class imbalance, việc áp dụng proximal penalty đòi hỏi $\mu$ phải được hiệu chỉnh ở mức nhỏ ($\mu \approx 10^{-3}$) để vừa kiểm soát được parameter drift vừa bảo toàn local plasticity cho các minority classes.
+    \item \textbf{Ý nghĩa thực tiễn khi hiệu chỉnh FedProx cho IoT-IDS:}
+    Các kết quả thử nghiệm cho thấy việc dùng $\mu$ lớn theo mặc định không tự động mang lại lợi ích khi dữ liệu vừa Non-IID vừa mất cân bằng lớp nghiêm trọng. Trong thiết lập thực nghiệm với \texttt{TabularIoTMLP} trên CICIoT2023, cần chọn $\mu$ đủ nhỏ ($\mu \approx 10^{-3}$) để cân bằng giữa ổn định hội tụ và khả năng học các lớp hiếm.
 \end{enumerate}
 
 \subsection{Local-Only Baseline vs. Collaborative Federated Learning}
@@ -260,11 +260,11 @@ Nhằm định lượng khách quan giá trị cộng tác của Federated Learn
     \label{fig:local_only_vs_fl}
 \end{figure}
 
-Đối chiếu số liệu từ 4 kịch bản Local-Only mang lại ba luận cứ thực nghiệm then chốt:
+Đối chiếu số liệu từ 4 kịch bản Local-Only mang lại ba luận cứ thực nghiệm chính:
 \begin{enumerate}
-    \item \textbf{Lợi ích hợp tác vượt trội của FL khi dữ liệu phân tán mạnh:} Trong điều kiện IID, Local-Only tiệm cận FedAvg ($67.45\%$ so với $67.75\%$ Macro-F1) do mọi client đều sở hữu $\approx 430,000$ mẫu cân bằng. Tuy nhiên, khi mức độ phân tán tăng qua $\alpha=1.0 \to 0.5 \to 0.1$, mô hình tự học đơn lẻ suy thoái nhanh và phân hóa mạnh giữa các node (Macro-F1 tụt từ $64.34\% \to 59.29\% \to \mathbf{26.88\% \pm 5.25\%}$; trung bình có trọng số theo số mẫu đạt $28.79\%$; nút thấp nhất C3 chỉ còn $19.06\%$). Tại $\alpha=0.1$, cộng tác qua FedProx $\mu=0.001$ nâng Macro-F1 toàn cục lên $\mathbf{57.42\%}$ (\textbf{vượt $+30.54\%$ tuyệt đối}, gấp hơn $2\times$ Local-Only) và Accuracy lên $77.75\%$ ($+36.69\%$). Ngay cả tại điểm suy thoái nặng nhất do \textit{Dilution Barrier} ($K=10, \alpha=0.1$, Macro-F1 $36.82\%$), FL vẫn vượt xa các client tự huấn luyện cô lập ($26.88\%$).
-    \item \textbf{Hiện tượng ``Ảo giác hiệu năng cục bộ'' (\textit{Local Personalization Illusion}):} Trên tập kiểm thử cục bộ $20\%$ của chính mỗi trạm ở $\alpha=0.1$, các mô hình Local-Only đạt độ chính xác trung bình lên tới $\mathbf{94.85\% \pm 3.89\%}$ (Client 0 đạt tới $98.94\%$, Client 2 đạt $97.82\%$). Tuy nhiên khi đưa ra Global Holdout Test $30\%$ phản ánh đầy đủ 8 loại tấn công, Client 0 lập tức sụp đổ xuống $39.71\%$ Accuracy và $24.94\%$ Macro-F1 (Hình \ref{fig:local_only_vs_fl}(b)). Điều này khẳng định đánh giá trên Global Holdout Test độc lập là bắt buộc để tránh ngộ nhận khả năng tổng quát hóa trong các hệ thống NIDS Non-IID.
-    \item \textbf{Bằng chứng vi mô lý giải cơ chế $n_k / N$ xóa sổ \texttt{Web-based}:} Phân tích chi tiết từng node tại \texttt{local\_only\_dirichlet\_alpha=0.1} cho thấy Client 4 dù chỉ sở hữu $3,565$ mẫu train ($0.17\%$ tổng tập huấn luyện, lớp chủ đạo là \texttt{Web-based}) vẫn tự học đạt tới $\mathbf{95.61\%}$ \texttt{Web-based} Recall trên Global Test; tương tự Client 2 ($99,591$ mẫu) đạt $\mathbf{99.13\%}$ \texttt{Brute-force} Recall. Song khi tổng hợp bằng FedAvg, trọng số của Client 1 ($1,157,111$ mẫu DDoS $= 53.85\%$ trọng số toàn mạng, có $0.00\%$ \texttt{Web-based} và \texttt{Brute-force} Recall) áp đảo hoàn toàn Client 4 ($0.17\%$), nuốt chửng tri thức phát hiện tấn công web về mức $0.00\%$ sau khi aggregation. Đây là bằng chứng thực nghiệm trực tiếp củng cố cho hướng thiết kế Decoupled FL và Imbalance-Aware Aggregation tại Chương V.
+    \item \textbf{Lợi ích hợp tác rõ rệt của FL khi dữ liệu phân tán mạnh:} Trong điều kiện IID, Local-Only tiệm cận FedAvg ($67.45\%$ so với $67.75\%$ Macro-F1) do mọi client đều sở hữu $\approx 430,000$ mẫu cân bằng. Tuy nhiên, khi mức độ phân tán tăng qua $\alpha=1.0 \to 0.5 \to 0.1$, mô hình tự học đơn lẻ suy giảm nhanh và phân hóa mạnh giữa các node (Macro-F1 tụt từ $64.34\% \to 59.29\% \to \mathbf{26.88\% \pm 5.25\%}$; trung bình có trọng số theo số mẫu đạt $28.79\%$; nút thấp nhất C3 chỉ còn $19.06\%$). Tại $\alpha=0.1$, cộng tác qua FedProx $\mu=0.001$ đưa Macro-F1 toàn cục lên $\mathbf{57.42\%}$ (\textbf{cao hơn $+30.54\%$ điểm phần trăm}, gấp hơn $2\times$ Local-Only) và Accuracy lên $77.75\%$ ($+36.69\%$). Ngay cả tại điểm suy thoái nặng nhất do phân mảnh nhỏ ($K=10, \alpha=0.1$, Macro-F1 $36.82\%$), FL vẫn đạt kết quả cao hơn trung bình các client tự huấn luyện cô lập ($26.88\%$).
+    \item \textbf{Hiện tượng ``Ảo giác hiệu năng cục bộ'' (\textit{Local Personalization Illusion}):} Trên tập kiểm thử cục bộ $20\%$ của chính mỗi trạm ở $\alpha=0.1$, các mô hình Local-Only đạt độ chính xác trung bình lên tới $\mathbf{94.85\% \pm 3.89\%}$ (Client 0 đạt $98.94\%$, Client 2 đạt $97.82\%$). Tuy nhiên khi đưa ra Global Holdout Test $30\%$ phản ánh đầy đủ 8 loại tấn công, Client 0 giảm mạnh xuống $39.71\%$ Accuracy và $24.94\%$ Macro-F1 (Hình \ref{fig:local_only_vs_fl}(b)). Kết quả này cho thấy đánh giá trên Global Holdout Test độc lập là cần thiết để tránh đánh giá quá cao khả năng tổng quát hóa trong các hệ thống NIDS Non-IID.
+    \item \textbf{Quan sát vi mô lý giải cơ chế $n_k / N$ làm mờ \texttt{Web-based}:} Phân tích chi tiết từng client tại kịch bản \texttt{local\_\allowbreak{}only\_\allowbreak{}dirichlet\_\allowbreak{}alpha=0.1} cho thấy Client 4 dù chỉ sở hữu $3,565$ mẫu train ($0.17\%$ tổng tập huấn luyện, lớp chủ đạo là \texttt{Web-based}) vẫn tự học đạt tới $\mathbf{95.61\%}$ \texttt{Web-based} Recall trên Global Test; tương tự Client 2 ($99,591$ mẫu) đạt $\mathbf{99.13\%}$ \texttt{Brute-force} Recall. Song khi tổng hợp bằng FedAvg, trọng số của Client 1 ($1,157,111$ mẫu DDoS $= 53.85\%$ trọng số toàn mạng, có $0.00\%$ \texttt{Web-based} và \texttt{Brute-force} Recall) chi phối rất lớn so với Client 4 ($0.17\%$), khiến tín hiệu phát hiện tấn công web sau khi gộp giảm về mức $0.00\%$. Quan sát này cung cấp cơ sở trực tiếp cho hướng nghiên cứu Decoupled FL và Imbalance-Aware Aggregation tại Chương V.
 \end{enumerate}
 
 \subsection{System Training Time, Edge Resource Footprint, and Scalability Profile}
@@ -313,7 +313,7 @@ E6: FedProx ($\mu=0.001, \alpha=0.1, K=10$) & 90.6 & 239.5 & 250.8 & 2,507.5 (41
 \end{tabularx}
 \end{table}
 
-Từ Bảng \ref{tab:training_time_scalability}, có thể rút ra ba quy luật vận hành hệ thống quan trọng:
+Từ Bảng \ref{tab:training_time_scalability}, có thể rút ra ba nhận xét vận hành hệ thống đáng chú ý:
 \begin{enumerate}
     \item \textbf{Chi phí tính toán bổ sung của Proximal Term trong FedProx:} Ở cùng quy mô $K=5$, việc tính toán số hạng phạt chuẩn $L_2$ của $\frac{\mu}{2}\|\mathbf{w}-\mathbf{w}_t\|_2^2$ trong mỗi mini-batch làm tổng thời gian huấn luyện 10 vòng của FedProx tăng thêm $20.9\% - 64.3\%$ so với FedAvg (ví dụ ở E2 IID tăng từ $1,874.0\text{s}$ lên $2,424.9\text{s} - 2,670.2\text{s}$; ở E4 $\alpha=0.5$ tăng từ $1,620.0\text{s}$ lên $2,629.6\text{s} - 2,661.9\text{s}$).
     \item \textbf{Hiệu ứng nút cổ chai đồng bộ (\textit{Straggler Effect}) do lệch khối lượng dữ liệu Non-IID:} Trong môi trường IID ($K=5$), lượng mẫu chia đều khiến thời gian chạy của nút chậm nhất ($184.7\text{s}$) gần như trùng khớp với trung bình toàn mạng ($182.6\text{s}$, tỷ lệ chênh lệch $1.01\times$). Ngược lại, khi phân hoạch Dirichlet ở mức khắc nghiệt $\alpha=0.1$, số mẫu train phân bổ không đều mạnh giữa các client (từ $3,565$ tới $1,157,111$ mẫu ở $K=5$, tỷ lệ $324.58:1$; và $15,269$ tới $821,109$ mẫu ở $K=10$, tỷ lệ $53.78:1$). Cơ chế tổng hợp đồng bộ của Flower buộc server phải chờ nút straggler lâu gấp $2.13\times$ trung bình ở E5 FedAvg ($198.8\text{s}$ so với $93.4\text{s}$) và $2.64\times$ ở $\alpha=0.1, K=10$ ($239.5\text{s}$ so với $90.6\text{s}$).
@@ -349,7 +349,7 @@ Client $K=10$, FedProx ($\mu=0.001$, 214,890 samples) & $0.966\text{ ms/batch}_{
 
 Số liệu tại Bảng \ref{tab:edge_resource_profile} xác nhận hai đặc tính quan trọng về CPU và bộ nhớ RAM:
 \begin{itemize}
-    \item \textbf{Năng lực suy luận thời gian thực trên đơn luồng CPU:} Dù bị giới hạn đúng $1$ luồng CPU, \texttt{TabularIoTMLP} chỉ mất trung bình $15.95\ \mu\text{s}$ để phân loại từng luồng mạng đơn lẻ ($P_{95} = 18.18\ \mu\text{s}$, $P_{99} = 30.43\ \mu\text{s}$), đạt thông lượng $62,102.9\text{ flows/s}$. Khi gom cụm tại gateway ($B=64$), thông lượng đạt $2.05\text{ triệu flows/s}$, hoàn toàn đáp ứng tải lưu lượng lớn mà không cần phần cứng GPU tại biên. Lưu ý rằng $360.36\text{ MB}$ Peak RSS chủ yếu đến từ thư viện runtime Python/PyTorch ($218.70\text{ MB}$ khi import), còn bản thân trọng số mô hình chỉ chiếm $54.28\text{ KB}$ và bộ đệm kích hoạt suy luận chỉ phát sinh thêm $5.00\text{ MB}$ (từ $355.36\text{ MB}$ lên $360.36\text{ MB}$).
+    \item \textbf{Năng lực suy luận trên đơn luồng CPU:} Dù bị giới hạn đúng $1$ luồng CPU trên máy chủ thử nghiệm x86\_64, \texttt{TabularIoTMLP} chỉ mất trung bình $15.95\ \mu\text{s}$ để phân loại từng luồng mạng đơn lẻ ($P_{95} = 18.18\ \mu\text{s}$, $P_{99} = 30.43\ \mu\text{s}$), đạt thông lượng $62,102.9\text{ flows/s}$. Khi gom cụm ($B=64$), thông lượng đạt $2.05\text{ triệu flows/s}$, cho thấy khả năng suy luận nhanh trên CPU không cần GPU trong môi trường benchmark cô lập. Lưu ý rằng $360.36\text{ MB}$ Peak RSS chủ yếu đến từ thư viện runtime Python/PyTorch ($218.70\text{ MB}$ khi import), còn bản thân trọng số mô hình chỉ chiếm $54.28\text{ KB}$ và bộ đệm kích hoạt suy luận chỉ phát sinh thêm $5.00\text{ MB}$ (từ $355.36\text{ MB}$ lên $360.36\text{ MB}$).
     \item \textbf{Dấu chân RAM của tiến trình huấn luyện và giới hạn đồng thời theo $K$:} Trong giai đoạn local training, việc nhân bản \texttt{global\_ref} của FedProx chỉ làm Peak RSS tăng không đáng kể ($+0.53\text{ MB}$, từ $540.86\text{ MB}$ lên $541.39\text{ MB}$ ở $K=5$). Tuy nhiên, khi chạy mô phỏng đa tiến trình đồng thời trên cùng một máy chủ $7.57\text{ GiB}$ RAM, tổng dung lượng bộ nhớ cộng dồn của $K$ tiến trình client tăng từ $\approx 2,707\text{ MB}$ ($2.64\text{ GiB}$, $K=5$) lên $\approx 3,619\text{ MB}$ ($3.53\text{ GiB}$, $K=7$) và $\approx 5,007\text{ MB}$ ($4.89\text{ GiB}$, $K=10$). Đây là cơ sở kỹ thuật giải thích sự cần thiết của cơ chế khóa $1$ luồng CPU và kiểm soát bộ nhớ trong \texttt{FlowerIoTClient} nhằm tránh cạn kiệt RAM hoặc tranh chấp luồng khi mở rộng $K \ge 7$ tiến trình song song.
 \end{itemize}
 
@@ -360,7 +360,7 @@ Dưới góc nhìn phản biện khoa học khách quan, nghiên cứu thẳng t
     \item \textbf{Điểm mù thực tế đối với tấn công Web-based và Định vị Defense-in-Depth:} Một hệ thống NIDS bỏ lọt hơn $98\%$ các cuộc tấn công Web-based không thể hoạt động như một Stand-alone Solution. Do đó, mô hình FL-IoT-IDS được định vị trong kiến trúc an ninh mạng đa tầng:
     \begin{itemize}
         \item \textit{Tầng Ứng dụng (Layer 7):} Các cuộc tấn công Web (SQL Injection, XSS) đòi hỏi giải mã và phân tích sâu nội dung payload HTTP/HTTPS, bắt buộc phải do WAF hoặc Signature-based IDS (như Suricata, Snort) đảm nhiệm.
-        \item \textit{Tầng Mạng/Giao vận (Layer 3/Layer 4 -- Phạm vi Đề tài):} Mô hình FL-IoT-IDS tập trung phát hiện tối ưu các cuộc tấn công lưu lượng lớn (DDoS, DoS, Botnet Mirai, Reconnaissance, Spoofing) với Recall vượt trội ($>85\% - 99\%$), giải phóng tải tính toán cho các thiết bị phân tích tầng trên.
+        \item \textit{Tầng Mạng/Giao vận (Layer 3/Layer 4 -- Phạm vi Đề tài):} Mô hình FL-IoT-IDS tập trung phát hiện hiệu quả các cuộc tấn công lưu lượng lớn (DDoS, DoS, Botnet Mirai, Reconnaissance, Spoofing) với Recall cao ($>62\% - 99\%$ trên các nhóm lưu lượng phổ biến), hỗ trợ giảm tải cho các thành phần phân tích tầng trên.
     \end{itemize}
     \item \textbf{Khoảng cách giữa mô phỏng đa tiến trình gRPC và mạng IoT vật lý:} Dù đã sử dụng giao thức socket TCP/IP gRPC thực thụ, môi trường thử nghiệm trên một máy chủ chưa thể tái hiện đầy đủ các yếu tố ngẫu nhiên của sóng vô tuyến: mất gói tin (packet loss), trễ biến thiên (jitter), client dropouts, và sự không đồng nhất về phần cứng (Straggler problem).
     \item \textbf{Thiên kiến tập dữ liệu đơn (Single-Dataset Bias):} Toàn bộ các kết luận thực nghiệm mới được kiểm chứng trên CICIoT2023. Để nâng cao tính tổng quát hóa, mô hình cần được thử nghiệm chéo trên các tập dữ liệu khác như Edge-IIoTset hoặc TON\_IoT.

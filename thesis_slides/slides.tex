@@ -1,0 +1,546 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{fontspec}
+\setsansfont{Liberation Sans}
+\setmainfont{Liberation Serif}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% ==============================================================================
+% Academic Theme & Color Palette (UIT Navy + Clean Technical Slate)
+% ==============================================================================
+\definecolor{uitnavy}{RGB}{15, 44, 89}
+\definecolor{uitblue}{RGB}{30, 86, 160}
+\definecolor{uitlight}{RGB}{240, 244, 250}
+\definecolor{uitcrimson}{RGB}{185, 28, 28}
+\definecolor{uitemerald}{RGB}{21, 128, 61}
+\definecolor{uitamber}{RGB}{180, 83, 9}
+\definecolor{uitgray}{RGB}{71, 85, 105}
+\definecolor{uitdark}{RGB}{30, 41, 59}
+
+\usetheme{Madrid}
+\usecolortheme[named=uitnavy]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=white,bg=uitnavy}
+\setbeamercolor{title}{fg=white,bg=uitnavy}
+\setbeamercolor{normal text}{fg=uitdark}
+\setbeamercolor{block title}{fg=white,bg=uitblue}
+\setbeamercolor{block body}{bg=uitlight,fg=uitdark}
+\setbeamercolor{block title alerted}{fg=white,bg=uitcrimson}
+\setbeamercolor{block body alerted}{bg=red!6,fg=uitdark}
+\setbeamercolor{block title example}{fg=white,bg=uitemerald}
+\setbeamercolor{block body example}{bg=green!6,fg=uitdark}
+
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.42\paperwidth,ht=2.4ex,dp=1ex,leftskip=1.5ex]{author in head/foot}%
+    \usebeamerfont{author in head/foot}Nguyễn Việt Kỳ Quân (23521267) -- UIT ĐHQG-HCM
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.44\paperwidth,ht=2.4ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}FL-IoT-IDS Prototype trong Môi trường Non-IID
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.14\paperwidth,ht=2.4ex,dp=1ex,rightskip=1.5ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% Compact list spacing
+\setlength{\leftmargini}{1.2em}
+\graphicspath{{figures/}{../thesis_report/figures/}}
+
+\title[FL-IoT-IDS Prototype]{Xây dựng và Đánh giá Prototype Hệ thống Phát hiện Xâm nhập IoT\texorpdfstring{\\}{ }sử dụng Federated Learning trong Môi trường Dữ liệu Non-IID}
+\subtitle{Báo cáo Tổng hợp Kết quả Thực nghiệm \& Đóng góp Khoa học}
+\author[Nguyễn Việt Kỳ Quân]{\textbf{Sinh viên thực hiện:} Nguyễn Việt Kỳ Quân -- MSSV: 23521267\texorpdfstring{\\[2pt]}{ -- }\textbf{Cán bộ hướng dẫn:} PGS. TS. Lê Trung Quân}
+\institute[UIT -- VNU-HCM]{Khoa Mạng máy tính và Truyền thông\texorpdfstring{\\}{ -- }Trường Đại học Công nghệ Thông tin -- ĐHQG TP. Hồ Chí Minh}
+\date{TP. Hồ Chí Minh, Tháng 12/2026}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: TITLE
+% ==============================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[uitnavy] (current page.north west) rectangle ([yshift=-2.3cm]current page.north east);
+  \fill[uitblue] ([yshift=-2.3cm]current page.north west) rectangle ([yshift=-2.45cm]current page.north east);
+\end{tikzpicture}
+\vspace{0.1cm}
+\begin{center}
+  {\color{white}\small\textbf{ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH -- TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}}\\
+  {\color{white!85!blue}\footnotesize Khoa Mạng máy tính và Truyền thông}
+\end{center}
+\vspace{0.95cm}
+\begin{center}
+  {\Large\bfseries\color{uitnavy} Xây dựng và Đánh giá Prototype Hệ thống\\Phát hiện Xâm nhập IoT sử dụng Federated Learning\\trong Môi trường Dữ liệu Non-IID}\\[0.35cm]
+  {\normalsize\color{uitblue}\textit{Báo cáo Tổng hợp Kết quả Thực nghiệm \& Đóng góp Khoa học}}
+\end{center}
+\vspace{0.5cm}
+\begin{center}
+  \begin{tabular}{rl}
+    \textbf{Sinh viên thực hiện:} & Nguyễn Việt Kỳ Quân -- MSSV: 23521267 \\
+    \textbf{Cán bộ hướng dẫn:} & PGS. TS. Lê Trung Quân \\
+    \textbf{Thời gian:} & Tháng 12 / 2026
+  \end{tabular}
+\end{center}
+\vspace{0.45cm}
+\begin{center}
+  \colorbox{uitlight}{\parbox{0.9\textwidth}{\centering\footnotesize\color{uitnavy}\textbf{43 Kịch bản Thực nghiệm} \textbullet\ \textbf{Flower gRPC Đa tiến trình} \textbullet\ \textbf{CICIoT2023 (5.11M flows)} \textbullet\ \textbf{TabularIoTMLP (13,896 params = 54.28 KB)}}}
+\end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: EXECUTIVE SUMMARY
+% ==============================================================================
+\begin{frame}{Tổng quan Kết quả Đạt được (Executive Summary)}
+\scriptsize
+Đề tài thực hiện nghiên cứu thực nghiệm có kiểm soát (\textit{Controlled Empirical Benchmarking}) trên hạ tầng phân tán mô phỏng qua gRPC, bám sát các mục tiêu đề cương:
+\vspace{0.06cm}
+
+\begin{columns}[T,onlytextwidth]
+  \column{0.485\textwidth}
+  \begin{block}{1. Hạ tầng Prototype \& Quy mô Thực nghiệm}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{43 kịch bản đối chứng:} Centralized E1 (1), Local-Only không cộng tác (4), và Flower gRPC E2--E6 (38).
+      \item \textbf{Giao tiếp gRPC thực:} Đa tiến trình OS độc lập qua TCP/IP sockets (\texttt{flwr 1.39.0}, PyTorch 2.x).
+      \item \textbf{Mô hình biên siêu nhẹ:} \texttt{TabularIoTMLP} chỉ \textbf{13,896 tham số} ($\mathbf{54.28\text{ KB}}$ FP32), truyền $5.30 \to 10.60\text{ MB}$ / $10$ rounds.
+    \end{itemize}
+  \end{block}
+  \vspace{0.06cm}
+  \begin{exampleblock}{2. Hiệu năng Tài nguyên CPU \& RAM}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Suy luận 1 luồng CPU:} $\mathbf{15.95\ \mu\text{s/flow}}$ ($P_{95}=18.18\ \mu\text{s}$), đạt $\mathbf{62,103\text{ flows/s}}$ ($B=1$) và $\mathbf{2.05\text{M flows/s}}$ ($B=64$).
+      \item \textbf{Peak RAM/client:} $500.66 - 541.39\text{ MB}$ (\texttt{FedProx} chỉ tốn thêm $+0.53\text{ MB}$ so với \texttt{FedAvg}).
+    \end{itemize}
+  \end{exampleblock}
+
+  \column{0.485\textwidth}
+  \begin{alertblock}{3. Các Quan sát Thực nghiệm Trọng tâm}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Suy giảm lớp hiếm ($\mu \ge 0.01$):} Trong các thử nghiệm trên CICIoT2023, phạt proximal lớn kéo \texttt{Brute-force} Recall về $\mathbf{0.00\%}$ ngay cả ở IID.
+      \item \textbf{Mức cân bằng thực nghiệm ($\mu = 0.001$):} Giảm Drift $\mathbf{78.7\% - 90.8\%}$, giữ được \texttt{Brute-force} ($12.38\%$), đỉnh F1 $\mathbf{57.42\%}$ ($\alpha=0.1$).
+      \item \textbf{FL vs. Local-Only:} Tại $\alpha=0.1$, FL đạt $\mathbf{57.42\%}$ vs. $\mathbf{26.88\%}$ tự học ($\mathbf{+30.54\%}$), cho thấy hạn chế của \textit{Local Illusion} ($94.85\%$).
+      \item \textbf{Mở rộng quy mô ($K=5 \to 10$):} Ổn định ở $\alpha=1.0$ ($66.28\% \to 64.87\%$), giảm mạnh ở $\alpha=0.1, K \ge 7$ ($36.82\%$), Drift ổn định theo $\mu$.
+    \end{itemize}
+  \end{alertblock}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: DATA CHALLENGE & PIPELINE
+% ==============================================================================
+\begin{frame}{Bài toán, Dữ liệu CICIoT2023 và Thách thức Non-IID}
+\begin{columns}[c,onlytextwidth]
+  \column{0.37\textwidth}
+  \scriptsize
+  \begin{block}{Thách thức cốt lõi trong IoT-IDS}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Bảo mật \& Băng thông:} Tập trung dữ liệu thô vi phạm riêng tư (GDPR) và gây nghẽn WAN.
+      \item \textbf{Class Imbalance cực đoan:} CICIoT2023 ($5,116,391$ flows, 39 features, 8 classes) lệch \texttt{DDoS / Brute-force} = $\mathbf{147.11:1}$.
+      \item \textbf{Non-IID ($\text{Dir}(\alpha)$):} Phân mảnh $\alpha \in \{1.0, 0.5, 0.1\}$ làm lệch khối lượng mẫu tới $\mathbf{324.58\times}$ giữa các client.
+    \end{itemize}
+  \end{block}
+  \vspace{0.06cm}
+  \begin{exampleblock}{Phân chia Leakage-Free (60 / 10 / 30)}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{60\% Train ($3,069,833$):} Fit \texttt{log1p}+\texttt{RobustScaler} duy nhất tại đây; chia nội bộ client $70/10/20$.
+      \item \textbf{10\% Server Val ($511,640$):} Theo dõi hội tụ.
+      \item \textbf{30\% Holdout Test ($1,534,918$):} Tách riêng hoàn toàn để đánh giá khách quan.
+    \end{itemize}
+  \end{exampleblock}
+
+  \column{0.61\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{slides_data_skew.png}\\[3pt]
+  {\scriptsize\color{uitgray}\textbf{Hình:} (a) Phân bố mất cân bằng lớp trên tập huấn luyện CICIoT2023 ($147.11:1$); (b) Độ phân cực nhãn và số lượng mẫu thực tế tại 5 clients khi Dirichlet $\alpha=0.1$.}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: ARCHITECTURE & PROTOTYPE
+% ==============================================================================
+\begin{frame}{Kiến trúc Hệ thống 4 Tầng \& Thiết kế Prototype Flower gRPC}
+\begin{columns}[T,onlytextwidth]
+  \column{0.53\textwidth}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=0.22cm,
+    box/.style={draw=uitnavy, rounded corners=4pt, fill=uitlight, text width=6.9cm, align=flush left, inner sep=3.5pt, font=\scriptsize},
+    arr/.style={-{Stealth[scale=1.0]}, thick, uitblue}
+  ]
+    \node[box] (l1) {\textbf{\color{uitnavy}1. Data \& Partitioning Layer}\\ \texttt{RobustScaler} (no leakage) + \texttt{StratifiedIID} / \texttt{DirichletNonIIDPartitioner} (\texttt{seed=42}) $\to$ \texttt{client\_i/partition.npz}};
+    \node[box, below=of l1] (l2) {\textbf{\color{uitnavy}2. Federated Client Layer (\texttt{FlowerIoTClient})}\\ Tiến trình OS riêng (\texttt{num\_threads=1}), huấn luyện \texttt{TabularIoTMLPModel} với Focal Loss ($\gamma=2.0$) + FedProx penalty $\frac{\mu}{2}\|\mathbf{w}-\mathbf{w}_t\|_2^2$};
+    \node[box, below=of l2] (l3) {\textbf{\color{uitnavy}3. Federated Server (\texttt{TrackingStrategyWrapper})}\\ Bọc \texttt{FedAvg / FedProx} qua gRPC TCP/IP sockets (\texttt{flwr 1.39.0}), gộp trọng số $\mathbf{w}_{t+1}=\sum \frac{n_k}{N}\mathbf{w}_{t+1}^{(k)}$};
+    \node[box, below=of l3] (l4) {\textbf{\color{uitnavy}4. Evaluation \& Monitoring Layer}\\ Đánh giá $1.53$M Holdout sau mỗi round; lưu \texttt{flower\_best\_weights.npz}, Drift $L_2$, Comm Cost, Time};
+    \draw[arr] (l1) -- (l2);
+    \draw[arr] (l2) -- (l3);
+    \draw[arr] (l3) -- (l4);
+  \end{tikzpicture}
+  \end{center}
+
+  \column{0.45\textwidth}
+  \footnotesize
+  \begin{block}{Kiến trúc \texttt{TabularIoTMLPModel}}
+    \begin{itemize}\setlength{\itemsep}{2.5pt}
+      \item \textbf{Cấu trúc:} $39 \to 128\,(\text{ReLU, Drop }0.2) \to 64\,(\text{ReLU, Drop }0.2) \to 8$.
+      \item \textbf{Bỏ BatchNorm có chủ đích:} Tránh hỏng thống kê \textit{running mean/var} khi gộp Non-IID.
+      \item \textbf{Tham số chính xác:} $\mathbf{13,896}$ params ($55,584\text{ bytes} = \mathbf{54.28\text{ KB}}$ FP32).
+    \end{itemize}
+  \end{block}
+  \vspace{0.1cm}
+  \begin{block}{Cấu hình Tối ưu hóa Thực nghiệm}
+    \begin{itemize}\setlength{\itemsep}{2.5pt}
+      \item \textbf{Optimizer:} \texttt{AdamW} ($\eta=10^{-3}$, weight decay $10^{-4}$), gradient clip $\|\mathbf{g}\|_2 \le 5.0$.
+      \item \textbf{Loss:} \texttt{MultiClassFocalLoss} ($\gamma=2.0$; \texttt{balanced} ở E1, unweighted ở FL \& Local-Only).
+      \item \textbf{Chu kỳ FL:} Batch $64$, $E=2$ epochs, $T=10$ rounds (Local-Only: $20$ epochs).
+    \end{itemize}
+  \end{block}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: 43 SCENARIOS MATRIX
+% ==============================================================================
+\begin{frame}{Ma trận 43 Kịch bản Thực nghiệm Đối chứng}
+\scriptsize
+Hệ sinh thái thực nghiệm bao phủ đầy đủ từ cận trên tập trung, nút biên tự học đơn lẻ, phổ phân tán IID/Dirichlet, lưới tham số $\mu$ đến mở rộng quy mô $K \in \{5, 7, 10\}$:
+\vspace{0.1cm}
+
+\begin{table}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\bfseries}l c >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X}
+\toprule
+Nhóm & \textbf{KB} & \textbf{Phân phối dữ liệu} & \textbf{Thuật toán \& Siêu tham số} & \textbf{Mục tiêu khoa học} \\
+\midrule
+E0: Local-Only & 4 & IID, $\alpha \in \{1.0, 0.5, 0.1\}$ & Độc lập $K=5$ (20 epochs, 0 Comm) & Chứng minh lợi ích cộng tác FL \& vạch trần \textit{Local Illusion} \\
+E1: Centralized & 1 & Tập trung ($3.07$M train) & MLP + Focal Loss (\texttt{balanced}) & Thiết lập cận trên năng lực nhận diện lớp hiếm \\
+E2: IID ($K=5$) & 5 & Stratified IID & FedAvg ($\mu=0$), FedProx ($\mu \in \{0.001..0.05\}$) & Chuẩn đối chứng lý tưởng \& kiểm tra Cliff ở IID \\
+E3: Mild Non-IID & 13 & Dirichlet $\alpha=1.0$ & FedAvg ($K=5$), FedProx ($\mu \times K \in \{5,7,10\}$) & Khảo sát tính ổn định và mở rộng ngang \\
+E4: Mod. Skew & 5 & Dirichlet $\alpha=0.5$ & FedAvg, FedProx ($\mu \in \{0.001..0.05\}$), $K=5$ & Định vị ngưỡng gãy đổ phân phối \\
+E5: Severe Skew & 13 & Dirichlet $\alpha=0.1$ & FedAvg ($K=5$), FedProx ($\mu \times K \in \{5,7,10\}$) & Khảo sát giới hạn chịu đựng \& \textit{Dilution Barrier} \\
+E6: IID Scale & 2 & Stratified IID & FedAvg ($K=7, 10$) & Kiểm chứng tính tuyến tính truyền thông \& tải CPU \\
+\midrule
+Tổng cộng & \textbf{43} & \multicolumn{3}{>{\raggedright\arraybackslash}p{10.8cm}}{\textbf{Toàn bộ đánh giá trên cùng Global Holdout Test Set $30\%$ ($1,534,918$ mẫu chưa từng thấy)}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: BASELINE E1 vs E2 INFRASTRUCTURE & MINORITY COLLAPSE
+% ==============================================================================
+\begin{frame}{Hiệu năng Hạ tầng (E2) vs. Sụp đổ Lớp Thiểu số (E1 $\to$ E2)}
+\begin{columns}[T,onlytextwidth]
+  \column{0.46\textwidth}
+  \scriptsize
+  \begin{table}
+  \centering
+  \setlength{\tabcolsep}{2.5pt}
+  \renewcommand{\arraystretch}{1.02}
+  \begin{tabular}{l r r r}
+  \toprule
+  \textbf{Phân lớp (E2 FedAvg)} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} \\
+  \midrule
+  \texttt{Mirai Botnet} & \textbf{99.87} & \textbf{99.51} & \textbf{99.69} \\
+  \texttt{DDoS Attack} & 86.92 & \textbf{96.07} & \textbf{91.27} \\
+  \texttt{Spoofing} & 88.84 & 82.06 & 85.32 \\
+  \texttt{Benign} & 80.29 & 86.88 & 83.45 \\
+  \texttt{Reconnaissance} & 76.01 & 73.52 & 74.74 \\
+  \texttt{DoS Attack} & 85.74 & 62.06 & 72.00 \\
+  \texttt{Brute-force} & 92.18 & 20.75 & 33.87 \\
+  \texttt{Web-based} & 82.89 & \textcolor{uitcrimson}{\textbf{0.85}} & \textcolor{uitcrimson}{\textbf{1.67}} \\
+  \midrule
+  \textbf{E2 Tổng (Acc / F1)} & \multicolumn{3}{r}{\textbf{84.52\%} Acc / \textbf{67.75\%} F1} \\
+  \textbf{E1 Central. (Web/BF)} & \multicolumn{3}{r}{78.69\% / 63.70\% (\textbf{52.4\%}/\textbf{53.4\%})} \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+  \vspace{0.02cm}
+  \begin{alertblock}{Nhận xét Từ Đối chứng E1 vs. E2}
+    \scriptsize
+    E1 cho thấy MLP \textbf{có khả năng} học lớp hiếm (Recall $>52\%$). Nhưng khi phân tán qua FedAvg với trọng số mẫu $n_k/N$, \texttt{Web-based} ($0.49\%$) bị gradient lớp đa số lấn át xuống $\mathbf{0.85\%}$.
+  \end{alertblock}
+
+  \column{0.52\textwidth}
+  \centering
+  \includegraphics[width=0.49\textwidth]{cm_e1_centralized.png}
+  \includegraphics[width=0.49\textwidth]{cm_e2_fedavg.png}\\[3pt]
+  {\scriptsize\color{uitgray}\textbf{Hình:} Ma trận nhầm lẫn chuẩn hóa của \textbf{E1 Centralized} (trái: nhận diện rõ đường chéo lớp hiếm) so với \textbf{E2 FedAvg IID} (phải: đạt kết quả cao ở Mirai/DDoS nhưng suy giảm mạnh \texttt{Web-based}).}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: PARETO FRONTIER & EXTINCTION CLIFF
+% ==============================================================================
+\begin{frame}{Đánh đổi Ổn định--Tính dẻo: Suy giảm Lớp hiếm ($\mu \ge 0.01$) \& Mức $\mu=0.001$}
+\begin{columns}[T,onlytextwidth]
+  \column{0.62\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{pareto_frontier_multiregime.png}
+
+  \column{0.36\textwidth}
+  \scriptsize
+  \begin{alertblock}{Suy giảm Lớp hiếm tại $\mu \ge 0.01$}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Tăng $\mu$ từ $0.001 \to 0.01$: \texttt{Brute-force} Recall giảm về $\mathbf{0.00\%}$ ở \textbf{4 chế độ đã thử} (IID: $14.72\% \to 0\%$, $\alpha=1.0$: $16.97\% \to 0\%$).
+      \item Mức $\mu=0.05$ làm giảm cả \texttt{Mirai} F1 ($95.28\% \to 47.25\%$) và Macro-F1 ($\alpha=0.1$: còn $43.01\%$).
+    \end{itemize}
+  \end{alertblock}
+  \vspace{0.04cm}
+  \begin{exampleblock}{Điểm Cân bằng trong Dải thử ($\mu = 0.001$)}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Giảm Drift mạnh:} $\mathbf{-78.7\%}$ (IID) đến $\mathbf{-90.8\%}$ ($\alpha=0.1$: $22.39 \to 2.06$).
+      \item \textbf{Giữ được tính dẻo:} \texttt{Brute-force} đạt $12.38\% - 16.97\%$.
+      \item \textbf{Macro-F1 cao nhất ở $\alpha=0.1$:} Đạt $\mathbf{57.42\%}$ ($+4.17\%$ vs FedAvg, $+14.41\%$ vs $\mu=0.05$).
+    \end{itemize}
+  \end{exampleblock}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: LOCAL-ONLY VS FEDERATED LEARNING
+% ==============================================================================
+\begin{frame}{Đối chứng Thực nghiệm: Local-Only Clients vs. Federated Learning}
+\begin{columns}[T,onlytextwidth]
+  \column{0.62\textwidth}
+  \centering
+  \includegraphics[width=\textwidth,height=0.47\textheight,keepaspectratio]{local_only_vs_fl_comparison.png}\\[2pt]
+  \scriptsize
+  \begin{table}
+  \centering
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{l c c c c}
+  \toprule
+  \textbf{Mô hình ($\alpha=0.1$)} & \textbf{G-Acc} & \textbf{G-F1} & \textbf{Loc Acc} & \textbf{Web / BF} \\
+  \midrule
+  Local-Only (Mean) & $41.06\pm11.5\%$ & $26.88\pm5.3\%$ & $94.85\%$ & $20.9/33.0\%$ \\
+  FedAvg ($\mu=0.0$) & $74.84\%$ & $53.25\%$ & --- & $0.00/0.00\%$ \\
+  \textbf{FedProx ($\mu=0.001$)} & $\mathbf{77.75\%}$ & $\mathbf{57.42\%}$ & --- & $0.00/\mathbf{12.38\%}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+
+  \column{0.36\textwidth}
+  \footnotesize
+  \begin{exampleblock}{1. Lợi ích Cộng tác ở Non-IID}
+    Tại $\alpha=0.1$, FedProx $\mu=0.001$ đạt $\mathbf{57.42\%}$ Macro-F1 — cao hơn $\mathbf{+30.54\%}$ (hơn $2\times$) so với Local-Only ($26.88\%$; C3 thấp nhất $19.06\%$).
+  \end{exampleblock}
+  \vspace{0.06cm}
+  \begin{block}{2. Ảo giác Hiệu năng Cục bộ}
+    Local Test $20\%$ đạt $\mathbf{94.85\%}$ (C0 đạt $98.94\%$), nhưng ra Global Holdout C0 tụt còn $39.71\%$ Acc / $24.94\%$ F1.
+  \end{block}
+  \vspace{0.06cm}
+  \begin{alertblock}{3. Quan sát Vi mô tại C4}
+    \textbf{Client 4} ($3,565$ mẫu = $\mathbf{0.17\%}$ toàn mạng) tự học đạt $\mathbf{95.61\%}$ \texttt{Web-based} Recall, nhưng bị át bởi C1 ($53.85\%$ trọng số $n_k/N$) về $0.00\%$ khi gộp!
+  \end{alertblock}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: SCALABILITY & DILUTION BARRIER
+% ==============================================================================
+\begin{frame}{Mở rộng Quy mô ($K = 5 \to 7 \to 10$): Tính bền vững \& Dilution Barrier}
+\centering
+\includegraphics[width=0.90\textwidth,height=0.52\textheight,keepaspectratio]{slides_scalability_timing.png}
+\vspace{0.06cm}
+
+\begin{columns}[T,onlytextwidth]
+  \column{0.32\textwidth}
+  \scriptsize
+  \begin{exampleblock}{Bền vững ở IID \& Non-IID nhẹ}
+    Ở $\alpha=1.0, \mu=0.001$, Macro-F1 giữ vững $66.28\% \to 65.56\% \to \mathbf{64.87\%}$ (suy giảm $<1.41\%$), bảo toàn \texttt{Brute-force} ($16.97\% \to 10.46\%$).
+  \end{exampleblock}
+  \column{0.32\textwidth}
+  \scriptsize
+  \begin{alertblock}{Dilution Barrier ($\alpha=0.1, K \ge 7$)}
+    Khi xé nhỏ cực đoan, nhiều client khuyết hẳn lớp hiếm $\to$ Macro-F1 sụt $57.42\% \to 46.43\% \to \mathbf{36.82\%}$ (vẫn hơn Local-Only $26.88\%$).
+  \end{alertblock}
+  \column{0.32\textwidth}
+  \scriptsize
+  \begin{block}{Drift $L_2$ Invariance \& Comm}
+    Bất kể $K=5,7,10$: Drift của FedProx neo bất biến theo $\mu$ ($\mathbf{0.56-0.61}$ tại $\mu=0.05$; $\mathbf{1.71-2.17}$ tại $\mu=0.001$). Comm tăng tuyến tính $5.30 \to 10.60\text{ MB}$.
+  \end{block}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: SYSTEM TRAINING TIME & STRAGGLER EFFECT
+% ==============================================================================
+\begin{frame}{Đo kiểm Thời gian Hệ thống \& Hiệu ứng Straggler (E2--E6 gRPC)}
+\begin{columns}[T,onlytextwidth]
+  \column{0.59\textwidth}
+  \scriptsize
+  \begin{table}
+  \centering
+  \setlength{\tabcolsep}{2.2pt}
+  \renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{l r r r r}
+  \toprule
+  \textbf{Kịch bản (10 rounds, $E=2$)} & \textbf{Client} & \textbf{Max Cli} & \textbf{Rnd} & \textbf{Wall-Clock} \\
+  \midrule
+  E2 FedAvg (IID, $K=5$) & \textbf{182.6s} & 184.7s & \textbf{187.4s} & \textbf{1,874s} (31.2m) \\
+  E2 FedProx ($0.001$, IID) & 261.6s & 264.9s & 267.0s & 2,670s (44.5m) \\
+  E4 FedAvg ($\alpha=0.5, K=5$) & \textbf{113.5s} & 160.3s & \textbf{162.0s} & \textbf{1,620s} (27.0m) \\
+  E4 FedProx ($0.001, \alpha=0.5$) & 188.7s & 264.5s & 266.2s & 2,662s (44.4m) \\
+  E5 FedAvg ($\alpha=0.1, K=5$) & 93.4s & \textcolor{uitcrimson}{\textbf{198.8s}} & 201.8s & 2,018s (33.6m) \\
+  E5 FedProx ($0.001, \alpha=0.1$) & 131.7s & \textcolor{uitcrimson}{\textbf{276.4s}} & 279.2s & 2,792s (46.5m) \\
+  \midrule
+  E6 FedAvg (IID, $K=7$) & 139.1s & 177.3s & 222.0s & 2,220s (37.0m) \\
+  E6 FedAvg (IID, $K=10$) & \textbf{88.1s} & \textbf{103.9s} & \textbf{172.6s} & \textbf{1,726s} (28.8m) \\
+  E6 FedProx ($0.001, \alpha=1.0, K10$) & 109.5s & 173.3s & 215.1s & 2,152s (35.9m) \\
+  E6 FedProx ($0.001, \alpha=0.1, K10$) & 90.6s & \textcolor{uitcrimson}{\textbf{239.5s}} & 250.8s & 2,508s (41.8m) \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+  \vspace{0.04cm}
+  {\scriptsize\color{uitgray}\textit{Toàn bộ 38 kịch bản gRPC: tổng thời gian thực thi 10 vòng nằm trong khoảng $1,620.0\text{s} - 2,878.2\text{s}$ ($27.0 - 48.0\text{ phút}$).}}
+
+  \column{0.39\textwidth}
+  \footnotesize
+  \begin{block}{1. Overhead của Proximal Term}
+    Tính $\frac{\mu}{2}\|\mathbf{w}-\mathbf{w}_t\|_2^2$ mỗi batch làm tăng tổng thời gian huấn luyện của FedProx thêm $\mathbf{20.9\% - 64.3\%}$ so với FedAvg.
+  \end{block}
+  \vspace{0.08cm}
+  \begin{alertblock}{2. Nút cổ chai Straggler ($\alpha=0.1$)}
+    Lệch khối lượng mẫu $324.6:1$ ($3,565$ vs $1.16\text{M}$) khiến nút chậm nhất kéo thời gian chờ gấp $\mathbf{2.13\times}$ trung bình ở $K=5$ và $\mathbf{2.64\times}$ ở $K=10$.
+  \end{alertblock}
+  \vspace{0.08cm}
+  \begin{exampleblock}{3. Phân tải Cục bộ khi Tăng $K$}
+    Thời gian train/client giảm $\mathbf{51.8\%}$ (IID) và $\mathbf{54.3\%}$ ($\alpha=1.0$) khi $K: 5 \to 10$, giữ Wall-Clock $K=10$ $\le$ $K=5$.
+  \end{exampleblock}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: EDGE CPU & RAM RESOURCE PROFILE
+% ==============================================================================
+\begin{frame}{Hiệu năng CPU Đơn luồng \& Dấu chân Bộ nhớ RAM (Edge Profile)}
+\scriptsize
+Đo kiểm cô lập trên Linux x86\_64 (Intel Core i7-13700H, $7.57\text{ GiB}$ RAM, PyTorch $2.14.0$+cpu), khóa đúng \textbf{1 luồng CPU} (\texttt{torch.set\_num\_threads(1)}) theo đúng cấu hình \texttt{FlowerIoTClient}:
+\vspace{0.08cm}
+
+\begin{columns}[T,onlytextwidth]
+  \column{0.57\textwidth}
+  \begin{table}
+  \centering
+  \setlength{\tabcolsep}{2.2pt}
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{l r r r}
+  \toprule
+  \textbf{Tác vụ đo (\texttt{1 CPU thread})} & \textbf{Latency} & \textbf{Throughput} & \textbf{Peak RSS} \\
+  \midrule
+  \multicolumn{4}{l}{\textit{A. Suy luận Biên (Weights \texttt{.npz} = $55.72\text{ KB}$)}} \\
+  Single-Flow ($B=1$, 10k) & $\mathbf{15.95\ \mu\text{s}}$ & $\mathbf{62.1\text{k fl/s}}$ & $360.36\text{ MB}$ \\
+  Mini-Batch ($B=64$, 3k) & $0.0311\text{ ms}$ & $\mathbf{2.05\text{M fl/s}}$ & $360.36\text{ MB}$ \\
+  Gateway Buffer ($B=1024$) & $0.2560\text{ ms}$ & $\mathbf{3.99\text{M fl/s}}$ & $360.36\text{ MB}$ \\
+  \midrule
+  \multicolumn{4}{l}{\textit{B. Tiến trình Huấn luyện Client (Base = $374.2\text{ MB}$)}} \\
+  $K=5$, FedAvg ($67.2\text{ MB}$) & $0.897\text{ ms/b}$ & 1 thread & $540.86\text{ MB}$ \\
+  $K=5$, FedProx ($67.2\text{ MB}$) & $0.979\text{ ms/b}$ & 1 thread & $541.39\text{ MB}$ \\
+  $K=7$, FedProx ($48.0\text{ MB}$) & $0.939\text{ ms/b}$ & 1 thread & $516.95\text{ MB}$ \\
+  $K=10$, FedProx ($33.6\text{ MB}$) & $0.966\text{ ms/b}$ & 1 thread & $500.66\text{ MB}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+
+  \column{0.41\textwidth}
+  \begin{exampleblock}{Sẵn sàng Triển khai Thực tế Biên}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item Chỉ cần \textbf{1 luồng CPU} đã xử lý $>62,100$ flows/giây (tuần tự) và $>2.04\text{ triệu}$ flows/giây ($B=64$), không cần GPU tại gateway.
+      \item Bộ đệm suy luận chỉ tốn thêm $\mathbf{+5.00\text{ MB}}$ RAM; trọng số $\mathbf{54.28\text{ KB}}$.
+    \end{itemize}
+  \end{exampleblock}
+  \vspace{0.05cm}
+  \begin{block}{Bài toán RAM Mô phỏng Song song}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \texttt{FedProx} chỉ tăng Peak RSS thêm $\mathbf{+0.53\text{ MB}}$ ($540.86 \to 541.39\text{ MB}$).
+      \item Tổng RAM $K$ tiến trình OS: $\mathbf{2.64\text{ GiB}}$ ($K=5$) $\to$ $\mathbf{3.53\text{ GiB}}$ ($K=7$) $\to$ $\mathbf{4.89\text{ GiB}}$ ($K=10$) trên máy $7.57\text{ GiB}$.
+    \end{itemize}
+  \end{block}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: LIMITATIONS & DEFENSE-IN-DEPTH
+% ==============================================================================
+\begin{frame}{Đánh giá Khách quan: 4 Hạn chế \& Kiến trúc Defense-in-Depth}
+\begin{columns}[T,onlytextwidth]
+  \column{0.49\textwidth}
+  \footnotesize
+  \begin{block}{Định vị Kiến trúc Phòng thủ Chiều sâu (Defense-in-Depth)}
+    Không dùng một mô hình đơn lẻ cho mọi bề mặt tấn công:
+    \vspace{0.15cm}
+    \begin{center}
+    \begin{tikzpicture}[
+      layer/.style={draw=uitnavy, rounded corners=3pt, text width=6.4cm, align=center, inner sep=5pt, font=\scriptsize},
+      arr/.style={-{Stealth}, thick, uitnavy}
+    ]
+      \node[layer, fill=orange!12] (waf) {\textbf{\color{uitamber}Layer 7: WAF / Signature IDS (Suricata, ModSecurity)}\\ Giải mã HTTP/HTTPS payload $\to$ Chặn \texttt{Web-based} (SQLi, XSS)};
+      \node[layer, fill=blue!10, below=0.35cm of waf] (fl) {\textbf{\color{uitnavy}Layer 3/4: FL-IoT-IDS Prototype (Phạm vi Đề tài)}\\ Xử lý 39 flow features ($15.95\ \mu\text{s/flow}$) $\to$ Phát hiện \textbf{\mbox{Mirai} (99.69\%)}, \textbf{DDoS (91.27\%)}, \textbf{Spoofing (85.32\%)}};
+      \draw[arr] (fl) -- (waf);
+    \end{tikzpicture}
+    \end{center}
+  \end{block}
+
+  \column{0.48\textwidth}
+  \footnotesize
+  \begin{alertblock}{4 Giới hạn Kỹ thuật được Thừa nhận Minh bạch}
+    \begin{enumerate}\setlength{\itemsep}{4pt}
+      \item \textbf{Điểm mù Tầng Ứng dụng (\texttt{Web-based}):} Thiếu thông tin payload HTTP khiến Recall chỉ đạt $<1.5\%$ khi phân tán $\to$ cần phối hợp WAF.
+      \item \textbf{Mô phỏng Localhost gRPC vs. Mạng vô tuyến vật lý:} Chưa mô phỏng packet loss, radio jitter, hay client dropouts.
+      \item \textbf{Thiên kiến Đơn Dữ liệu (\textit{Single-Dataset Bias}):} Mới kiểm chứng trên CICIoT2023; cần mở rộng kiểm thử chéo (TON\_IoT, Edge-IIoTset).
+      \item \textbf{Chưa kháng Byzantine / Poisoning:} FedAvg/FedProx mặc định client trung thực (đã chuẩn bị cấu hình \texttt{FedMedian} / \texttt{FedTrimmedMean} trong \texttt{src/utils/config.py}).
+    \end{enumerate}
+  \end{alertblock}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: CONCLUSIONS & FUTURE WORK
+% ==============================================================================
+\begin{frame}{Kết luận \& Đề xuất Hướng phát triển (Decoupled FL)}
+\begin{columns}[T,onlytextwidth]
+  \column{0.48\textwidth}
+  \footnotesize
+  \begin{exampleblock}{Tổng kết Kết quả Đạt được}
+    \begin{enumerate}\setlength{\itemsep}{2pt}
+      \item Hoàn thành hệ thống đo kiểm phân tán Flower gRPC + \textbf{43 kịch bản} đối chứng sạch rò rỉ dữ liệu ($1.53$M global holdout).
+      \item Cho thấy lợi ích cộng tác rõ rệt so với \textbf{Local-Only} ($\mathbf{+30.54\%}$ Macro-F1 ở $\alpha=0.1$) và nhận diện \textit{Local Illusion}.
+      \item Ghi nhận hiện tượng suy giảm lớp hiếm khi $\mu \ge 0.01$, mức cân bằng phù hợp tại $\mu = 0.001$ và độ suy giảm khi chia nhỏ ở $K \ge 7, \alpha=0.1$.
+      \item Thực hiện đầy đủ các nhóm đo kiểm Đề cương: Payload $54.28\text{ KB}$, CPU $15.95\ \mu\text{s/flow}$, RAM \& Wall-Clock Time.
+    \end{enumerate}
+  \end{exampleblock}
+
+  \column{0.49\textwidth}
+  \footnotesize
+  \begin{block}{Đề xuất Hướng Kiến trúc (Chưa kiểm chứng): Decoupled FL}
+    Tách trọng số $\mathbf{w} = [\mathbf{w}_{\text{base}}, \mathbf{w}_{\text{head}}^{(k)}]$ nhằm bảo vệ các node thiểu số như C4 ($95.61\%$ \texttt{Web-based} Recall):
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Base Extractor ($39 \to 128 \to 64$):} Chia sẻ \& gộp toàn cục học biểu diễn chung.
+      \item \textbf{Personalized Head ($64 \to 8$):} Giữ cục bộ tại client $k$, giảm nguy cơ lớp hiếm bị át bởi phép trung bình $n_k/N$.
+    \end{itemize}
+  \end{block}
+  \vspace{0.03cm}
+  \begin{block}{Định hướng Mở rộng Tiếp theo}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Kiểm chứng đa hạt giống (3 seeds) \& thử nghiệm chéo trên TON\_IoT / Edge-IIoTset.
+      \item Kháng tấn công đầu độc (\texttt{FedMedian}, \texttt{Krum}) \& triển khai thực tế trên Raspberry Pi / Jetson Nano.
+      \item Đóng gói kết quả công bố bài báo khoa học quốc tế (IEEE Conference / Journal).
+    \end{itemize}
+  \end{block}
+\end{columns}
+\end{frame}
+
+\end{document}

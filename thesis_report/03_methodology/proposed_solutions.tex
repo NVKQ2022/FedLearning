@@ -8,7 +8,7 @@ Thay vì cưỡng chế toàn bộ mạng phải hội tụ về một mô hình
     \item \textbf{Tầng Biểu diễn Đặc trưng Chung (Base Feature Extractor -- $39 \to 128 \to 64$):} Được chia sẻ và lấy trung bình toàn cục qua FedAvg. Thành phần này có nhiệm vụ học các quy luật biểu diễn lưu lượng mạng cốt lõi chung của toàn bộ hạ tầng IoT.
     \item \textbf{Tầng Phân loại Cá nhân hóa Cục bộ (Personalized Classifier Head -- $64 \to 8$):} Được giữ lại hoàn toàn tại từng client (không bao giờ truyền tải qua mạng). Tầng này được huấn luyện tối ưu hóa riêng cho phân phối nhãn cục bộ $P_k(y)$ của từng trạm biên.
 \end{itemize}
-Cơ chế này kỳ vọng sẽ khôi phục tỷ lệ Macro-F1 tại mốc $\alpha=0.1$ từ $43.01\%$ lên trên $75\%$, đồng thời bảo toàn khả năng nhận diện lớp Web-based tại các trạm biên có dữ liệu lớp này mà không bị phép trung bình toàn cục xóa sổ.
+Cơ chế này là giả thuyết định hướng cho giai đoạn tiếp theo (chưa cài đặt kiểm chứng trong báo cáo này), với kỳ vọng cải thiện rõ rệt Macro-F1 tại mốc $\alpha=0.1$ và giúp bảo toàn khả năng nhận diện lớp Web-based tại các trạm biên có dữ liệu lớp này mà không bị phép trung bình toàn cục lấn át.
 
 \subsection{Proposal 2: Entropy-Adaptive Proximal Penalty (\texorpdfstring{$\mu$}{mu}-Adaptive FedProx)}
 Thay vì cố định hệ số $\mu = 0.05$ làm triệt tiêu tính dẻo cục bộ của các lớp hiếm, đề xuất công thức điều hòa động theo độ hỗn loạn Shannon Entropy của phân phối nhãn tại client $k$:
