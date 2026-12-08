@@ -1,6 +1,6 @@
 \section{Testing Scenarios and Evaluation Configurations}
 \label{sec:res_scenarios_configs}
-Để đánh giá toàn diện hành vi hội tụ và hiệu năng của hệ thống FL-IoT-IDS, nghiên cứu thiết lập hệ sinh thái gồm \textbf{43 kịch bản thực nghiệm đối chứng có kiểm soát chặt chẽ}: bao gồm Centralized Baseline (E1), $4$ kịch bản đối chứng Local-Only không cộng tác trên các chế độ phân tán, và $38$ kịch bản phân tán gRPC (từ E2 đến E6), trong đó 27 kịch bản đại diện của E1--E6 tạo thành ma trận đánh giá cốt lõi tại Bảng \ref{tab:master_results}, kết hợp cùng 16 kịch bản mở rộng quy mô Non-IID đa tham số tại Phụ lục \ref{app:scalability_noniid} (giao nhau 4 cấu hình $\mu=0.001$ tại $K \in \{7, 10\}$) và bảng đối chứng Local-Only vs. FL tại Bảng \ref{tab:local_only_comparison}:
+Để đánh giá toàn diện hành vi hội tụ và hiệu năng của hệ thống FL-IoT-IDS, nghiên cứu thiết lập hệ sinh thái gồm \textbf{44 kịch bản thực nghiệm đối chứng có kiểm soát chặt chẽ} (phân rã không trùng lặp: $2$ kịch bản Centralized E1 \texttt{balanced} \& \texttt{unweighted} $+ 4$ kịch bản Local-Only không cộng tác $+ 38$ kịch bản phân tán gRPC từ E2 đến E6 gồm $20$ cấu hình tại $K=5$, $2$ IID tại $K \in \{7, 10\}$ và $16$ Non-IID tại $K \in \{7, 10\}$). Trong đó, Bảng \ref{tab:master_results} trình bày $28$ kịch bản đại diện, Phụ lục \ref{app:scalability_noniid} liệt kê đủ $16$ kịch bản mở rộng quy mô Non-IID (giao nhau $4$ cấu hình $\mu=0.001$ tại $K \in \{7, 10\}$ với Bảng \ref{tab:master_results}), và Bảng \ref{tab:local_only_comparison} đối chứng $4$ kịch bản Local-Only với FL:
 
 \subsection{Tham số Đầu vào Thực nghiệm (Input Parameters)}
 \begin{itemize}
@@ -21,11 +21,11 @@
 \end{itemize}
 
 \subsection{Master Benchmark Matrix across Scenarios}
-Bảng \ref{tab:master_results} tổng hợp số liệu đo kiểm thực nghiệm thu được từ 27 kịch bản đại diện trong hệ sinh thái của đề tài (bao gồm đầy đủ các kịch bản đối chứng cốt lõi $K=5$, các kịch bản mở rộng quy mô IID và các kịch bản Non-IID tại điểm cân bằng Pareto $\mu=0.001$). Toàn bộ 16 kịch bản mở rộng quy mô đa tham số được trình bày chi tiết tại Phụ lục \ref{app:scalability_noniid}.
+Bảng \ref{tab:master_results} tổng hợp số liệu đo kiểm thực nghiệm thu được từ 28 kịch bản đại diện trong hệ sinh thái 44 kịch bản của đề tài (bao gồm cả hai biến thể đối chứng tập trung E1 \texttt{balanced} và \texttt{unweighted}, đầy đủ các kịch bản cốt lõi $K=5$, mở rộng quy mô IID và Non-IID tại điểm cân bằng $\mu=0.001$). Toàn bộ 16 kịch bản mở rộng quy mô đa tham số được trình bày chi tiết tại Phụ lục \ref{app:scalability_noniid}.
 
 \begin{table}[htbp]
 \centering
-\caption{Master benchmark results of the FL-IoT-IDS system on CICIoT2023 across 27 representative scenarios.}
+\caption{Master benchmark results of the FL-IoT-IDS system on CICIoT2023 across 28 representative scenarios.}
 \label{tab:master_results}
 \footnotesize
 \renewcommand{\arraystretch}{0.88}
@@ -34,8 +34,9 @@ Bảng \ref{tab:master_results} tổng hợp số liệu đo kiểm thực nghi�
 \textbf{Experimental Scenario} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Web-based} & \textbf{Brute-force} & \textbf{Comm Cost} & \textbf{Drift} \\
 & \textbf{(\%)} & \textbf{(\%)} & \textbf{Recall (\%)} & \textbf{Recall (\%)} & \textbf{(MB)} & \textbf{L2 Norm} \\
 \midrule
-\multicolumn{7}{l}{\textit{Group E1: Centralized Upper-Bound Baseline}} \\
-E1: Centralized Baseline & 78.69 & 63.70 & \textbf{52.41} & \textbf{53.36} & 0.00 & 0.00 \\
+\multicolumn{7}{l}{\textit{Group E1: Centralized Upper-Bound Baselines}} \\
+E1: Centralized (Balanced Focal) & 78.69 & 63.70 & \textbf{52.41} & \textbf{53.36} & 0.00 & 0.00 \\
+E1: Centralized (Unweighted Focal) & \textbf{84.60} & \textbf{68.13} & 2.15 & 21.20 & 0.00 & 0.00 \\
 \midrule
 \multicolumn{7}{l}{\textit{Group E2: Homogeneous Benchmark (IID, $K=5$) \& $\mu$ Sensitivity Sweep}} \\
 E2: FedAvg (IID, $K=5$) & \textbf{84.52} & \textbf{67.75} & \textbf{0.85} & \textbf{20.75} & 5.30 & 9.63 \\
@@ -80,29 +81,36 @@ E6: FedProx ($\mu=0.001, \alpha=0.1, K=10$) & 58.17 & 36.82 & 0.00 & 0.00 & 10.6
 \label{sec:res_analysis_findings}
 
 \subsection{Finding 1: Minority Class Collapse and Counter-Evidence}
-Đối chiếu trực diện giữa Centralized Baseline (E1) và các kịch bản phân tán (E2--E6) ghi nhận một kết quả đối chứng đáng chú ý:
+Đối chiếu trực diện giữa hai biến thể Centralized Baseline (E1 \texttt{balanced} và E1 \texttt{unweighted}) với các kịch bản phân tán (E2--E6) cho phép phân tách rõ hai tầng nguyên nhân gây suy giảm minority classes:
 \begin{itemize}
-    \item \textbf{Năng lực nội tại của kiến trúc mô hình:} Khi huấn luyện tập trung (E1), \texttt{TabularIoTMLP} đạt Recall $\mathbf{52.41\%}$ ở lớp Web-based và $\mathbf{53.36\%}$ ở lớp Brute-force (Hình \ref{fig:cm_e1_centralized}). Điều này cho thấy mạng MLP có đủ dung lượng để nhận diện minority classes khi dữ liệu tập trung và dùng loss có trọng số cân bằng.
-    \item \textbf{Sự suy giảm của Minority Classes ở FedAvg:} Khi chuyển sang Federated Learning với FedAvg, Recall của Web-based giảm xuống $0.85\%$ ($K=5$) và chỉ còn $0.39\%$ khi mở rộng $K=10$ clients. Nguyên nhân chính liên quan trực tiếp đến công thức (\ref{eq:fedavg_agg}): minority class Web-based chỉ chiếm $0.49\%$ dữ liệu, khiến tín hiệu cập nhật của client chứa lớp này bị lấn át bởi số lượng lớn mẫu của majority classes khi gộp theo tỷ lệ $n_k/N$.
-    \item \textbf{Hiệu ứng giảm local plasticity của FedProx (Loss of Local Plasticity):} Đáng chú ý, ở các kịch bản đã thử với FedProx mức $\mu=0.05$, Recall của cả Web-based và Brute-force đều rơi về $\mathbf{0.00\%}$. Proximal penalty term $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ ghìm chặt vector tham số client gần với global model, làm hạn chế mạnh nỗ lực cập nhật gradient cục bộ để học các minority classes.
+    \item \textbf{Tác động của mất cân bằng cực đoan và trọng số lớp (E1 \texttt{balanced} vs. \texttt{unweighted}):} Khi bật \texttt{balanced} weights trong Focal Loss, E1 đạt Recall $\mathbf{52.41\%}$ ở \texttt{Web-based} và $\mathbf{53.36\%}$ ở \texttt{Brute-force} (Hình \ref{fig:cm_e1_centralized}), chứng tỏ kiến trúc \texttt{TabularIoTMLP} đủ năng lực phân biệt lớp hiếm, nhưng đánh đổi bằng Precision lớp hiếm thấp ($5.53\% - 5.97\%$) và kéo Accuracy chung xuống $78.69\%$ (Macro-F1 $63.70\%$). Ngược lại, khi dùng \texttt{unweighted} Focal Loss ($\gamma=2.0$, đồng nhất với thiết lập FL), E1 đạt trần thực sự là $\mathbf{84.60\%}$ Accuracy và $\mathbf{68.13\%}$ Macro-F1, song \texttt{Web-based} Recall đã giảm từ $52.41\%$ xuống $\mathbf{2.15\%}$ (Precision $82.05\%$, F1 $4.19\%$) và \texttt{Brute-force} còn $\mathbf{21.20\%}$ (F1 $34.48\%$, Hình \ref{fig:cm_e1_unweighted}).
+    \item \textbf{Suy giảm bổ sung dưới phân tán và phép gộp $n_k/N$ ở FedAvg:} Đặt trên cùng nền \texttt{unweighted} Focal Loss, khi chuyển từ tập trung (E1 \texttt{unweighted}: $2.15\%$) sang FedAvg IID, \texttt{Web-based} Recall giảm thêm hơn $60\%$ tương đối xuống còn $\mathbf{0.85\%}$ ($K=5$) và $0.39\%$ ($K=10$), trong khi \texttt{Brute-force} ($20.75\%$) vẫn gần tương đương E1 \texttt{unweighted} ($21.20\%$). Khi dữ liệu lệch Non-IID ($\alpha=0.1$), \texttt{Web-based} và \texttt{Brute-force} đều giảm về $0.00\%$ dưới phép trung bình (\ref{eq:fedavg_agg}) do tỷ lệ $0.49\%$ bị gradient của các lớp đa số lấn át.
+    \item \textbf{Hiệu ứng giảm local plasticity của FedProx (Loss of Local Plasticity):} Ở tất cả các kịch bản sử dụng FedProx với $\mu \ge 0.01$ (kể cả IID và $\alpha=1.0$), Recall của cả \texttt{Web-based} và \texttt{Brute-force} đều rơi về $\mathbf{0.00\%}$. Proximal penalty term $\frac{\mu}{2}\|\mathbf{w} - \mathbf{w}_t\|_2^2$ ghìm chặt vector tham số client gần với global model, hạn chế mạnh cập nhật gradient cục bộ cho các lớp thiểu số.
 \end{itemize}
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/cm_e1_centralized.png}
-        \caption{Normalized confusion matrix: E1 Centralized Baseline.}
+        \caption{E1 Centralized (Balanced).}
         \label{fig:cm_e1_centralized}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/cm_e1_unweighted.png}
+        \caption{E1 Centralized (Unweighted).}
+        \label{fig:cm_e1_unweighted}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/cm_e2_fedavg.png}
-        \caption{Normalized confusion matrix: E2 FedAvg IID.}
+        \caption{E2 FedAvg IID (Unweighted).}
         \label{fig:cm_e2_fedavg}
     \end{subfigure}
-    \caption{Comparison of normalized confusion matrices between Centralized Baseline E1 and Federated FedAvg E2 demonstrating minority class collapse.}
+    \caption{Comparison of normalized confusion matrices separating loss-weighting effects (a $\to$ b: \texttt{Web-based} $52.4\% \to 2.1\%$) from distributed aggregation effects (b $\to$ c: $2.1\% \to 0.85\%$).}
     \label{fig:confusion_comparison}
 \end{figure}
 
@@ -353,15 +361,11 @@ Số liệu tại Bảng \ref{tab:edge_resource_profile} xác nhận hai đặc 
     \item \textbf{Dấu chân RAM của tiến trình huấn luyện và giới hạn đồng thời theo $K$:} Trong giai đoạn local training, việc nhân bản \texttt{global\_ref} của FedProx chỉ làm Peak RSS tăng không đáng kể ($+0.53\text{ MB}$, từ $540.86\text{ MB}$ lên $541.39\text{ MB}$ ở $K=5$). Tuy nhiên, khi chạy mô phỏng đa tiến trình đồng thời trên cùng một máy chủ $7.57\text{ GiB}$ RAM, tổng dung lượng bộ nhớ cộng dồn của $K$ tiến trình client tăng từ $\approx 2,707\text{ MB}$ ($2.64\text{ GiB}$, $K=5$) lên $\approx 3,619\text{ MB}$ ($3.53\text{ GiB}$, $K=7$) và $\approx 5,007\text{ MB}$ ($4.89\text{ GiB}$, $K=10$). Đây là cơ sở kỹ thuật giải thích sự cần thiết của cơ chế khóa $1$ luồng CPU và kiểm soát bộ nhớ trong \texttt{FlowerIoTClient} nhằm tránh cạn kiệt RAM hoặc tranh chấp luồng khi mở rộng $K \ge 7$ tiến trình song song.
 \end{itemize}
 
-\subsection{Objective Analysis of System Limitations and Defense-in-Depth Positioning}
+\subsection{Objective Analysis of System Limitations}
 \label{sec:res_limitations}
 Dưới góc nhìn phản biện khoa học khách quan, nghiên cứu thẳng thắn nhìn nhận 4 hạn chế kỹ thuật của hệ thống prototype hiện tại:
 \begin{enumerate}
-    \item \textbf{Điểm mù thực tế đối với tấn công Web-based và Định vị Defense-in-Depth:} Một hệ thống NIDS bỏ lọt hơn $98\%$ các cuộc tấn công Web-based không thể hoạt động như một Stand-alone Solution. Do đó, mô hình FL-IoT-IDS được định vị trong kiến trúc an ninh mạng đa tầng:
-    \begin{itemize}
-        \item \textit{Tầng Ứng dụng (Layer 7):} Các cuộc tấn công Web (SQL Injection, XSS) đòi hỏi giải mã và phân tích sâu nội dung payload HTTP/HTTPS, bắt buộc phải do WAF hoặc Signature-based IDS (như Suricata, Snort) đảm nhiệm.
-        \item \textit{Tầng Mạng/Giao vận (Layer 3/Layer 4 -- Phạm vi Đề tài):} Mô hình FL-IoT-IDS tập trung phát hiện hiệu quả các cuộc tấn công lưu lượng lớn (DDoS, DoS, Botnet Mirai, Reconnaissance, Spoofing) với Recall cao ($>62\% - 99\%$ trên các nhóm lưu lượng phổ biến), hỗ trợ giảm tải cho các thành phần phân tích tầng trên.
-    \end{itemize}
+    \item \textbf{Hạn chế đặc trưng luồng L3/L4 và độ nhạy thấp với tấn công \texttt{Web-based}:} Do mô hình chỉ sử dụng 39 đặc trưng thống kê gói tin và luồng mạng tại tầng mạng/giao vận (không giải mã payload HTTP/HTTPS) kết hợp với mất cân bằng lớp $147.11:1$ và phép gộp $n_k/N$, hệ thống chỉ đạt hiệu quả cao trên các tấn công lưu lượng và quét/lây lan phổ biến (\texttt{Mirai} $99.69\%$, \texttt{DDoS} $91.27\%$, \texttt{Spoofing} $85.32\%$), trong khi Recall lớp \texttt{Web-based} trong FL chỉ đạt $<1.5\%$ ($0.85\%$ ở E2 IID, $0.00\%$ ở $\alpha=0.1$). Để khắc phục triệt để, cần bổ sung đặc trưng tầng ứng dụng hoặc áp dụng các chiến lược tổng hợp cân bằng lớp và cá nhân hóa mô hình (\textit{Decoupled FL}).
     \item \textbf{Khoảng cách giữa mô phỏng đa tiến trình gRPC và mạng IoT vật lý:} Dù đã sử dụng giao thức socket TCP/IP gRPC thực thụ, môi trường thử nghiệm trên một máy chủ chưa thể tái hiện đầy đủ các yếu tố ngẫu nhiên của sóng vô tuyến: mất gói tin (packet loss), trễ biến thiên (jitter), client dropouts, và sự không đồng nhất về phần cứng (Straggler problem).
     \item \textbf{Thiên kiến tập dữ liệu đơn (Single-Dataset Bias):} Toàn bộ các kết luận thực nghiệm mới được kiểm chứng trên CICIoT2023. Để nâng cao tính tổng quát hóa, mô hình cần được thử nghiệm chéo trên các tập dữ liệu khác như Edge-IIoTset hoặc TON\_IoT.
     \item \textbf{Nguy cơ từ tấn công đầu độc trọng số (No Byzantine Robustness):} FedAvg và FedProx mặc định toàn bộ các nút tham gia đều trung thực. Trong thực tế, chỉ cần 1 client bị chiếm quyền điều khiển và gửi các vector trọng số độc hại (Poisoning/Backdoor attack), global model có thể bị vô hiệu hóa hoàn toàn \cite{blanchard2017machine, yin2018byzantine}. Khung mã nguồn của đề tài đã chuẩn bị sẵn cấu hình chiến lược mở rộng trong \texttt{src/utils/config.py} cho \texttt{FedMedian} và \texttt{FedTrimmedMean} để nghiên cứu sâu hơn.

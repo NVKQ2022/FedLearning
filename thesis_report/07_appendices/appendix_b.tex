@@ -11,7 +11,7 @@
 \midrule
 Model Architecture & \texttt{TabularIoTMLP} ($39 \to 128 \to 64 \to 8$, Dropout $0.2$ after hidden layers) \\
 Parameter Count & $13,896$ parameters ($55,584\text{ bytes} \approx 54.28\text{ KB}$ at FP32) \\
-Loss Function & \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, unweighted in FL E2--E6; \texttt{balanced} weights in E1) \\
+Loss Function & \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, unweighted in FL E2--E6 and Local-Only; both \texttt{balanced} and \texttt{unweighted} evaluated in Centralized E1) \\
 Optimizer & AdamW ($\beta_1 = 0.9, \beta_2 = 0.999$, weight decay $= 10^{-4}$, grad clip $\le 5.0$) \\
 Learning Rate ($\eta$) & $0.001$ \\
 Batch Size ($B_{\text{size}}$) & 64 \\

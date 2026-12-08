@@ -33,7 +33,7 @@ Module tiền xử lý (\texttt{src/data/preprocessor.py}, nạp qua proxy \text
 Local training module (\texttt{src/training/federated\_trainer.py}) điều khiển vòng lặp PyTorch training tại từng client:
 \begin{itemize}
     \item Sử dụng AdamW optimizer với learning rate $\eta = 10^{-3}$, weight decay $10^{-4}$ và gradient clipping ngưỡng $\|\mathbf{g}\|_2 \le 5.0$.
-    \item Hàm mất mát tác vụ sử dụng \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, không gán class weights ở các kịch bản phân tán E2--E6; riêng Centralized Baseline E1 áp dụng trọng số cân bằng \texttt{balanced}) \cite{lin2017focal}. Đối với FedProx, loss function được bổ sung trực tiếp proximal penalty term trong mỗi batch:
+    \item Hàm mất mát tác vụ sử dụng \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, không gán class weights ở các kịch bản phân tán E2--E6 và Local-Only; riêng kịch bản Centralized E1 khảo sát cả hai biến thể \texttt{balanced} và \texttt{unweighted}) \cite{lin2017focal}. Đối với FedProx, loss function được bổ sung trực tiếp proximal penalty term trong mỗi batch:
     \begin{equation}
         \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Focal}}(\hat{y}, y; \gamma=2.0) + \frac{\mu}{2} \sum_{p} \|\mathbf{w}_p - \mathbf{w}_{p, \text{global}}\|_2^2
     \end{equation}
