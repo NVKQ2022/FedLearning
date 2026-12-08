@@ -24,7 +24,16 @@ logger = logging.getLogger("grpc_runner")
 def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
     """Checks if a TCP port is currently open and bound."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        return s.connect_ex((host, port)) == 0
+        s.settimeout(0.2)
+        if s.connect_ex((host, port)) == 0:
+            return True
+    # Fallback probe: attempt exclusive bind in case loopback connect is filtered
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        try:
+            probe.bind((host, port))
+            return False
+        except OSError:
+            return True
 
 
 def find_available_port(start_port: int = 8080, max_attempts: int = 20) -> int:
