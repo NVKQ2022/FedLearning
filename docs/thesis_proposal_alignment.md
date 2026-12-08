@@ -23,16 +23,16 @@ Section 5 of the thesis proposal defines a **4-layer prototype architecture** fo
 flowchart TD
     subgraph L1["Layer 1: Data & Partition Layer"]
         D1["CICIoT2023 CSV Dataset<br>(39 Numerical Features)"] --> P1["Preprocessing & Scaler<br>(src/data/preprocess.py)"]
-        P1 --> SPLIT["Stratified Split<br>(Train 70% | Val 10% | Test 20%)"]
+        P1 --> SPLIT["Stratified Split<br>(60% Train Pool | 10% Server Val | 30% Holdout Test)"]
         SPLIT --> PART["Partitioner Module<br>(src/data/partitioner.py)"]
-        PART --> IID["IID Partition (E2)"]
+        PART --> IID["IID Partition (E2, E6)"]
         PART --> NONIID["Dirichlet Non-IID (E3-E5)<br>(alpha = 1.0, 0.5, 0.1)"]
     end
 
     subgraph L2["Layer 2: Federated Client Layer"]
         IID --> C1["Client 1: TabularIoTMLPModel + Local Trainer"]
         NONIID --> C2["Client K: TabularIoTMLPModel + Local Trainer"]
-        C1 --> LT1["Local Training (src/training/federated_trainer.py)<br>• Task Loss (Focal / Weighted CE)<br>• FedProx Proximal Penalty: (mu/2) ||w - w_t||^2"]
+        C1 --> LT1["Local Training (src/training/federated_trainer.py)<br>• Task Loss (Unweighted MultiClassFocalLoss gamma=2.0)<br>• FedProx Proximal Penalty: (mu/2) ||w - w_t||^2"]
         C2 --> LT2["Local Training (src/training/federated_trainer.py)"]
     end
 
@@ -40,7 +40,7 @@ flowchart TD
         LT1 --> GRPCT["Transport: Flower gRPC Sockets (src/federated/grpc_runner.py)"]
         LT2 --> GRPCT
         GRPCT --> SRV["Flower IoT Server (src/federated/flower_server.py)<br>• Client Selection (fraction_fit = 1.0)<br>• Weight Broadcast & Checkpointing"]
-        SRV --> AGG["Aggregation Strategies (src/federated/strategies.py)<br>• FedAvg: Sample-weighted parameter average<br>• FedProx: Proximal tracking & drift diagnostics<br>• FedMedian & FedTrimmedMean: Robust baselines"]
+        SRV --> AGG["Aggregation Wrapper (src/federated/flower_server.py)<br>• FedAvg: Sample-weighted parameter average (flwr.server.strategy.FedAvg)<br>• FedProx: Proximal tracking & drift diagnostics (flwr.server.strategy.FedProx)<br>• FedMedian / FedTrimmedMean config stubs (src/utils/config.py)"]
     end
 
     subgraph L4["Layer 4: Evaluation & Monitoring Layer"]
@@ -66,8 +66,8 @@ Section 6 of the thesis proposal defines the core optimization mechanics for **F
   The server aggregates local model updates weighted proportionally by each client's sample size $n_k$:
   $$\mathbf{w}_{t+1} = \sum_{k=1}^K \frac{n_k}{N} \mathbf{w}_k^{t+1}, \quad \text{where } N = \sum_{k=1}^K n_k$$
 * **Code Implementation:**
-  * Server Aggregation: [`BaseFederatedStrategy.weighted_average()`](../src/base/strategy.py) and [`FedAvgStrategy.aggregate_fit()`](../src/federated/strategies.py).
-  * Client Optimization: $\mu = 0.0$ in [`FederatedClientTrainer`](../src/training/federated_trainer.py).
+  * Server Aggregation: [`BaseFederatedStrategy`](../src/base/strategy.py) and [`TrackingStrategyWrapper`](../src/federated/flower_server.py) wrapping `flwr.server.strategy.FedAvg` / `FedProx`.
+  * Client Optimization: $\mu = 0.0$ in [`FederatedClientTrainer`](../src/training/federated_trainer.py) and [`FlowerIoTClient`](../src/federated/flower_client.py).
 
 ### 1.2 Federated Proximal Optimization (FedProx)
 * **Theoretical Foundation:** Li et al. (2020).
@@ -82,7 +82,7 @@ Section 6 of the thesis proposal defines the core optimization mechanics for **F
         proximal_term = sum(torch.sum((w - w_t) ** 2) for w, w_t in zip(self.model.parameters(), global_params))
         total_batch_loss = task_loss + (mu / 2.0) * proximal_term
     ```
-  * Server Coordination: [`FedProxStrategy`](../src/federated/strategies.py) tracks $\mu$ across rounds and logs client parameter drift.
+  * Server Coordination: [`TrackingStrategyWrapper`](../src/federated/flower_server.py) wraps Flower `FedProx` across rounds and logs client parameter drift.
 
 ### 1.3 Extensible Strategy Configuration: `FederatedConfig` & `FedAlgorithm`
 To ensure clean code organization, [`src/utils/config.py`](../src/utils/config.py) structure embeds the algorithm inside the federated configuration container:
@@ -133,7 +133,7 @@ Section 3 of the proposal specifies the neural architecture optimized for constr
 | **Hidden 1** | Fully Connected | $\text{Linear}(39, 128)$ | $\text{ReLU}$, $\text{Dropout}(p=0.2)$ |
 | **Hidden 2** | Fully Connected | $\text{Linear}(128, 64)$ | $\text{ReLU}$, $\text{Dropout}(p=0.2)$ |
 | **Output** | Classification Head | $\text{Linear}(64, 8)$ | Cross-Entropy / Multi-Class Focal Loss |
-| **Parameters** | Total Footprint | **14,024 parameters (~54.28 KB)** | Fits comfortably in sub-1MB edge IoT RAM |
+| **Parameters** | Total Footprint | **13,896 parameters (54.28 KB FP32)** | Fits comfortably in sub-1MB edge IoT RAM |
 
 ---
 
@@ -158,12 +158,13 @@ Section 8 of the proposal defines the benchmark matrix:
 
 | Scenario ID | Name & Configuration | Partition Type | Aggregation Algorithm | Key Research Objective | Notebook / Script |
 | :---: | :--- | :--- | :---: | :--- | :--- |
-| **E1** | Centralized MLP Baseline | N/A (Centralized) | N/A | Upper bound performance without federated distribution | [`centralized_training_pipeline.ipynb`](../notebooks/centralized_training_pipeline.ipynb) |
-| **E2** | IID Federated Learning | Stratified IID ($K=5$) | FedAvg ($\mu=0.0$) | Validate baseline FL implementation in ideal conditions | [`federated_training_pipeline.ipynb`](../notebooks/federated_training_pipeline.ipynb) |
-| **E3** | Mild Non-IID Dirichlet | Dirichlet $\alpha=1.0$ ($K=5$) | FedAvg | Assess initial degradation under mild statistical skew | [`federated_training_pipeline.ipynb`](../notebooks/federated_training_pipeline.ipynb) |
-| **E4** | Moderate Non-IID Dirichlet | Dirichlet $\alpha=0.5$ ($K=5$) | FedAvg vs FedProx | Measure performance degradation under typical IoT heterogeneity | [`federated_training_pipeline.ipynb`](../notebooks/federated_training_pipeline.ipynb) |
-| **E5** | Severe Non-IID Dirichlet | Dirichlet $\alpha=0.1$ ($K=5$) | FedProx ($\mu=0.05$) vs FedAvg | Demonstrate FedProx stabilization against extreme client drift | [`federated_training_pipeline.ipynb`](../notebooks/federated_training_pipeline.ipynb) |
-| **E6** | Client Scalability Benchmark | $K \in \{5, 7, 10\}$ clients | FedAvg / FedProx | Evaluate wall-clock latency and communication overhead | [`flower_distributed_grpc_pipeline.ipynb`](../notebooks/flower_distributed_grpc_pipeline.ipynb) |
+| **E0** | Local-Only Baselines (`4`) | IID & Dirichlet $\alpha \in \{1.0, 0.5, 0.1\}$ ($K=5$) | Isolated (20 epochs, `0` Comm) | Compare isolated edge training vs. FL cooperation & expose *Local Illusion* | [`local_only_baseline.ipynb`](../notebooks/local_only_baseline.ipynb) |
+| **E1** | Centralized Baselines (`2`) | N/A (Centralized `3.07M` train) | Balanced & Unweighted Focal Loss | Fair upper bound (`unweighted`) & minority class capacity (`balanced`) | [`centralized_training_pipeline.ipynb`](../notebooks/centralized_training_pipeline.ipynb) |
+| **E2** | Homogeneous IID FL (`5`) | Stratified IID ($K=5$) | FedAvg ($\mu=0$) & FedProx ($\mu \in \{0.001..0.05\}$) | Validate baseline FL & test proximal sensitivity on IID | [`flower_distributed_grpc_pipeline.ipynb`](../notebooks/flower_distributed_grpc_pipeline.ipynb) |
+| **E3** | Mild Non-IID Dirichlet (`13`) | Dirichlet $\alpha=1.0$ ($K \in \{5,7,10\}$) | FedAvg ($K=5$) & FedProx | Assess mild heterogeneity & horizontal scalability | [`flower_distributed_grpc_pipeline.ipynb`](../notebooks/flower_distributed_grpc_pipeline.ipynb) |
+| **E4** | Moderate Non-IID Dirichlet (`5`) | Dirichlet $\alpha=0.5$ ($K=5$) | FedAvg vs FedProx ($\mu \in \{0.001..0.05\}$) | Locate degradation inflection point | [`flower_distributed_grpc_pipeline.ipynb`](../notebooks/flower_distributed_grpc_pipeline.ipynb) |
+| **E5** | Severe Non-IID Dirichlet (`13`) | Dirichlet $\alpha=0.1$ ($K \in \{5,7,10\}$) | FedAvg ($K=5$) & FedProx | Evaluate severe label skew & Dilution Barrier | [`flower_distributed_grpc_pipeline.ipynb`](../notebooks/flower_distributed_grpc_pipeline.ipynb) |
+| **E6** | IID Scalability Benchmark (`2`) | Stratified IID ($K \in \{7, 10\}$) | FedAvg | Evaluate wall-clock latency, CPU/RAM footprint & comm overhead | [`flower_distributed_grpc_pipeline.ipynb`](../notebooks/flower_distributed_grpc_pipeline.ipynb) |
 
 ---
 
@@ -218,7 +219,7 @@ tests/test_eda.py::TestEDAModule::test_diagnose_data_quality PASSED
 tests/test_grpc_runner.py::test_is_port_in_use_and_find_available_port PASSED
 tests/test_partitioner.py::TestPartitionerModule::test_stratified_iid_single_arg PASSED
 tests/test_partitioner.py::TestPartitionerModule::test_dirichlet_non_iid_single_arg PASSED
-============================== 32 passed in 5.92s ==============================
+============================== 42 passed in 15.29s ==============================
 ```
 
 ---
@@ -228,12 +229,12 @@ tests/test_partitioner.py::TestPartitionerModule::test_dirichlet_non_iid_single_
 | Proposal Requirement | Implementation Artifact | Verified? |
 | :--- | :--- | :---: |
 | CICIoT2023 flow dataset preprocessing | [`src/data/preprocess.py`](../src/data/preprocess.py) | ✅ Yes |
-| Lightweight edge MLP backbone | [`src/models/tabular_mlp.py`](../src/models/tabular_mlp.py) | ✅ Yes |
+| Lightweight edge MLP backbone (`13,896` params) | [`src/models/tabular_mlp.py`](../src/models/tabular_mlp.py) | ✅ Yes |
 | Stratified IID & Dirichlet Non-IID ($\alpha \in \{1.0, 0.5, 0.1\}$) | [`src/data/partitioner.py`](../src/data/partitioner.py) | ✅ Yes |
-| Exact FedAvg parameter aggregation | [`src/federated/strategies.py`](../src/federated/strategies.py) | ✅ Yes |
+| Exact FedAvg & FedProx server aggregation | [`src/federated/flower_server.py`](../src/federated/flower_server.py) | ✅ Yes |
 | FedProx proximal loss constraint ($\mu$) | [`src/training/federated_trainer.py`](../src/training/federated_trainer.py) | ✅ Yes |
 | Centralized holdout validation after each round | [`src/federated/flower_server.py`](../src/federated/flower_server.py) | ✅ Yes |
 | Multi-process network deployment over gRPC | [`src/federated/grpc_runner.py`](../src/federated/grpc_runner.py) | ✅ Yes |
 | Macro-F1 & Minority Recall tracking | [`src/evaluation/evaluator.py`](../src/evaluation/evaluator.py) | ✅ Yes |
-| Communication cost ($2 \sum m_t B$) & parameter drift tracking | [`src/federated/flower_server.py`](../src/federated/flower_server.py) | ✅ Yes |
-| Multi-scenario Google Colab execution pipeline | [`notebooks/`](../notebooks/) & [`docs/google_colab_guide.md`](google_colab_guide.md) | ✅ Yes |
+| Communication cost ($2 \sum m_t B$), timing & CPU/RAM profiling | [`scripts/benchmark_edge_resources.py`](../scripts/benchmark_edge_resources.py) & [`flower_server.py`](../src/federated/flower_server.py) | ✅ Yes |
+| Multi-scenario Colab & local pipelines (44 completed scenarios) | [`notebooks/`](../notebooks/) & [`docs/google_colab_guide.md`](google_colab_guide.md) | ✅ Yes |

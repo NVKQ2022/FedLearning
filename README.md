@@ -25,11 +25,12 @@ Run full experiments directly in your browser with zero local setup:
 
 | Notebook | Focus & Methodology | Colab Quick Link |
 | :--- | :--- | :--- |
-| **Flower Distributed FL (gRPC)** | Standalone Flower server & $K=5$ edge clients via multi-process gRPC over TCP/IP sockets | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/flower_distributed_grpc_pipeline.ipynb) |
-| **Federated Simulation Pipeline** | End-to-end PyTorch FL loop benchmarking IID (FedAvg) vs. Dirichlet Non-IID $\alpha=0.1$ (FedProx $\mu=0.05$) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/federated_training_pipeline.ipynb) |
-| **Centralized Baseline** | Centralized Tabular IoT MLP with Weighted Cross-Entropy & Minority Attack Recall profiling | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/centralized_training_pipeline.ipynb) |
-| **Comprehensive EDA** | Statistical diagnosis, heavy-tail skewness, and Dirichlet client heterogeneity visualization | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/comprehensive_eda.ipynb) |
-| **Multi-Scenario Benchmark Suite** | Automated all-in-one runner comparing Centralized, FedAvg (IID), and FedProx (Non-IID) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/colab_experiment_runner.ipynb) |
+| **Flower Distributed FL (gRPC)** | Standalone Flower server & $K \in \{5, 7, 10\}$ edge clients via multi-process gRPC over TCP/IP sockets (`MultiClassFocalLoss`, $\gamma=2.0$) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/flower_distributed_grpc_pipeline.ipynb) |
+| **Federated Simulation Pipeline** | End-to-end PyTorch FL loop benchmarking IID (FedAvg) vs. Dirichlet Non-IID $\alpha \in \{1.0, 0.5, 0.1\}$ (FedAvg & FedProx) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/federated_training_pipeline.ipynb) |
+| **Centralized Baselines (E1)** | Centralized `TabularIoTMLPModel` ($13,896$ params) supporting both **Balanced** and **Unweighted** `MultiClassFocalLoss` ($\gamma=2.0$) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/centralized_training_pipeline.ipynb) |
+| **Local-Only Baselines (E0)** | Non-collaborative isolated client training across IID and Dirichlet $\alpha \in \{1.0, 0.5, 0.1\}$ using unweighted Focal Loss | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/local_only_baseline.ipynb) |
+| **Comprehensive EDA** | Statistical diagnosis, heavy-tail skewness ($147.11:1$), and Dirichlet client heterogeneity visualization | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/comprehensive_eda.ipynb) |
+| **Multi-Scenario Benchmark Suite** | Automated experiment orchestrator and Colab runner across FL scenarios | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NVKQ2022/FedLearning/blob/main/notebooks/colab_experiment_runner.ipynb) |
 
 ---
 
@@ -77,7 +78,7 @@ flowchart TD
 
     subgraph Layer2["2. Federated Client Layer"]
         C1["Local Dataset & DataLoader"] --> C2["Local MLP Architecture"]
-        C2 --> C3["Local Trainer (Cross-Entropy + Proximal Regularization for FedProx)"]
+        C2 --> C3["Local Trainer (MultiClassFocalLoss + Proximal Penalty for FedProx)"]
         C3 --> C4["Local Validation & Parameter Serializer"]
     end
 
@@ -146,20 +147,23 @@ Client class distributions $p_c \sim \text{Dir}(\alpha)$ are generated across 3 
 
 ---
 
-## 🧪 Experimental Roadmap & Scenarios
+## 🧪 Experimental Benchmark Matrix (44 Completed Scenarios)
 
-| ID | Configuration | Aggregation | Partition Setting | Primary Objective |
+All experiments use a strict **leakage-free 60 / 10 / 30 split** (`3,069,833` Train Pool / `511,640` Server Validation / `1,534,918` Global Holdout Test) with `RobustScaler` fitted exclusively on the 60% train pool, evaluating `TabularIoTMLPModel` (`39 -> 128 -> 64 -> 8`, **13,896 parameters = 54.28 KB** FP32) and `MultiClassFocalLoss` ($\gamma=2.0$):
+
+| ID | Configuration (# Runs) | Aggregation & Loss | Partition Setting | Key Finding / Role |
 | :--- | :--- | :--- | :--- | :--- |
-| **E1** | Centralized MLP | N/A | Centralized Train/Val/Test (80/10/10) | Empirical performance upper-bound |
-| **E2** | Federated (5 clients) | FedAvg & FedProx | Uniform IID Partition | Baseline verification under ideal FL setting |
-| **E3** | Federated (5 clients) | FedAvg & FedProx | Non-IID Dirichlet ($\alpha = 1.0$) | Mild heterogeneity assessment |
-| **E4** | Federated (5 clients) | FedAvg & FedProx | Non-IID Dirichlet ($\alpha = 0.5$) | Moderate heterogeneity & client drift impact |
-| **E5** | Federated (5 clients) | FedAvg & FedProx | Non-IID Dirichlet ($\alpha = 0.1$) | Extreme non-IID resilience & FedProx penalty evaluation |
-| **E6** | Scalability Test | FedAvg & FedProx | 5, 7, and 10 Clients | Impact on convergence, communication cost, and memory |
+| **E0** | Local-Only Baselines (`4`) | Unweighted Focal, 20 epochs local (`0` Comm) | IID & $\alpha \in \{1.0, 0.5, 0.1\}$ ($K=5$) | Measures isolated-client baseline & exposes *Local Illusion* ($94.85\%$ local acc vs. $26.88\%$ Global Macro-F1 at $\alpha=0.1$) |
+| **E1** | Centralized Baselines (`2`) | Balanced Focal (`78.69%` Acc / `63.70%` F1) & Unweighted Focal (`84.60%` Acc / `68.13%` F1) | Centralized (`3.07M` train) | Isolates class-weighting effect (`Web` $52.41\% \to 2.15\%$) & provides fair unweighted upper bound |
+| **E2** | Homogeneous IID FL (`5`) | FedAvg ($\mu=0$) & FedProx ($\mu \in \{0.001..0.05\}$), Unweighted Focal | Stratified IID ($K=5$) | Baseline `84.52%` Acc / `67.75%` F1 (`Mirai` `99.69%`, `Web` `0.85%`); `Brute-force` drops to `0.00%` at $\mu \ge 0.01$ |
+| **E3** | Mild Non-IID FL (`13`) | FedAvg ($K=5$) & FedProx ($\mu \times K \in \{5, 7, 10\}$) | Dirichlet $\alpha=1.0$ | Stable scaling at $\mu=0.001$ (`66.28% -> 64.87%` F1 across $K=5..10$) |
+| **E4** | Moderate Non-IID FL (`5`) | FedAvg & FedProx ($\mu \in \{0.001..0.05\}$) | Dirichlet $\alpha=0.5$ ($K=5$) | Inflection point (`64.73%` F1 with FedAvg, Drift increases to `13.30`) |
+| **E5** | Severe Non-IID FL (`13`) | FedAvg ($K=5$) & FedProx ($\mu \times K \in \{5, 7, 10\}$) | Dirichlet $\alpha=0.1$ | Peak `57.42%` Macro-F1 at $\mu=0.001$ (`+30.54%` over Local-Only); Dilution Barrier at $K \ge 7$ (`36.82%`) |
+| **E6** | IID Scalability (`2`) | FedAvg ($K=7, 10$) | Stratified IID | Linear comm (`5.30 -> 7.42 -> 10.60 MB`), stable F1 (`67.75% -> 67.28%`), straggler profiling |
 
-### Evaluation Metrics
-* **Model Classification Performance:** Accuracy, Precision, Recall, Macro-F1, Minority Recall, Confusion Matrix.
-* **FL & System Efficiency:** Convergence Rounds (to target F1), Total Wall-clock Training Time, Communication Cost (MB uploaded/downloaded: $2 \times m_t \times |w| \times T$), CPU/RAM/VRAM consumption.
+### Evaluation & System Resource Highlights
+* **Classification Performance:** Accuracy, Macro-F1, Per-Class P/R/F1, Minority Recall (`Web-based` & `Brute-force`), Normalized Confusion Matrix across `1,534,918` holdout flows.
+* **System & Edge CPU/RAM Benchmark (`reports/edge_resource_benchmark.json`):** Single-thread CPU inference averages **`15.95 µs/flow`** (`62,102.9 flows/s` at $B=1$; `2.05M flows/s` at $B=64$), **360.36 MB** inference Peak RSS, **500.66–541.39 MB** client training Peak RSS (`+0.53 MB` overhead for FedProx), and **27.0–48.0 min** wall-clock execution across E2–E6 gRPC runs.
 
 ---
 
@@ -167,48 +171,54 @@ Client class distributions $p_c \sim \text{Dir}(\alpha)$ are generated across 3 
 
 ```text
 FedLearning/
-├── datasets/                    # Dataset directory
-│   └── CICIOT2023/              # Preprocessed & raw CICIoT2023 CSVs
-├── notebooks/                   # Jupyter exploratory & visualization notebooks
-│   ├── 01_eda_ciciot2023.ipynb
-│   └── 02_centralized_mlp.ipynb
-├── docs/                        # Additional project documentation & reports
-├── notes/                       # Research logs & meeting notes
-├── papers/                      # Key reference literature & surveys
-├── reports/                     # Generated experiment artifacts
-│   └── eda_result/              # EDA statistics, distributions, and correlation maps
-├── thesis_proposal/             # Official thesis proposal & outline (KLTN)
-│   ├── DeCuongChiTiet_KLTN.md
-│   └── DeCuongChiTiet_KLTN.docx.pdf
-├── src/                         # Source code modules (planned)
-│   ├── data/                    # Preprocessing, loaders, Dirichlet partitioners
-│   ├── models/                  # PyTorch MLP architecture definitions
-│   ├── fl/                      # Flower client & server implementations (FedAvg, FedProx)
-│   ├── utils/                   # Metrics calculation, logging, resource monitors
-│   └── run_experiments.py       # Main experiment runner entry point
-├── configs/                     # Experiment YAML configurations
-├── requirements.txt             # Python dependencies
-└── README.md                    # Project documentation
+├── datasets/                    # Local CICIoT2023 CSVs (ignored in git)
+├── notebooks/                   # 6 Jupyter/Colab reproducible pipelines (E0, E1, E2-E6 gRPC, EDA)
+├── src/                         # Implemented modular Python package
+│   ├── base/                    # Abstract base interfaces (model, loss, partitioner, strategy, trainer)
+│   ├── data/                    # Leakage-free RobustScaler preprocessing & IID/Dirichlet partitioners
+│   ├── eda/                     # Statistical skewness, entropy & visualization utilities
+│   ├── models/                  # TabularIoTMLPModel (13,896 params, no BatchNorm)
+│   ├── losses/                  # MultiClassFocalLoss & weighted/unweighted loss factory
+│   ├── optimizers/              # AdamW / Adam / SGD builders
+│   ├── training/                # CentralizedTrainer & FederatedClientTrainer (FedProx in-batch penalty)
+│   ├── federated/               # FlowerIoTClient, TrackingStrategyWrapper (flower_server.py), grpc_runner.py, scenario.py
+│   ├── evaluation/              # Holdout evaluator (Macro-F1, Minority Recall, Confusion Matrix)
+│   └── utils/                   # ExperimentConfig dataclasses & deterministic seed utilities
+├── scripts/                     # Benchmarking & figure generation scripts (CPU/RAM, Pareto, Local-Only, slides)
+├── scenarios/                   # 44 completed scenario directories with metrics.json, plots & logs
+├── reports/                     # EDA summaries & edge_resource_benchmark.json
+├── tests/                       # Automated pytest suite (42 unit & mocked gRPC runner tests)
+├── docs/                        # Architecture & thesis alignment documentation
+├── thesis_proposal/             # Official UIT thesis proposal (DeCuongChiTiet_KLTN.md)
+├── thesis_report/               # Modular LaTeX report + 38-page compiled main.pdf & 17 figures
+├── thesis_slides/               # Beamer 16:9 summary presentation (slides.tex & 13-page slides.pdf)
+├── run_grpc.py                  # Standalone multi-process gRPC CLI orchestrator
+├── build_report.sh              # One-command Tectonic PDF builder for thesis_report/main.pdf
+└── requirements.txt             # Python dependencies
 ```
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Environment Setup
+### 1. Environment, Tests & Build Commands
 
 ```bash
-# Clone repository
+# Clone & install dependencies
 git clone https://github.com/NVKQ2022/FedLearning.git
 cd FedLearning
+python3 -m venv venv && source venv/bin/activate
+pip install --upgrade pip && pip install -r requirements.txt
 
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
+# Run unit tests (42 tests)
+pytest -v
 
-# Install dependencies
-pip install --upgrade pip
-pip install -r requirements.txt
+# Profile edge single-thread CPU inference & isolated client RAM
+python scripts/benchmark_edge_resources.py
+
+# Compile thesis report PDF (38 pages) & summary presentation slides (13 pages)
+./build_report.sh
+./thesis_slides/build.sh
 ```
 
 ### 2. Dependencies (`requirements.txt`)
