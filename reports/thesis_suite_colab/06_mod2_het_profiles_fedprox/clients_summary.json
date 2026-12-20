@@ -1,0 +1,52 @@
+[
+  {
+    "client_id": 0,
+    "samples": 16563,
+    "train_samples": 13250,
+    "val_samples": 3313,
+    "test_samples": 0,
+    "dominant_class": "Uploading",
+    "dominant_pct": 43.25,
+    "entropy": 0.4443
+  },
+  {
+    "client_id": 1,
+    "samples": 38836,
+    "train_samples": 31068,
+    "val_samples": 7768,
+    "test_samples": 0,
+    "dominant_class": "Backdoor",
+    "dominant_pct": 18.36,
+    "entropy": 0.7551
+  },
+  {
+    "client_id": 2,
+    "samples": 21881,
+    "train_samples": 17504,
+    "val_samples": 4377,
+    "test_samples": 0,
+    "dominant_class": "Normal",
+    "dominant_pct": 51.2,
+    "entropy": 0.4042
+  },
+  {
+    "client_id": 3,
+    "samples": 14969,
+    "train_samples": 11975,
+    "val_samples": 2994,
+    "test_samples": 0,
+    "dominant_class": "DDoS_ICMP",
+    "dominant_pct": 65.56,
+    "entropy": 0.3999
+  },
+  {
+    "client_id": 4,
+    "samples": 18211,
+    "train_samples": 14568,
+    "val_samples": 3643,
+    "test_samples": 0,
+    "dominant_class": "Ransomware",
+    "dominant_pct": 39.83,
+    "entropy": 0.5004
+  }
+]
