@@ -4,7 +4,7 @@ experiment:
   device: auto
 data:
   dataset_name: edge_iiotset
-  sample_size: 60000
+  sample_size: null
   batch_size: 128
   scaler_type: robust
 model:
