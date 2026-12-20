@@ -1,0 +1,47 @@
+\subsection{Module 1: Statistical Heterogeneity}
+\label{subsec:mod1_design}
+
+\paragraph{1. Hiện tượng FL đại diện và Động lực mô phỏng:}
+Trong thực tế triển khai NIDS phân tán tại biên, mỗi gateway hoặc phân vùng mạng chỉ quan sát lưu lượng đặc thù của tập thiết bị nội bộ (chẳng hạn phân khu cảm biến công nghiệp tập trung gói tin Modbus/DDoS trong khi phân khu cổng ứng dụng gặp các cuộc dò quét hoặc tiêm nhiễm Web). Sự khác biệt này hình thành \textbf{dị biệt thống kê (\textit{Statistical / Non-IID Heterogeneity})} trên dữ liệu bảng vốn đã mất cân bằng lớp tự nhiên rất sâu. Hệ quả trực tiếp gồm ba cấp độ: \textit{(i)} lệch phân phối nhãn và lệch số lượng mẫu giữa các nút biên; \textit{(ii)} độ trôi dạt tham số cục bộ (\textit{client drift}) làm chậm hoặc gây dao động quá trình hội tụ toàn cục; và \textit{(iii)} hiện tượng \textbf{Local--Global Class Gap}, khi một nút biên nhỏ nắm giữ phần lớn mẫu lớp tấn công hiếm đạt độ nhạy cục bộ rất cao nhưng đóng góp của nó bị pha loãng khi lấy trung bình theo tỷ trọng mẫu $n_k/N$ trong \eqref{eq:lit_fedavg}.
+
+\paragraph{2. Định vị vai trò và Luồng dữ liệu Vào--Ra:}
+Thuộc nhóm \textbf{mô-đun mô phỏng môi trường nền}, Mô-đun~1 thực thi một lần duy nhất ở bước kết thúc đường ống tiền xử lý trước khi khởi chạy vòng mô phỏng FL.
+\begin{itemize}
+    \item \textit{Đầu vào:} Tập chỉ số và nhãn đã chuẩn hóa sạch của quỹ huấn luyện toàn cục ($60\%$), số lượng nút biên $K$, hạt giống ngẫu nhiên và tham số độ lệch ($\alpha$ hoặc số lớp mỗi client $m$).
+    \item \textit{Đầu ra:} Tập hợp $K$ ánh xạ chỉ số mẫu rời nhau $\mathcal{D}_0, \dots, \mathcal{D}_{K-1}$ ($\mathcal{D}_i \cap \mathcal{D}_j = \emptyset$), tệp thống kê tỷ lệ từng lớp và số mẫu tại mỗi nút biên dùng làm tham chiếu cho bộ chẩn đoán \textit{Local--Global Class Gap} trong quá trình huấn luyện.
+\end{itemize}
+
+\paragraph{3. Thiết kế Chi tiết Từng Phương pháp Được Cài đặt (Nhóm Mô phỏng):}
+\begin{itemize}
+    \item \textbf{\texttt{IIDDistribution} (trạng thái mặc định / \texttt{NoOp} skew):} Xáo trộn ngẫu nhiên từng lớp theo hạt giống cố định và chia đều có phân tầng cho $K$ nút biên:
+    \[
+        \bigl|\mathcal{D}_k \cap \mathcal{I}_c\bigr| \in \left\{\left\lfloor \frac{|\mathcal{I}_c|}{K} \right\rfloor,\, \left\lceil \frac{|\mathcal{I}_c|}{K} \right\rceil\right\}, \qquad \forall k \in \{0,\dots,K-1\},
+    \]
+    trong đó $\mathcal{D}_k$ là tập chỉ số mẫu gán cho nút biên $k$, $\mathcal{I}_c$ là tập chỉ số mẫu thuộc lớp $c$, và $K$ là tổng số nút biên.
+    \item \textbf{\texttt{DirichletDistribution($\alpha, n_{\min}, R_{\max}$)}:} Tham khảo mô hình của Hsu et al. \cite{hsu2019measuring}, với từng lớp $c$, lấy mẫu tỷ lệ phân bổ theo phân phối Dirichlet:
+    \[
+        \mathbf{p}_c = (p_{c,1}, \dots, p_{c,K}) \sim \text{Dir}_K(\alpha \cdot \mathbf{1}_K),
+    \]
+    trong đó $\mathbf{p}_c$ là vector tỷ lệ chia lớp $c$ cho $K$ nút, $\alpha > 0$ là hệ số tập trung điều khiển độ lệch, và $\mathbf{1}_K$ là vector toàn $1$ chiều $K$. Để ngăn nút biên bị rỗng hoặc quá ít mẫu, mô-đun tái lấy mẫu tối đa $R_{\max}$ lần đến khi thỏa điều kiện sàn:
+    \begin{equation}
+        \min_{k \in \{0, \dots, K-1\}} |\mathcal{D}_k| \ge n_{\min}, \qquad n_{\min} = \min\!\left(100,\, \max\!\left(1,\, \left\lfloor \frac{N_{\text{train}}}{5K} \right\rfloor\right)\right),
+        \label{eq:method_dirichlet_min}
+    \end{equation}
+    trong đó $n_{\min}$ là số mẫu tối thiểu mỗi nút và $N_{\text{train}}$ là tổng số mẫu huấn luyện. Điều kiện \eqref{eq:method_dirichlet_min} bảo đảm mọi nút đều đủ mẫu cho cả huấn luyện và tách kiểm định cục bộ.
+    \item \textbf{\texttt{LabelShardDistribution($m$)}:} Mô phỏng phân mảnh cực đoan (\textit{pathological non-IID}, tham khảo \cite{mcmahan2017communication}) bằng cách xác định số lớp hiệu dụng trên mỗi nút:
+    \[
+        m_{\text{eff}} = \min\!\Bigl(|\mathcal{C}|,\, \max\!\bigl(m,\, \lceil |\mathcal{C}|/K \rceil\bigr)\Bigr),
+    \]
+    trong đó $m$ là số lớp mục tiêu mỗi nút, $|\mathcal{C}|$ là tổng số lớp phân loại, $K$ là số nút biên và $m_{\text{eff}}$ là số lớp thực tế được gán cho mỗi nút. Thuật toán gán vòng tròn để mỗi lớp có ít nhất một nút sở hữu $\mathcal{O}_c$, bổ sung ngẫu nhiên cho đủ $m_{\text{eff}}$ lớp trên mỗi nút, rồi chia đều $\mathcal{I}_c$ cho tập nút chủ $\mathcal{O}_c$.
+\end{itemize}
+
+\paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
+Lớp trừu tượng \texttt{BaseDataDistribution} định nghĩa duy nhất phương thức \texttt{partition}$(y, K, \text{seed}, n_{\min})$. Nhà nghiên cứu muốn mô phỏng lệch theo đặc trưng (\textit{feature skew}) hoặc phân hoạch theo địa chỉ thiết bị thực chỉ cần kế thừa hợp đồng này và truyền vào \texttt{FLModules}.
+
+\paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
+\begin{itemize}
+    \item \textit{Tiêu chí kiểm chứng (số liệu đánh giá tại Chương~IV):} Mô-đun được xem là hoạt động đúng quy luật khi: (i) ở cấu hình \texttt{IID}, phân bố lớp giữa các nút đồng đều và Macro-F1 tiệm cận cận trên tập trung hơn so với các cấu hình Non-IID; (ii) khi giảm $\alpha$ ($0.5 \rightarrow 0.1$) hoặc chuyển sang \texttt{LabelShard}, Macro-F1 giảm đơn điệu trong khi Drift $L_2$ và số cảnh báo \textit{Class Gap} tăng rõ rệt; (iii) tăng số epoch cục bộ $E$ khuếch đại trực tiếp Drift $L_2$; và (iv) hiện tượng \textit{Class Gap} tái xuất hiện nhất quán trên cả ba bộ dữ liệu \texttt{Edge-IIoTset}, \texttt{TON\_IoT} và \texttt{CICIoT2023}.
+    \item \textit{Giới hạn giả định:} Mô-đun~1 mô phỏng phân hoạch tĩnh cố định trước vòng $1$ cho dữ liệu dạng bảng và chưa mô hình hóa trôi khái niệm theo thời gian (\textit{temporal concept drift}) hay dữ liệu mới sinh liên tục tại thiết bị biên trong quá trình huấn luyện.
+\end{itemize}
+
+% ------------------------------------------------------------------------------

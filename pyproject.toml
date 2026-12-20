@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fl-iot-ids"
+version = "0.2.0"
+description = "Lightweight Simulation Prototype for Federated Learning IoT Intrusion Detection (YAML client_profiles + Flower Ray VCE + FedScale Network/Resource Emulator)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0.0",
+    "flwr>=1.7.0",
+    "ray>=2.9.0",
+    "scikit-learn>=1.3.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "tqdm>=4.65.0",
+    "pyyaml>=6.0",
+    "scipy>=1.10.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+]
+
+[project.optional-dependencies]
+system = ["psutil>=5.9.0"]
+
+[project.scripts]
+fl-ids-sim = "src.federated.experiment_runner:main"
+fl-ids-ui = "src.webui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

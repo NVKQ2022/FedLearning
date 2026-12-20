@@ -1,6 +1,6 @@
 # 🛡️ Ghi chú 04: Chiến lược Bảo vệ Khóa luận & Bộ Q&A Phản biện (Phiên bản Đồng bộ 44 Kịch bản)
 
-> **Cập nhật:** 08/12/2026 (Đồng bộ hoàn toàn theo `main.pdf` 38 trang & `slides.pdf` 13 trang)  
+> **Cập nhật:** 09/12/2026 (Đồng bộ hoàn toàn theo `main.pdf`, `slides.pdf`, và kiến trúc Testbed trên nền Flower)  
 > **Đề tài:** *Xây dựng và đánh giá Prototype hệ thống phát hiện xâm nhập IoT sử dụng Federated Learning trong môi trường dữ liệu Non-IID*  
 > **Sinh viên thực hiện:** Nguyễn Việt Kỳ Quân — 23521267 | **CBHD:** PGS. TS. Lê Trung Quân
 
@@ -10,7 +10,7 @@
 
 Trước khi trả lời bất kỳ câu hỏi nào, cần giữ nhất quán **3 nguyên tắc phòng thủ** (không *over-claim*, không né tránh giới hạn):
 
-1. **Nói đúng bản chất:** Đây là một **Nghiên cứu Thực nghiệm Có kiểm soát & Xây dựng Nguyên mẫu Hệ thống Phân tán (Empirical Benchmarking & Prototype Study)**, sử dụng `TabularIoTMLPModel` (`13,896` tham số = `54.28 KB` FP32) trên nền tảng **Flower gRPC (`1.39.0`) đa tiến trình**, đánh giá trên **44 kịch bản đối chứng** (`2 Centralized E1` + `4 Local-Only E0` + `38 Flower gRPC E2–E6`) với tập kiểm thử cô lập `30%` (`1,534,918` mẫu CICIoT2023).
+1. **Nói đúng bản chất:** Đây là một **Nghiên cứu Thực nghiệm Có kiểm soát & Testbed Đánh giá FL-IDS** dựng *trên nền thực thi của Flower (`1.39.0`)* — sử dụng `TabularIoTMLPModel` (`13,896` tham số = `54.28 KB` FP32), pipeline CICIoT2023 không rò rỉ, công cụ chẩn đoán **Local–Global Class Gap Report** (`src/evaluation/class_gap.py`) và CLI runner từ cấu hình YAML/JSON (`scripts/run_experiment.py`), đánh giá **44 kịch bản đối chứng** (`2 Centralized E1` + `4 Local-Only E0` + `38 Flower gRPC E2–E6`) trên tập kiểm thử cô lập `30%` (`1,534,918` mẫu).
 2. **Xem điểm thất bại là kết quả quan sát trung thực:** Không che giấu việc `Web-based` đạt Recall thấp (`0.85%` IID, `0.00%` $\alpha=0.1$) hay việc `FedProx` ($\mu \ge 0.01$) kéo `Brute-force` về `0.00%`; coi đó là bằng chứng định lượng chỉ ra giới hạn của cấu hình hiện tại.
 3. **Luôn trích đúng số liệu đã đo:** Mọi con số trả lời phải khớp trực tiếp với [`thesis_report/main.pdf`](file:///home/quan/projects/FedLearning/thesis_report/main.pdf) và [`thesis_slides/slides.pdf`](file:///home/quan/projects/FedLearning/thesis_slides/slides.pdf).
 
@@ -130,6 +130,18 @@ Trước khi trả lời bất kỳ câu hỏi nào, cần giữ nhất quán **
   > 1. **Về 1 seed (`seed=42`):** Mỗi kịch bản gRPC 10 vòng mất `27–48 phút` chạy thực tế nên xuyên suốt **38 kịch bản FL**, em cố định `seed=42` để đảm bảo tính tái lập và so sánh đồng nhất (chỉ nhóm `Local-Only` báo cáo `mean ± std` trên 5 clients). Việc chạy lặp `3` seeds cho nhóm đối chứng trọng yếu ($\alpha=0.1$) sẽ là bước bắt buộc nếu phát triển thành bài báo tạp chí.
   > 2. **Về Single-Dataset Bias:** CICIoT2023 là bộ dữ liệu lớn thu thập từ 105 thiết bị IoT thực tế (`5.11M` flows sử dụng); kiểm thử chéo trên `TON_IoT` hoặc `Edge-IIoTset` là hướng mở rộng tiếp nối.
   > 3. **Về Byzantine / Poisoning:** Phạm vi khóa luận tập trung vào **lệch thống kê Non-IID** (giả định client trung thực); tuy nhiên mã nguồn đã tách lớp trừu tượng và khai báo sẵn cấu hình cho `FedMedian` và `FedTrimmedMean` trong `src/utils/config.py` để phục vụ các thử nghiệm kháng đầu độc sau này."*
+
+---
+
+#### ❓ Câu 13: *"Các thành phần gRPC, FedAvg/FedProx hay phân vùng Dirichlet đều có sẵn trong Flower — vậy đề tài tự xây được gì và khác gì so với dùng thẳng Flower?"*
+* **Gợi ý trả lời (~30 giây, theo định vị [FL_IDS_vs_Flower.md](file:///home/quan/projects/FedLearning/FL_IDS_vs_Flower.md)):**
+  > *"Dạ em không cạnh tranh hay viết lại tầng lõi của Flower, mà **dùng Flower làm nền tảng thực thi** (gRPC, vòng round, strategy `FedAvg`/`FedProx`) — tương tự như xây một benchmark/testbed chuyên ngành trên PyTorch ạ.
+  >
+  > Trên nền Flower đó, đề tài tự xây **4 phần mà Flower không cung cấp sẵn** cho bài toán IDS IoT:
+  > 1. **Pipeline dữ liệu CICIoT2023 không rò rỉ:** ánh xạ 8 lớp, tách cố định `60/10/30` và chỉ fit `RobustScaler` trên tập train $60\%$.
+  > 2. **Giao thức đánh giá & chẩn đoán chuyên biệt IDS:** theo dõi Macro-F1, Minority Recall, Drift $L_2$, đồng bộ giữa 44 kịch bản E0–E6 và tự động xuất **`Local–Global Class Gap Report`** ([`class_gap.py`](file:///home/quan/projects/FedLearning/src/evaluation/class_gap.py)) để cảnh báo các client nhỏ như `C4` đạt Recall cục bộ cao nhưng bị trọng số $n_k/N$ làm suy giảm toàn cục.
+  > 3. **Điều phối tái lập từ file cấu hình (`YAML/JSON`):** nạp qua `ExperimentConfig.load()`, hỗ trợ cả chế độ `grpc` lẫn `in_process` và tự tổng hợp `mean ± std` khi chạy nhiều seed qua [`scripts/run_experiment.py`](file:///home/quan/projects/FedLearning/scripts/run_experiment.py) (`configs/demo_noniid_class_gap.yaml`).
+  > 4. **Phát hiện thực nghiệm có đối chứng:** tách 2 tầng suy giảm `E1_balanced -> E1_unweighted -> E2`, chứng minh `Local Illusion` ($94.85\%$ vs $26.88\%$), hiệu ứng $\mu \ge 0.01$ và benchmark tài nguyên CPU đơn luồng."*
 
 ---
 

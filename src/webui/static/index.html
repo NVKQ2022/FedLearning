@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FL-IoT-IDS Prototype Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --orange: #fb923c;
+      --red: #f87171;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 700; font-size: 16px; color: var(--accent); }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: calc(100vh - 53px);
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--panel-2);
+      padding: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 53px);
+    }
+    .main {
+      padding: 18px 22px;
+      overflow-y: auto;
+      max-height: calc(100vh - 53px);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+    .scen-item {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--panel);
+      transition: border-color 0.15s;
+    }
+    .scen-item:hover { border-color: var(--accent); }
+    .scen-item.active { border-color: var(--accent); background: #172a45; }
+    .scen-name { font-weight: 600; font-size: 13px; word-break: break-word; }
+    .scen-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge.warn { border-color: var(--orange); color: var(--orange); }
+    .badge.ok { border-color: var(--green); color: var(--green); }
+    .badge.err { border-color: var(--red); color: var(--red); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .sidebar, .main { max-height: none; }
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.4); position: sticky; top: 0; }
+    .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+    input, select, textarea {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 360px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary { background: #334155; color: var(--text); }
+    .btn.danger { background: #7f1d1d; color: #fecaca; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .muted { color: var(--muted); font-size: 12px; }
+    pre.logs {
+      background: #020617;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 11.5px;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .svg-box { width: 100%; overflow-x: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 6px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .plot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .plot-grid img { width: 100%; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
+    .hidden { display: none !important; }
+    .alert-cell { background: rgba(251, 146, 60, 0.16); color: #fdba74; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">FL-IoT-IDS Prototype — Observation &amp; Runner</div>
+    <div class="tabs">
+      <button id="tab-obs" class="tab-btn active" onclick="switchTab('obs')">Observation Explorer</button>
+      <button id="tab-run" class="tab-btn" onclick="switchTab('run')">Run / YAML Studio</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: OBSERVATION EXPLORER -->
+  <div id="view-obs" class="layout">
+    <aside class="sidebar">
+      <div class="row" style="margin-bottom:8px;">
+        <input id="scen-filter" type="text" placeholder="Search name / dataset / strategy..." style="width:100%;" oninput="renderScenarioList()" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+        <select id="group-filter" onchange="renderScenarioList()" title="Filter by folder group" style="grid-column:1 / -1; width:100%;">
+          <option value="">All Groups</option>
+        </select>
+        <select id="dataset-filter" onchange="renderScenarioList()" title="Filter by dataset" style="width:100%;">
+          <option value="">All Datasets</option>
+        </select>
+        <select id="strategy-filter" onchange="renderScenarioList()" title="Filter by FL strategy" style="width:100%;">
+          <option value="">All Strategies</option>
+        </select>
+      </div>
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <span class="muted" id="scen-count">Loading...</span>
+        <div class="row" style="gap:5px;">
+          <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="resetFilters()">Reset</button>
+          <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="loadScenarios()">Refresh</button>
+        </div>
+      </div>
+      <div id="scen-list"></div>
+    </aside>
+
+    <main class="main" id="obs-main">
+      <div class="card"><span class="muted">Chọn một kịch bản ở bên trái để quan sát chi tiết server, client và từng round.</span></div>
+    </main>
+  </div>
+
+  <!-- TAB 2: RUN / YAML STUDIO -->
+  <div id="view-run" class="main hidden" style="max-width: 1280px; margin: 0 auto;">
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. Chọn Preset YAML hoặc Tải Tệp Lên</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="preset-select" style="flex:1; min-width:220px;" onchange="loadPresetContent()">
+            <option value="">-- Chọn config YAML có sẵn --</option>
+          </select>
+          <label class="btn secondary" style="font-size:12px; padding:7px 10px;">
+            Upload .yaml
+            <input type="file" accept=".yaml,.yml" style="display:none;" onchange="uploadYamlFile(event)" />
+          </label>
+        </div>
+        <textarea id="yaml-editor" spellcheck="false" placeholder="Dán nội dung YAML ExperimentConfig tại đây..."></textarea>
+        <div class="row" style="margin-top:10px;">
+          <label class="muted">Mode:
+            <select id="run-mode">
+              <option value="simulation" selected>simulation (Ray VCE + FedScale)</option>
+              <option value="in_process">in_process (Fast Single Process)</option>
+              <option value="grpc">grpc (Legacy Multi-Process)</option>
+            </select>
+          </label>
+          <label class="muted">Ray CPUs:
+            <input id="run-cpus" type="number" value="2" min="1" max="16" style="width:64px;" />
+          </label>
+          <label class="muted">Seeds:
+            <input id="run-seeds" type="text" placeholder="42 hoặc 42,123" style="width:120px;" />
+          </label>
+          <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
+            <input id="run-synth" type="checkbox" /> Synthetic demo
+          </label>
+          <button class="btn" onclick="launchExperiment()">Run Experiment</button>
+        </div>
+        <div id="run-error" class="muted" style="color:var(--red); margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>2. Trạng thái Jobs &amp; Live Log</span>
+          <button class="btn secondary" style="padding:4px 9px; font-size:11px;" onclick="refreshJobs()">Refresh</button>
+        </h3>
+        <div id="jobs-list" style="margin-bottom:12px;"></div>
+        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+          <span class="muted" id="active-job-label">Chưa chọn job</span>
+          <button id="stop-job-btn" class="btn danger hidden" style="padding:4px 9px; font-size:11px;" onclick="stopActiveJob()">Stop Job</button>
+        </div>
+        <pre id="job-log" class="logs">Log thực thi sẽ hiển thị tại đây...</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ['#38bdf8', '#34d399', '#fb923c', '#f87171', '#a78bfa', '#facc15', '#2dd4bf', '#f472b6', '#818cf8', '#a3e635'];
+    let allScenarios = [];
+    let currentDetail = null;
+    let selectedScenarioId = null;
+    let activeJobId = null;
+    let jobPollTimer = null;
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      return (Number(v) * 100).toFixed(2) + '%';
+    }
+    function fmtNum(v, d = 4) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      return Number(v).toFixed(d);
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-obs').classList.toggle('active', tab === 'obs');
+      document.getElementById('tab-run').classList.toggle('active', tab === 'run');
+      document.getElementById('view-obs').classList.toggle('hidden', tab !== 'obs');
+      document.getElementById('view-run').classList.toggle('hidden', tab !== 'run');
+      if (tab === 'run') refreshJobs();
+    }
+
+    async function loadScenarios(autoSelect = true) {
+      const res = await fetch('/api/scenarios');
+      const data = await res.json();
+      allScenarios = data.scenarios || [];
+      populateFilterDropdowns();
+      renderScenarioList();
+      if (autoSelect && allScenarios.length > 0 && !selectedScenarioId) {
+        selectScenario(allScenarios[0].id);
+      }
+    }
+
+    function _fillSelectWithCounts(selectId, allLabel, field) {
+      const sel = document.getElementById(selectId);
+      const prev = sel.value;
+      const counts = {};
+      allScenarios.forEach(s => {
+        const key = String(s[field] || 'unknown');
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const options = Object.keys(counts).sort().map(k =>
+        `<option value="${esc(k)}">${esc(k)} (${counts[k]})</option>`
+      ).join('');
+      sel.innerHTML = `<option value="">${esc(allLabel)} (${allScenarios.length})</option>${options}`;
+      if (prev && counts[prev]) sel.value = prev;
+    }
+
+    function populateFilterDropdowns() {
+      _fillSelectWithCounts('group-filter', 'All Groups', 'group');
+      _fillSelectWithCounts('dataset-filter', 'All Datasets', 'dataset');
+      _fillSelectWithCounts('strategy-filter', 'All Strategies', 'strategy');
+    }
+
+    function resetFilters() {
+      document.getElementById('scen-filter').value = '';
+      document.getElementById('group-filter').value = '';
+      document.getElementById('dataset-filter').value = '';
+      document.getElementById('strategy-filter').value = '';
+      renderScenarioList();
+    }
+
+    function renderScenarioList() {
+      const q = document.getElementById('scen-filter').value.trim().toLowerCase();
+      const grp = document.getElementById('group-filter').value;
+      const ds = document.getElementById('dataset-filter').value;
+      const strat = document.getElementById('strategy-filter').value;
+
+      const filtered = allScenarios.filter(s => {
+        if (grp && String(s.group || '') !== grp) return false;
+        if (ds && String(s.dataset || '') !== ds) return false;
+        if (strat && String(s.strategy || '') !== strat) return false;
+        if (q) {
+          const hit = s.id.toLowerCase().includes(q)
+            || String(s.group || '').toLowerCase().includes(q)
+            || String(s.dataset || '').toLowerCase().includes(q)
+            || String(s.strategy || '').toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('scen-count').textContent = `${filtered.length} / ${allScenarios.length} scenarios`;
+      const el = document.getElementById('scen-list');
+      el.innerHTML = filtered.map(s => {
+        const active = s.id === selectedScenarioId ? 'active' : '';
+        const alphaTxt = s.alpha !== null && s.alpha !== undefined ? `α=${s.alpha}` : s.partition;
+        return `
+          <div class="scen-item ${active}" onclick="selectScenario('${esc(s.id)}')">
+            <div class="scen-name">${esc(s.name)}</div>
+            <div class="scen-meta">
+              <span class="badge" style="border-color:#475569; color:#cbd5e1;">${esc(s.group)}</span>
+              <span class="badge">${esc(s.dataset)}</span>
+              <span class="badge">${esc(s.strategy)}</span>
+              <span class="badge">${esc(alphaTxt)}</span>
+              <span class="badge">K=${s.num_clients} · T=${s.num_rounds}</span>
+              <span class="badge ok">F1 ${fmtPct(s.macro_f1)}</span>
+              ${s.class_gap_alerts > 0 ? `<span class="badge warn">Gap ${s.class_gap_alerts}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function selectScenario(id) {
+      selectedScenarioId = id;
+      renderScenarioList();
+      const main = document.getElementById('obs-main');
+      main.innerHTML = '<div class="card"><span class="muted">Đang tải dữ liệu chi tiết...</span></div>';
+      const res = await fetch(`/api/scenarios/${encodeURIComponent(id)}/detail`);
+      if (!res.ok) {
+        main.innerHTML = `<div class="card"><span style="color:var(--red)">Lỗi tải scenario ${esc(id)}</span></div>`;
+        return;
+      }
+      currentDetail = await res.json();
+      renderScenarioDetail();
+    }
+
+    function renderSvgLineChart(seriesList, xLabels, yTitle, isPct = false) {
+      const W = 540, H = 220, padL = 48, padR = 16, padT = 16, padB = 28;
+      const allVals = seriesList.flatMap(s => s.values.filter(v => v !== null && v !== undefined && !Number.isNaN(v)));
+      if (allVals.length === 0) return '<div class="muted">Không có dữ liệu chuỗi thời gian.</div>';
+
+      let minY = Math.min(...allVals);
+      let maxY = Math.max(...allVals);
+      if (isPct) { minY = 0; maxY = Math.max(100, maxY); }
+      if (maxY === minY) { maxY += 1; minY = Math.max(0, minY - 1); }
+
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = Math.max(1, xLabels.length - 1);
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const yVal = minY + (maxY - minY) * (1 - i / 4);
+        const yPos = padT + (plotH * i) / 4;
+        grid += `<line x1="${padL}" y1="${yPos}" x2="${W - padR}" y2="${yPos}" stroke="#334155" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 6}" y="${yPos + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${yVal.toFixed(isPct ? 0 : 2)}</text>`;
+      }
+
+      const xStep = Math.max(1, Math.ceil(xLabels.length / 8));
+      let xTicks = '';
+      xLabels.forEach((lbl, idx) => {
+        if (idx % xStep === 0 || idx === xLabels.length - 1) {
+          const xPos = padL + (plotW * idx) / n;
+          xTicks += `<text x="${xPos}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(lbl)}</text>`;
+        }
+      });
+
+      let paths = '';
+      seriesList.forEach((s, sIdx) => {
+        const col = s.color || COLORS[sIdx % COLORS.length];
+        const pts = [];
+        s.values.forEach((v, idx) => {
+          if (v === null || v === undefined || Number.isNaN(v)) return;
+          const x = padL + (plotW * idx) / n;
+          const y = padT + plotH * (1 - (v - minY) / (maxY - minY));
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        });
+        if (pts.length > 0) {
+          paths += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.join(' ')}" />`;
+          pts.forEach(p => {
+            const [cx, cy] = p.split(',');
+            paths += `<circle cx="${cx}" cy="${cy}" r="2.8" fill="${col}" />`;
+          });
+        }
+      });
+
+      const legend = seriesList.map((s, idx) => `
+        <span class="legend-item"><span class="dot" style="background:${s.color || COLORS[idx % COLORS.length]}"></span>${esc(s.label)}</span>
+      `).join('');
+
+      return `
+        <div class="svg-box">
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto;">
+            ${grid}
+            ${xTicks}
+            <text x="12" y="${padT + plotH / 2}" transform="rotate(-90 12 ${padT + plotH / 2})" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(yTitle)}</text>
+            ${paths}
+          </svg>
+        </div>
+        <div class="legend">${legend}</div>
+      `;
+    }
+
+    function renderScenarioDetail() {
+      const d = currentDetail;
+      const rh = d.round_history || {};
+      const tr = d.test_results || {};
+      const cfg = d.config || {};
+      const fed = cfg.federated || {};
+      const gap = d.class_gap || {};
+      const gapSum = gap.summary || {};
+      const clients = d.clients || [];
+
+      const rounds = rh.round || rh.epoch || [];
+      const xLabels = rounds.map(r => `R${r}`);
+      const valF1 = (rh.val_macro_f1 || []).map(v => v * 100);
+      const valAcc = (rh.val_acc || []).map(v => v * 100);
+      const trainAcc = (rh.train_acc || []).map(v => v * 100);
+      const valLoss = rh.val_loss || [];
+      const trainLoss = rh.train_loss || [];
+      const driftL2 = rh.drift_l2 || [];
+      const commList = rh.comm_cost_mb || [];
+      const lastComm = commList.length ? commList[commList.length - 1] : 0;
+      const lastDrift = driftL2.length ? driftL2[driftL2.length - 1] : 0;
+
+      // Server curves alignment (note evaluate_fn logs Round 0 initial eval as index 0 when present)
+      const evalLabels = (valAcc.length === rounds.length + 1) ? ['R0', ...xLabels] : xLabels;
+
+      const serverTableRows = rounds.map((r, i) => {
+        const evalIdx = (valAcc.length === rounds.length + 1) ? i + 1 : i;
+        return `<tr>
+          <td><b>Round ${r}</b></td>
+          <td>${fmtNum(trainLoss[i])}</td>
+          <td>${fmtNum(valLoss[evalIdx])}</td>
+          <td>${fmtPct(rh.val_acc?.[evalIdx])}</td>
+          <td><b>${fmtPct(rh.val_macro_f1?.[evalIdx])}</b></td>
+          <td>${fmtNum(driftL2[i])}</td>
+          <td>${fmtNum(commList[i], 2)}</td>
+          <td>${fmtNum(rh.round_duration_sec?.[i], 2)}</td>
+          <td>${fmtNum(rh.simulated_round_duration_sec?.[i], 3)}</td>
+          <td>${fmtNum(rh.simulated_compute_max_sec?.[i], 3)}</td>
+          <td>${fmtNum(rh.simulated_comm_overhead_sec?.[i], 3)}</td>
+          <td>${rh.simulated_oom_exceeded_count?.[i] ?? 0}</td>
+        </tr>`;
+      }).join('');
+
+      const totalTrainSamples = clients.reduce((acc, c) => acc + (c.train_samples || 0), 0);
+      const clientProfileRows = clients.map(c => {
+        const p = c.profile || {};
+        const e = c.eda || {};
+        const wPct = totalTrainSamples > 0 ? ((c.train_samples / totalTrainSamples) * 100).toFixed(2) : '0.00';
+        return `<tr>
+          <td><b>Client ${c.client_id}</b> ${p.profile_name ? `<span class="badge">${esc(p.profile_name)}</span>` : ''}</td>
+          <td>${c.train_samples.toLocaleString()} (${wPct}%)</td>
+          <td>${c.val_samples.toLocaleString()}</td>
+          <td>${esc(e.dominant_class || '—')} (${e.dominant_class_pct ?? '—'}%)</td>
+          <td>${e.shannon_entropy ?? '—'}</td>
+          <td>${e.imbalance_ratio ?? '—'}</td>
+          <td>${(e.missing_classes || []).length ? esc(e.missing_classes.join(', ')) : 'None'}</td>
+          <td>${esc(p.device || 'cpu')} / thr=${p.num_threads ?? 1}</td>
+          <td>bs=${p.batch_size ?? 64} / E=${p.local_epochs ?? 2}</td>
+          <td>cpu=${p.cpu_limit ?? '1.0'} / ram=${esc(p.memory_limit || '—')}</td>
+          <td>${p.bandwidth_mbps ? `${p.bandwidth_mbps} Mbps, ${p.latency_ms ?? 0}ms, loss=${p.packet_loss_pct ?? 0}%` : 'Clean'}</td>
+        </tr>`;
+      }).join('');
+
+      const classNames = d.meta?.class_names || Object.keys(tr.per_class_recall || {});
+      const perClassRows = classNames.map(cls => `<tr>
+        <td><b>${esc(cls)}</b></td>
+        <td>${fmtPct(tr.per_class_precision?.[cls])}</td>
+        <td>${fmtPct(tr.per_class_recall?.[cls])}</td>
+        <td>${fmtPct(tr.per_class_f1?.[cls])}</td>
+        <td>${tr.support?.[cls] ?? '—'}</td>
+      </tr>`).join('');
+
+      const plotsHtml = (d.available_plots || []).map(p =>
+        `<img src="/api/scenarios/${encodeURIComponent(d.id)}/image/server/${encodeURIComponent(p)}" alt="${esc(p)}" />`
+      ).join('');
+
+      const roundOptions = rounds.map(r => `<option value="${r}">Round ${r}</option>`).join('');
+
+      document.getElementById('obs-main').innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Holdout Accuracy</div><div class="val">${fmtPct(tr.accuracy)}</div></div>
+          <div class="kpi"><div class="lbl">Holdout Macro-F1</div><div class="val" style="color:var(--accent)">${fmtPct(tr.macro_f1)}</div></div>
+          <div class="kpi"><div class="lbl">Clients / Rounds</div><div class="val">${clients.length || 1} / ${rounds.length}</div></div>
+          <div class="kpi"><div class="lbl">Comm Cost</div><div class="val">${fmtNum(lastComm, 2)} MB</div></div>
+          <div class="kpi"><div class="lbl">Final L2 Drift</div><div class="val">${fmtNum(lastDrift, 4)}</div></div>
+          <div class="kpi"><div class="lbl">Class-Gap Alerts</div><div class="val" style="color:${(gapSum.total_alerts || 0) > 0 ? 'var(--orange)' : 'var(--green)'}">${gapSum.total_alerts ?? 0}</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Server Accuracy &amp; Macro-F1 per Round</h3>
+            ${renderSvgLineChart([
+              { label: 'Val Macro-F1 (%)', values: valF1, color: '#38bdf8' },
+              { label: 'Val Accuracy (%)', values: valAcc, color: '#34d399' },
+              ...(trainAcc.length ? [{ label: 'Train Accuracy (%)', values: (valAcc.length === rounds.length + 1 ? [null, ...trainAcc] : trainAcc), color: '#a78bfa' }] : [])
+            ], evalLabels, 'Score (%)', true)}
+          </div>
+          <div class="card">
+            <h3>Server Loss &amp; Client Drift L2 per Round</h3>
+            ${renderSvgLineChart([
+              { label: 'Val Loss', values: valLoss, color: '#fb923c' },
+              ...(trainLoss.length ? [{ label: 'Train Loss', values: (valLoss.length === rounds.length + 1 ? [null, ...trainLoss] : trainLoss), color: '#f87171' }] : []),
+              ...(driftL2.length ? [{ label: 'Mean L2 Drift', values: (valLoss.length === rounds.length + 1 ? [null, ...driftL2] : driftL2), color: '#facc15' }] : [])
+            ], evalLabels, 'Value', false)}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Server Round-by-Round Metrics</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Round</th><th>Train Loss</th><th>Val Loss</th><th>Val Acc</th><th>Val Macro-F1</th>
+                <th>Drift L2</th><th>Comm (MB)</th><th>FL Time (s)</th><th>Sim Rnd (s)</th><th>Sim Comp (s)</th><th>Sim Net (s)</th><th>OOM</th>
+              </tr></thead>
+              <tbody>${serverTableRows || '<tr><td colspan="12" class="muted">No round records</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${clients.length > 0 ? `
+        <div class="card">
+          <h3>Client Hardware/Network Profiles &amp; Non-IID Data Skew (${clients.length} Clients)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Client</th><th>Train (n_k/N)</th><th>Val</th><th>Dominant Class</th><th>Entropy</th>
+                <th>Imbalance</th><th>Missing Classes</th><th>Compute</th><th>Train Budget</th><th>Limits</th><th>Network QoS</th>
+              </tr></thead>
+              <tbody>${clientProfileRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Client-by-Client Training Trajectory Across Rounds</span>
+            <select id="client-metric-select" onchange="renderClientCurves()">
+              <option value="val_accuracy">Client Val Accuracy (%)</option>
+              <option value="accuracy">Client Train Accuracy (%)</option>
+              <option value="val_loss">Client Val Loss</option>
+              <option value="loss">Client Train Loss</option>
+              <option value="drift_l2">Client Drift L2</option>
+              <option value="train_time_sec">Client Train Time (s)</option>
+              <option value="peak_rss_mb">Client Peak RSS (MB)</option>
+            </select>
+          </h3>
+          <div id="client-curves-container"></div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Per-Class Recall: Client Local vs Server Global &amp; Class-Gap Dilution</span>
+            <select id="gap-round-select" onchange="renderPerClassRoundInspector()">${roundOptions}</select>
+          </h3>
+          <div id="per-class-inspector"></div>
+        </div>
+        ` : ''}
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Global Holdout Per-Class Evaluation</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr></thead>
+                <tbody>${perClassRows}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Generated Scenario Plots</h3>
+            <div class="plot-grid">${plotsHtml || '<span class="muted">No PNG plots saved.</span>'}</div>
+          </div>
+        </div>
+      `;
+
+      if (clients.length > 0) {
+        renderClientCurves();
+        const sel = document.getElementById('gap-round-select');
+        if (sel && rounds.length) sel.value = String(rounds[rounds.length - 1]);
+        renderPerClassRoundInspector();
+      }
+    }
+
+    function renderClientCurves() {
+      const d = currentDetail;
+      if (!d || !d.clients?.length) return;
+      const metric = document.getElementById('client-metric-select').value;
+      const isPct = metric === 'val_accuracy' || metric === 'accuracy';
+      const rounds = d.round_history?.round || [];
+      const xLabels = rounds.map(r => `R${r}`);
+
+      const displayClients = d.clients.slice(0, 10);
+      const series = displayClients.map((c, idx) => {
+        const byRnd = {};
+        (c.rounds || []).forEach(r => { byRnd[r.server_round] = r[metric]; });
+        return {
+          label: `Client ${c.client_id}`,
+          color: COLORS[idx % COLORS.length],
+          values: rounds.map(r => {
+            const v = byRnd[r];
+            return (v === null || v === undefined) ? null : (isPct ? Number(v) * 100 : Number(v));
+          }),
+        };
+      });
+
+      const tableRows = d.clients.map(c => {
+        const byRnd = {};
+        (c.rounds || []).forEach(r => { byRnd[r.server_round] = r[metric]; });
+        const cells = rounds.map(r => {
+          const v = byRnd[r];
+          if (v === null || v === undefined) return '<td class="muted">—</td>';
+          return `<td>${isPct ? fmtPct(v) : fmtNum(v, 3)}</td>`;
+        }).join('');
+        return `<tr><td><b>Client ${c.client_id}</b></td>${cells}</tr>`;
+      }).join('');
+
+      document.getElementById('client-curves-container').innerHTML = `
+        ${d.clients.length > 10 ? '<div class="muted" style="margin-bottom:6px;">Biểu đồ hiển thị 10 client đầu tiên; bảng bên dưới hiển thị đầy đủ tất cả client.</div>' : ''}
+        ${renderSvgLineChart(series, xLabels, metric, isPct)}
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>Client</th>${xLabels.map(l => `<th>${l}</th>`).join('')}</tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPerClassRoundInspector() {
+      const d = currentDetail;
+      const sel = document.getElementById('gap-round-select');
+      if (!d || !sel) return;
+      const rNum = Number(sel.value);
+      const globalRecalls = d.round_history?.val_per_class_recall?.[String(rNum)] || {};
+      const classNames = d.meta?.class_names || Object.keys(globalRecalls);
+      const alerts = (d.class_gap?.alerts || []).filter(a => Number(a.round) === rNum);
+      const alertKeySet = new Set(alerts.map(a => `${a.client_id}::${a.class_name}`));
+
+      const clientRoundMap = {};
+      d.clients.forEach(c => {
+        const found = (c.rounds || []).find(item => Number(item.server_round) === rNum);
+        clientRoundMap[c.client_id] = found || null;
+      });
+
+      const rows = classNames.map(cls => {
+        const gVal = globalRecalls[cls];
+        const cCells = d.clients.map(c => {
+          const recObj = clientRoundMap[c.client_id]?.local_per_class_recall;
+          const supObj = clientRoundMap[c.client_id]?.local_per_class_support;
+          if (!recObj || recObj[cls] === undefined) return '<td class="muted">—</td>';
+          const isAlert = alertKeySet.has(`${c.client_id}::${cls}`);
+          const supp = supObj && supObj[cls] !== undefined ? ` (n=${supObj[cls]})` : '';
+          return `<td class="${isAlert ? 'alert-cell' : ''}">${fmtPct(recObj[cls])}${supp}</td>`;
+        }).join('');
+        return `<tr><td><b>${esc(cls)}</b></td><td><b>${fmtPct(gVal)}</b></td>${cCells}</tr>`;
+      }).join('');
+
+      const alertsHtml = alerts.length
+        ? alerts.slice(0, 12).map(a => `<div class="muted" style="color:#fdba74;">• ${esc(a.reason)}</div>`).join('')
+        : '<div class="muted" style="color:var(--green);">Không có cảnh báo pha loãng nghiêm trọng ở round này.</div>';
+
+      document.getElementById('per-class-inspector').innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Class</th><th>Server Global Recall</th>${d.clients.map(c => `<th>Client ${c.client_id} Local</th>`).join('')}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;">
+          <b>Class-Gap Alerts (Round ${rNum}: ${alerts.length} alerts)</b>
+          ${alertsHtml}
+        </div>
+      `;
+    }
+
+    // --- RUN / YAML STUDIO ---
+    async function loadConfigsList() {
+      const res = await fetch('/api/configs');
+      const data = await res.json();
+      const sel = document.getElementById('preset-select');
+      sel.innerHTML = '<option value="">-- Chọn config YAML có sẵn --</option>' +
+        (data.configs || []).map(c => `<option value="${esc(c.path)}">${esc(c.path)}</option>`).join('');
+    }
+
+    async function loadPresetContent() {
+      const path = document.getElementById('preset-select').value;
+      if (!path) return;
+      const res = await fetch(`/api/configs/content?path=${encodeURIComponent(path)}`);
+      const data = await res.json();
+      document.getElementById('yaml-editor').value = data.content || '';
+    }
+
+    function uploadYamlFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { document.getElementById('yaml-editor').value = String(e.target?.result || ''); };
+      reader.readAsText(file);
+    }
+
+    async function launchExperiment() {
+      const errEl = document.getElementById('run-error');
+      errEl.textContent = '';
+      const yamlContent = document.getElementById('yaml-editor').value;
+      if (!yamlContent.trim()) {
+        errEl.textContent = 'Vui lòng chọn hoặc nhập nội dung YAML.';
+        return;
+      }
+      const res = await fetch('/api/runs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          yaml_content: yamlContent,
+          execution_mode: document.getElementById('run-mode').value,
+          ray_num_cpus: Number(document.getElementById('run-cpus').value || 2),
+          seeds: document.getElementById('run-seeds').value.trim() || null,
+          synthetic_demo: document.getElementById('run-synth').checked,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.detail || 'Lỗi khởi chạy experiment.';
+        return;
+      }
+      activeJobId = data.job_id;
+      await refreshJobs();
+      startJobPolling();
+    }
+
+    async function refreshJobs() {
+      const res = await fetch('/api/jobs');
+      const data = await res.json();
+      const jobs = data.jobs || [];
+      const el = document.getElementById('jobs-list');
+      if (!jobs.length) {
+        el.innerHTML = '<div class="muted">Chưa có job nào được chạy từ Web UI trong phiên này.</div>';
+        return;
+      }
+      el.innerHTML = jobs.map(j => {
+        const cls = j.status === 'completed' ? 'ok' : (j.status === 'failed' || j.status === 'stopped' ? 'err' : 'warn');
+        return `
+          <div class="scen-item ${j.job_id === activeJobId ? 'active' : ''}" onclick="selectJob('${esc(j.job_id)}')">
+            <div class="row" style="justify-content:space-between;">
+              <b>${esc(j.experiment_name)}</b>
+              <span class="badge ${cls}">${esc(j.status)} (${j.elapsed_sec}s)</span>
+            </div>
+            <div class="scen-meta">
+              <span>mode=${esc(j.execution_mode)}</span>
+              <span>config=${esc(j.config_path)}</span>
+              ${j.status === 'completed' ? `<a href="#" onclick="event.stopPropagation(); openCompletedRun('${esc(j.experiment_name)}')" style="color:var(--accent);">Xem kết quả →</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (activeJobId) {
+        const active = jobs.find(j => j.job_id === activeJobId);
+        if (active) renderJobLog(active);
+      }
+    }
+
+    async function selectJob(jobId) {
+      activeJobId = jobId;
+      const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`);
+      if (res.ok) renderJobLog(await res.json());
+      refreshJobs();
+    }
+
+    function renderJobLog(job) {
+      document.getElementById('active-job-label').textContent = `Job ${job.job_id} — ${job.experiment_name} [${job.status}]`;
+      document.getElementById('stop-job-btn').classList.toggle('hidden', job.status !== 'running');
+      const pre = document.getElementById('job-log');
+      pre.textContent = job.log_tail || '(Đang khởi tạo...)';
+      pre.scrollTop = pre.scrollHeight;
+    }
+
+    async function stopActiveJob() {
+      if (!activeJobId) return;
+      await fetch(`/api/jobs/${encodeURIComponent(activeJobId)}/stop`, { method: 'POST' });
+      refreshJobs();
+    }
+
+    async function openCompletedRun(expName) {
+      await loadScenarios(false);
+      const match = allScenarios.find(s => s.name === expName || s.name.startsWith(expName));
+      switchTab('obs');
+      if (match) selectScenario(match.id);
+    }
+
+    function startJobPolling() {
+      if (jobPollTimer) clearInterval(jobPollTimer);
+      jobPollTimer = setInterval(async () => {
+        await refreshJobs();
+        if (activeJobId) {
+          const res = await fetch(`/api/jobs/${encodeURIComponent(activeJobId)}`);
+          if (res.ok) {
+            const j = await res.json();
+            if (j.status !== 'running') {
+              clearInterval(jobPollTimer);
+              jobPollTimer = null;
+              loadScenarios(false);
+            }
+          }
+        }
+      }, 2000);
+    }
+
+    loadScenarios(true);
+    loadConfigsList();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+\subsection{Môi trường Triển khai và Giao diện Quản lý Web UI}
+\label{subsec:impl_env_webui}
+
+Nguyên mẫu được hiện thực bằng ngôn ngữ Python theo kiến trúc mô phỏng thống nhất, sử dụng các thư viện nền tảng gồm \textbf{PyTorch} (huấn luyện học sâu trên CPU), \textbf{Flower (\texttt{flwr})} và \textbf{Ray Virtual Client Engine (Ray VCE)} \cite{beutel2020flower} (điều phối vòng FL và ảo hóa nút biên ghép kênh thời gian), cùng \textbf{scikit-learn}, \textbf{NumPy} và \textbf{pandas} (tiền xử lý dữ liệu bảng chống rò rỉ và tính toán thước đo). Mã nguồn được phân tách rõ theo năm phân hệ: cấu hình khai báo (\texttt{src/utils/config.py}), đường ống dữ liệu và phân hoạch, lõi mô phỏng Flower--Ray--FedScale, hợp đồng sáu mô-đun mở rộng (\texttt{src/base/modules.py}) và giao diện quan sát trực quan (\texttt{src/webui/app.py}).
+
+Để hỗ trợ vận hành thực nghiệm thuận tiện và minh bạch, nguyên mẫu tích hợp \textbf{giao diện Web UI} chạy trên nền \textbf{FastAPI}:
+\begin{itemize}
+    \item \textbf{Quản lý và khởi chạy kịch bản:} Duyệt danh sách tệp cấu hình có sẵn, nạp hoặc chỉnh sửa trực tiếp tham số YAML, phân bổ số luồng CPU cho Ray VCE, khóa hạt giống ngẫu nhiên và theo dõi nhật ký chạy theo thời gian thực.
+    \item \textbf{Bộ lọc thí nghiệm theo nhóm:} Phân loại và lọc nhanh các lần chạy theo từng trục vấn đề (phân phối dữ liệu, trôi dạt tham số, hệ thống/mạng, mở rộng quy mô, bảo mật, riêng tư hoặc đa bộ dữ liệu).
+    \item \textbf{Quan sát đa tầng client--server:} Hiển thị đồng thời đường cong hội tụ toàn cục qua từng vòng (\textit{Accuracy}, \textit{Macro-F1}, \textit{Drift $L_2$}, tải truyền thông thực tế, tỷ số nút chậm $P_{95}/\text{Avg}$, tỷ lệ rớt vòng), hồ sơ tài nguyên từng nút biên, phân bố lớp cục bộ và báo cáo cảnh báo \textit{Local--Global Class Gap}.
+\end{itemize}
+

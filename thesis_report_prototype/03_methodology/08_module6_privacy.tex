@@ -1,0 +1,41 @@
+\subsection{Module 6: Privacy Protection}
+\label{subsec:mod6_design}
+
+\paragraph{1. Hiện tượng FL đại diện và Động lực mô phỏng:}
+Dù giữ nguyên dữ liệu thô tại thiết bị biên, bản cập nhật trọng số truyền lên máy chủ vẫn mang dấu vết thống kê của dữ liệu huấn luyện cục bộ. Khi tích hợp cơ chế \textbf{Differential Privacy (DP)} cấp người dùng nhằm giới hạn lượng thông tin rò rỉ từ từng thiết bị \cite{abadi2016deep}, bài toán nảy sinh ngay là \textbf{đánh đổi giữa cường độ riêng tư và độ hữu dụng của mô hình (\textit{Privacy--Utility Tradeoff})}: dưới phân phối Non-IID và kiến trúc bảng cỡ vừa, biên độ vector cập nhật biến thiên mạnh theo từng vòng khiến việc chọn ngưỡng cắt tĩnh dễ làm méo hướng tối ưu hoặc làm nhiễu Gaussian áp đảo tín hiệu lớp hiếm.
+
+\paragraph{2. Định vị vai trò và Luồng dữ liệu Vào--Ra:}
+Thuộc nhóm \textbf{mô-đun giải pháp bảo vệ cập nhật}, Mô-đun~6 đứng tại trạm~3 trong bộ điều hợp nút biên (sau bước tấn công để bảo đảm mọi cập nhật rời nút đều đi qua cửa sổ bảo vệ, và ngay trước khâu nén của Mô-đun~3 nhằm kiểm chứng cả tương tác chéo giữa nhiễu DP với sai số lượng tử hóa).
+\begin{itemize}
+    \item \textit{Đầu vào:} Trọng số toàn cục $\mathbf{w}^{(t)}$ và trọng số cục bộ $\mathbf{w}_k^{(t+1)}$, cùng siêu tham số ngưỡng cắt $C_0$, hệ số nhiễu $\sigma$ và tham số thích ứng.
+    \item \textit{Đầu ra:} Trọng số đã được cắt ngưỡng và nhiễu hóa $\tilde{\mathbf{w}}_k$ chuyển sang Mô-đun~3, kèm siêu dữ liệu theo dõi ngân sách riêng tư (\textit{pre\_clip\_norm}, \textit{clip\_factor}, \textit{sigma}, \textit{adapted\_clip\_norm}).
+\end{itemize}
+
+\paragraph{3. Thiết kế Chi tiết Từng Phương pháp Được Cài đặt (Nhóm Giải quyết):}
+Đặt hiệu số cập nhật cục bộ là $\Delta\mathbf{w}_k = \mathbf{w}_k^{(t+1)} - \mathbf{w}^{(t)}$ (\texttt{NoOpPrivacy} là mốc cơ sở không thêm nhiễu; nguyên mẫu hiện chưa cài đặt tấn công suy ngược gradient):
+\begin{itemize}
+    \item \textbf{\texttt{NoOpPrivacy} (mốc cơ sở mặc định):} Giữ nguyên $\tilde{\mathbf{w}}_k = \mathbf{w}_k^{(t+1)}$, chỉ bảo đảm dữ liệu thô ở lại cục bộ.
+    \item \textbf{\texttt{GaussianDP($C, \sigma, \delta$)}:} Tham khảo \textit{DP-SGD} của Abadi et al. \cite{abadi2016deep} và điều chỉnh từ cấp mini-batch sang \textbf{cấp nút biên (\textit{client-level DP})} để cắm ghép độc lập khỏi vòng lặp PyTorch:
+    \begin{equation}
+        \tilde{\mathbf{w}}_k = \mathbf{w}^{(t)} + \gamma_k\,\Delta\mathbf{w}_k + \boldsymbol{\xi}_k, \qquad
+        \gamma_k = \min\!\left(1,\, \frac{C_t}{\|\Delta\mathbf{w}_k\|_2}\right), \qquad
+        \boldsymbol{\xi}_k \sim \mathcal{N}\!\left(\mathbf{0},\, (\sigma C_t)^2 \mathbf{I}\right),
+        \label{eq:method_mod6_dp}
+    \end{equation}
+    trong đó $\tilde{\mathbf{w}}_k$ là trọng số sau bảo vệ, $\Delta\mathbf{w}_k = \mathbf{w}_k^{(t+1)} - \mathbf{w}^{(t)}$ là hiệu số cập nhật cục bộ, $\gamma_k \in (0, 1]$ là hệ số cắt chuẩn $L_2$ (quy ước $\gamma_k = 1$ nếu $\|\Delta\mathbf{w}_k\|_2 = 0$), $C_t \equiv C$ là ngưỡng cắt tĩnh, $\sigma$ là hệ số nhân nhiễu (\textit{noise multiplier}), $\delta$ là xác suất nới lỏng của DP, và $\boldsymbol{\xi}_k$ là vector nhiễu Gaussian đẳng hướng ($\mathbf{I}$ là ma trận đơn vị).
+    \item \textbf{\texttt{AdaptiveGaussianClippingDP($C_0, \sigma, q, \eta, C_{\min}, C_{\max}$)}:} Kế thừa phép bảo vệ \eqref{eq:method_mod6_dp} nhưng tự động cập nhật ngưỡng cắt sau mỗi lượt gọi lấy cảm hứng từ \textbf{AGC-DP} \cite{andrew2021differentially}:
+    \begin{equation}
+        C_{t+1} = \operatorname{clip}_{[C_{\min},\, C_{\max}]}\!\left((1 - \eta)\, C_t + \eta\, \text{Quantile}_q\bigl(\{\|\Delta\mathbf{w}\|_2\}\bigr)\right),
+        \label{eq:method_mod6_agc}
+    \end{equation}
+    trong đó $C_t$ (khởi tạo $C_0$) là ngưỡng cắt chuẩn $L_2$ tại lượt cập nhật thứ $t$, $q$ là phân vị mục tiêu, $\eta \in (0, 1)$ là tốc độ cập nhật trượt, và $[C_{\min}, C_{\max}]$ là khoảng chặn an toàn cho $C_{t+1}$. \textit{Lý do điều chỉnh:} bản gốc \cite{andrew2021differentially} cần thêm kênh giao thức tổng hợp riêng tư hai pha để bảo vệ tỷ lệ vượt ngưỡng; nguyên mẫu rút gọn \eqref{eq:method_mod6_agc} về trung bình trượt một chiều tại bộ điều hợp client để giữ giao diện nhẹ và quan sát xu hướng co giãn ngưỡng (lưu ý chưa bảo vệ DP riêng cho siêu tham số $C_t$).
+\end{itemize}
+
+\paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
+Hợp đồng \texttt{BasePrivacyMechanism} quy định hai phương thức \texttt{protect\_update} và \texttt{report\_budget}. Nhà nghiên cứu có thể kế thừa lớp cơ sở này để gắn thêm DP cấp mẫu (\textit{DP-SGD} trong vòng lặp PyTorch), bộ kế toán Rényi DP (\textit{RDP Accountant}) hoặc cơ chế che giấu mật mã nhẹ.
+
+\paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
+\begin{itemize}
+    \item \textit{Tiêu chí kiểm chứng:} (i) Khi quét hệ số nhiễu $\sigma$ từ $0 \rightarrow 0.005 \rightarrow 0.01 \rightarrow 0.05$, Macro-F1 phải suy giảm đơn điệu và số cảnh báo \textit{Class Gap} tăng lên phản ánh đúng chi phí riêng tư; (ii) tại mức nhiễu hợp lý ($\sigma = 0.005$), cắt ngưỡng thích ứng phải duy trì hiệu năng ổn định hơn hoặc ngang bằng ngưỡng cắt tĩnh; và (iii) khi ghép đồng thời DP với nén trọng số ở Mô-đun~3, hệ thống phải phân biệt rõ vùng nhiễu cao gây sụp đổ hội tụ với vùng tham số vận hành an toàn.
+    \item \textit{Giới hạn giả định:} Do tập trung đo tác động của nhiễu DP lên chất lượng NIDS, nguyên mẫu hiện chưa cài đặt kẻ tấn công suy ngược gradient (\textit{Gradient Inversion / Membership Inference}) để đo trực tiếp tỷ lệ rò rỉ phục hồi mẫu; đồng thời kế toán riêng tư mới dừng ở mức theo dõi chuẩn cắt và số bước tích lũy chứ chưa tính chặn trên $(\varepsilon, \delta)$ chặt chẽ theo Moments/Rényi Accountant.
+\end{itemize}

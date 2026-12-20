@@ -1,0 +1,38 @@
+\subsection{Cách Sử dụng và Mở rộng Các Mô-đun trong Nguyên mẫu}
+\label{subsec:impl_module_usage}
+
+Để thuận tiện cho cả người dùng chạy thực nghiệm chuẩn lẫn nhà nghiên cứu muốn thử nghiệm phương pháp mới, nguyên mẫu cung cấp \textbf{ba mức độ sử dụng} từ đơn giản đến mở rộng mà không làm thay đổi lõi điều phối Flower--Ray--FedScale:
+
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{Sử dụng qua tệp cấu hình khai báo (YAML) và giao diện Web UI:} Phù hợp khi muốn chạy nhanh các kịch bản so sánh mà không viết mã Python. Toàn bộ sáu mô-đun đều có thể bật/tắt trực tiếp trên tệp YAML (tham chiếu mẫu \texttt{configs/\-template\_full\_6\_\-modules.yaml}) hoặc chỉnh sửa trên Web UI FastAPI thông qua khối \texttt{federated} (gồm \texttt{algorithm}, \texttt{fraction\_fit}, \texttt{client\_profiles}) và khối \texttt{modules} (gồm \texttt{data\_distribution}, \texttt{compressor}, \texttt{client\_policy}, \texttt{attack}, \texttt{privacy}). Mục nào không khai báo sẽ tự động giữ hành vi trung tính \texttt{NoOp}.
+    \item \textbf{Lắp ghép linh hoạt qua bó \texttt{FLModules} trong Python:} Phù hợp khi cần kết hợp đồng thời các mô-đun nén trọng số, hạn chót vòng và riêng tư vi phân (chẳng hạn chạy quét tổ hợp tham số như kịch bản kiểm chứng sáu mô-đun). Quy trình gồm ba bước ngắn gọn: (i) khởi tạo các phương pháp cần bật (ví dụ \texttt{LayerAdaptiveQuantizer}, \texttt{DeadlineDropPolicy}, \texttt{SignFlipAttack}, \texttt{AdaptiveGaussianClippingDP}); (ii) đóng gói vào một đối tượng \texttt{FLModules} duy nhất (mô-đun nào không truyền sẽ tự động mang hành vi trung tính \texttt{NoOp}); và (iii) truyền đối tượng này vào hàm thực thi \texttt{run\_experiment\_suite} hoặc \texttt{run\_flower\_simulation}.
+    \item \textbf{Mở rộng phương pháp mới (tùy chọn cho nhà nghiên cứu):} Khi cần đánh giá một thuật toán chưa có sẵn (như nén thưa \textit{Top-$k$}, đầu độc dữ liệu, chính sách chọn nút đầu vòng hay kế toán riêng tư mới), nhà nghiên cứu chỉ cần tạo lớp con kế thừa hợp đồng trừu tượng tương ứng trong \texttt{src/base/modules.py}, cài đặt đúng phương thức bắt buộc, rồi truyền thực thể lớp mới vào \texttt{FLModules} mà không phải sửa vòng lặp PyTorch hay máy chủ Flower.
+\end{enumerate}
+
+Bảng~\ref{tab:impl_usage_matrix} tóm tắt nhanh cách kích hoạt và lớp cơ sở mở rộng tương ứng cho từng mô-đun trong sáu mô-đun.
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt cách kích hoạt thực tế và lớp cơ sở mở rộng của từng mô-đun.}
+\label{tab:impl_usage_matrix}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{p{2.7cm} p{2.7cm} p{2.9cm} X}
+\toprule
+\textbf{Mô-đun} & \textbf{Qua YAML / Web UI} & \textbf{Qua Python \texttt{FLModules}} & \textbf{Lớp cơ sở để mở rộng} \\
+\midrule
+\textbf{1. Statistical Het.} & \texttt{modules.\-data\_distribution} & Trường \texttt{data\_distribution} & \texttt{BaseDataDistribution} (\texttt{partition}) \\
+\addlinespace
+\textbf{2. Systems Het.} & \texttt{federated.\-client\_profiles} & Kế thừa từ \texttt{config.json} của kịch bản & Khai báo thêm khóa YAML trong \texttt{client\_profiles} \\
+\addlinespace
+\textbf{3. Comm. Efficiency} & \texttt{modules.\-compressor} & Trường \texttt{compressor} & \texttt{BaseCompressor} (\texttt{compress}, \texttt{decompress}) \\
+\addlinespace
+\textbf{4. Stragglers} & \texttt{modules.\-client\_policy}, \texttt{fraction\_fit} & Trường \texttt{client\_policy} & \texttt{BaseClientPolicy} (\texttt{should\_drop}, \texttt{select\_clients}) \\
+\addlinespace
+\textbf{5. Security} & \texttt{modules.attack}, \texttt{algorithm} & Trường \texttt{attack} & \texttt{BaseAttack} (\texttt{is\_malicious}, \texttt{poison\_update}, \texttt{poison\_data}) \\
+\addlinespace
+\textbf{6. Privacy} & \texttt{modules.privacy} & Trường \texttt{privacy} & \texttt{BasePrivacyMechanism} (\texttt{protect\_update}, \texttt{report\_budget}) \\
+\bottomrule
+\end{tabularx}
+\end{table}

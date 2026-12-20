@@ -1,0 +1,15 @@
+\section{Methodology}
+\label{sec:intro_methodology}
+Để giải quyết bài toán đặt ra một cách có hệ thống mà không làm phình phức tạp hạ tầng, khóa luận áp dụng phương pháp kết hợp giữa \textbf{kiến trúc kỹ thuật phân tầng theo mô-đun} và \textbf{quy trình thực nghiệm kiểm chứng có đối chứng}:
+
+\begin{enumerate}
+    \item \textbf{Lựa chọn một kiến trúc mô phỏng thống nhất (Ray VCE + FedScale Logical Emulation):} Thay vì duy trì song song nhiều cơ chế thực thi rời rạc hoặc dựng mạng container nặng nề khó mở rộng trên máy đơn, nguyên mẫu hợp nhất luồng mô phỏng trên nền động cơ \textbf{Flower Virtual Client Engine (Ray VCE)} \cite{beutel2020flower}, \textbf{PyTorch} và mô hình hóa thiết bị--mạng kiểu \textbf{FedScale} \cite{lai2022fedscale}. Cách tiếp cận này giúp chạy thật quá trình tối ưu hóa học sâu của từng nút biên thông qua hồ Actor ghép kênh thời gian, đồng thời ánh xạ trực tiếp ràng buộc CPU, bộ nhớ và đường truyền biên vào thời gian hoàn tất vòng.
+    \item \textbf{Thiết kế sáu mô-đun độc lập theo nguyên lý mở \textit{NoOp-by-Default}:} Kiến trúc nguyên mẫu tách bạch phần khung lõi (nạp dữ liệu, điều phối vòng giao tiếp, thu thập metric và giao diện quan sát Web UI) khỏi sáu mô-đun vấn đề thực tế. Trong đó, \textit{Statistical Heterogeneity} và \textit{Systems Heterogeneity} đóng vai trò \textbf{mô-đun mô phỏng môi trường FL} đơn giản, trực quan (tái tạo lệch phân phối dữ liệu và dị nhất tài nguyên phần cứng--mạng bằng các tham số cấu hình và thuật toán nền có sẵn như FedAvg/FedProx mà không chế tạo giải pháp riêng); bốn mô-đun còn lại (\textit{Communication Efficiency, Stragglers \& Client Participation, Security, Privacy}) vừa tái hiện ràng buộc thực tế vừa tích hợp sẵn các cơ chế xử lý tham chiếu theo trạng thái mặc định trung tính (\textit{NoOp}), cho phép nhà nghiên cứu bật dùng ngay hoặc cắm ghép thuật toán mới thông qua các lớp hợp đồng tối giản.
+    \item \textbf{Phương pháp kiểm chứng tính minh bạch và độ tin cậy của nguyên mẫu:} Để chứng minh nguyên mẫu đủ đáng tin cho nghiên cứu thực nghiệm, khóa luận thiết lập quy trình kiểm chứng đa tầng gồm:
+    \begin{itemize}
+        \item \textit{Cô lập dữ liệu chống rò rỉ:} Phân tách phân tầng ba tập huấn luyện, kiểm định máy chủ và kiểm thử độc lập trước mọi phép biến đổi thống kê và chuẩn hóa hạng mục.
+        \item \textit{Đo lường đa chiều đồng bộ:} Kết hợp chỉ số chất lượng phát hiện xâm nhập cân bằng (\textit{Macro-F1}, \textit{Minority Recall}), độ trôi dạt tham số ($L_2$), lưu lượng truyền thông thực tế sau nén, chỉ số nút chậm/rớt vòng và công cụ chẩn đoán pha loãng lớp hiếm.
+        \item \textit{Kiểm chứng phản ứng nhân quả và tổng quát hóa:} Khảo sát tính nhất quán của nguyên mẫu qua nhiều bộ dữ liệu lưu lượng IoT, nhiều họ kiến trúc mạng nơ-ron an toàn trước lệch phân phối, đối chứng cận trên--cận dưới và kích hoạt từng mô-đun. Những quy luật hoặc hiện tượng học thuật quan sát được (như sự suy giảm lớp hiếm hay đánh đổi mô hình--băng thông) được rút ra như kết quả phát hiện tự nhiên trong quá trình kiểm chứng nguyên mẫu.
+    \end{itemize}
+\end{enumerate}
+

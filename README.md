@@ -181,13 +181,14 @@ FedLearning/
 │   ├── losses/                  # MultiClassFocalLoss & weighted/unweighted loss factory
 │   ├── optimizers/              # AdamW / Adam / SGD builders
 │   ├── training/                # CentralizedTrainer & FederatedClientTrainer (FedProx in-batch penalty)
-│   ├── federated/               # FlowerIoTClient, TrackingStrategyWrapper (flower_server.py), grpc_runner.py, scenario.py
-│   ├── evaluation/              # Holdout evaluator (Macro-F1, Minority Recall, Confusion Matrix)
-│   └── utils/                   # ExperimentConfig dataclasses & deterministic seed utilities
-├── scripts/                     # Benchmarking & figure generation scripts (CPU/RAM, Pareto, Local-Only, slides)
+│   ├── evaluation/              # Holdout evaluator (Macro-F1, Minority Recall, Confusion Matrix) & Local-Global Class Gap diagnostics (`class_gap.py`)
+│   ├── federated/               # FlowerIoTClient, TrackingStrategyWrapper, grpc_runner.py, scenario.py, config runner (`experiment_runner.py`)
+│   └── utils/                   # ExperimentConfig dataclasses (YAML/JSON save/load) & deterministic seed utilities
+├── configs/                     # Declarative YAML configs (live demo & E5 Non-IID reproduction)
+├── scripts/                     # Config runner (`run_experiment.py`), edge CPU/RAM benchmark & figure scripts
 ├── scenarios/                   # 44 completed scenario directories with metrics.json, plots & logs
 ├── reports/                     # EDA summaries & edge_resource_benchmark.json
-├── tests/                       # Automated pytest suite (42 unit & mocked gRPC runner tests)
+├── tests/                       # Automated pytest suite (56 unit tests) + PyTorch/Flower integration verification
 ├── docs/                        # Architecture & thesis alignment documentation
 ├── thesis_proposal/             # Official UIT thesis proposal (DeCuongChiTiet_KLTN.md)
 ├── thesis_report/               # Modular LaTeX report + 38-page compiled main.pdf & 17 figures
@@ -210,8 +211,15 @@ cd FedLearning
 python3 -m venv venv && source venv/bin/activate
 pip install --upgrade pip && pip install -r requirements.txt
 
-# Run unit tests (42 tests)
+# Run unit tests (56 tests) and Flower integration check
 pytest -v
+./venv/bin/python -m unittest tests/integration_flower_class_gap.py
+
+# Run config-driven live demo (generates summary.md, plots, multi-seed mean±std, Local-Global Class Gap report)
+./venv/bin/python scripts/run_experiment.py --config configs/demo_noniid_class_gap.yaml --synthetic-demo --execution-mode in_process --seeds 42,123 --output-root /tmp/fl_demo_out
+
+# Run on full CICIoT2023 CSV via YAML config (E5 FedProx mu=0.001, alpha=0.1)
+./venv/bin/python scripts/run_experiment.py --config configs/fedprox_noniid_alpha01.yaml --data-path datasets/CICIOT2023/merged_CICIOT2023_data.csv
 
 # Profile edge single-thread CPU inference & isolated client RAM
 python scripts/benchmark_edge_resources.py

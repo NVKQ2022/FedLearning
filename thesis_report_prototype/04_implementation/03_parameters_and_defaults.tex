@@ -1,0 +1,48 @@
+\subsection{Cấu trúc Khai báo Tham số và Thiết lập Mặc định}
+\label{subsec:impl_params_table}
+
+Để đảm bảo khả năng tái lập và tránh rải rác siêu tham số trong mã nguồn, cấu hình thí nghiệm được gom vào đối tượng tổng hợp \texttt{ExperimentConfig} gồm năm cấu hình con (dữ liệu, kiến trúc mô hình, hàm mất mát, bộ tối ưu và tham số liên đoàn \texttt{FederatedConfig}) kết hợp bó \texttt{FLModules}.
+
+Trong thực thi, cơ chế phân giải \texttt{client\_profiles} hợp nhất cấu hình theo hai cấp: nạp khóa mặc định \texttt{default} trước, sau đó ghi đè bằng khóa định danh từng client (\texttt{0}, \texttt{1}, \dots) đối với mọi tham số phần cứng--mạng được khai báo. Lưu ý rằng ở tầng giao diện mở rộng, hai phương thức \texttt{select\_clients} (Mô-đun~4) và \texttt{poison\_data} (Mô-đun~5) hiện đã được định nghĩa đầy đủ trong hợp đồng trừu tượng nhưng chưa nối mặc định vào vòng lặp máy chủ/client chuẩn, giúp giữ lõi điều phối gọn nhẹ trong khi vẫn sẵn sàng cho nghiên cứu mở rộng.
+
+Bảng~\ref{tab:impl_default_params} liệt kê chính xác tên tham số cấu hình, giá trị mặc định và ý nghĩa điều chỉnh của từng phương pháp đã cài đặt sẵn trong nguyên mẫu.
+
+\begin{table}[H]
+\centering
+\caption{Bảng tham số cấu hình, giá trị mặc định và miền điều chỉnh của các phương pháp trong sáu mô-đun.}
+\label{tab:impl_default_params}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{p{2.3cm} p{2.95cm} p{3.35cm} p{1.8cm} X}
+\toprule
+\textbf{Mô-đun} & \textbf{Phương pháp} & \textbf{Tham số cấu hình} & \textbf{Mặc định} & \textbf{Ý nghĩa / Miền điều chỉnh} \\
+\midrule
+\textbf{1. Statistical Het.} & \texttt{IIDDistribution} & \texttt{seed} & \texttt{42} & Chia đều phân tầng mọi lớp giữa $K$ nút. \\
+ & \texttt{Dirichlet\-Distribution} & \texttt{alpha}, \texttt{max\_retries}, \texttt{min\_samples\_per\_client} & \texttt{0.5}, \texttt{50}, động & $\alpha > 0$ (giảm $\alpha$ tăng lệch); tự tính sàn $\min(100, \lfloor N / (5K)\rfloor)$. \\
+ & \texttt{LabelShard\-Distribution} & \texttt{classes\_per\_client} & \texttt{2} & Số lớp mục tiêu mỗi client ($\ge 1$). \\
+\addlinespace
+\textbf{2. Systems Het.} & \texttt{client\_profiles} & \texttt{num\_threads}, \texttt{batch\_size}, \texttt{local\_epochs} & \texttt{1}, \texttt{64}, \texttt{2} & Ghi đè ngân sách tính toán từng nút ($\ge 1$). \\
+ & (mạng \& tài nguyên) & \texttt{cpu\_limit}, \texttt{memory\_limit}, \texttt{bandwidth\_mbps}, \texttt{latency\_ms}, \texttt{jitter\_ms}, \texttt{packet\_loss\_pct} & không giới hạn & Đưa vào công thức \eqref{eq:method_mod2_timing} và cờ cảnh báo RAM; \texttt{packet\_loss\_pct} $\in [0, 100)$. \\
+ & \texttt{FedProx} (Flower) & \texttt{mu} & \texttt{0.05} & Hệ số điều chuẩn gần kề ($\mu > 0$). \\
+\addlinespace
+\textbf{3. Comm. Efficiency} & \texttt{NoOpCompressor} & -- & \texttt{FP32} & Giữ nguyên $4\text{ byte/tham số}$. \\
+ & \texttt{FP16Compressor} & -- & \texttt{FP16} & Ép toàn bộ tensor sang $2\text{ byte/tham số}$. \\
+ & \texttt{LayerAdaptive\-Quantizer} & \texttt{min\_fp16\_size} & \texttt{16} & Chỉ nén tensor $\text{ndim} \ge 2$ và $|\mathbf{w}_l| \ge 16$. \\
+\addlinespace
+\textbf{4. Stragglers} & \texttt{NoOpClientPolicy} & -- & không cắt & Giữ $100\%$ client hoàn tất vòng. \\
+ & \texttt{DeadlineDropPolicy} & \texttt{deadline\_sec} & \texttt{5.0} & Loại client có $T_{\text{total}}^{(k,t)} > \text{deadline\_sec}$. \\
+ & Tham gia bán phần & \texttt{fraction\_fit} & \texttt{1.0} & Tỷ lệ client được chọn mỗi vòng trong $(0, 1]$. \\
+\addlinespace
+\textbf{5. Security} & \texttt{NoOpAttack} & -- & trung thực & Không biến đổi cập nhật. \\
+ & \texttt{SignFlipAttack} & \texttt{malicious\_client\_ids}, \texttt{scale} & \texttt{[]}, \texttt{1.0} & Danh sách client bị chiếm quyền và hệ số lật dấu $s$. \\
+ & \texttt{FedMedian} (Flower) & -- & -- & Trung vị theo tọa độ (bền khi $f < K/2$). \\
+ & \texttt{FedTrimmedMean} & \texttt{trim\_fraction} & \texttt{0.1} & Tỷ lệ cắt bỏ ở mỗi đầu giá trị cực trị. \\
+\addlinespace
+\textbf{6. Privacy} & \texttt{NoOpPrivacy} & -- & tắt nhiễu & Chỉ giữ dữ liệu thô cục bộ. \\
+ & \texttt{GaussianDP} & \texttt{clip\_norm}, \texttt{noise\_multiplier}, \texttt{delta} & \texttt{1.0}, \texttt{0.1}, \texttt{1e-5} & Ngưỡng cắt $L_2$ cố định $C$ và hệ số nhiễu $\sigma$. \\
+ & \texttt{AdaptiveGaussian\-ClippingDP} & \texttt{quantile}, \texttt{adapt\_rate}, \texttt{min\_clip}, \texttt{max\_clip} & \texttt{0.5}, \texttt{0.2}, \texttt{0.1}, \texttt{10.0} & Kế thừa \texttt{GaussianDP}; cập nhật trượt $C_t$ theo phân vị $Q_q$ bị chặn trong $[C_{\min}, C_{\max}]$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

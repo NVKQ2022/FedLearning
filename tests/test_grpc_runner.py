@@ -320,3 +320,21 @@ def test_create_federated_scenario_server_test_split():
         assert len(X_t2) == num_test
         np.testing.assert_array_equal(X_t, X_t2)
         np.testing.assert_array_equal(y_t, y_t2)
+
+
+def test_wait_for_server_ready_polls_until_bound():
+    from src.federated.grpc_runner import _wait_for_server_ready
+
+    # Open a real socket synchronously on a free ephemeral port -> must return True immediately
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(1)
+    port = sock.getsockname()[1]
+    try:
+        assert _wait_for_server_ready(proc=None, port=port, timeout_sec=2.0, poll_interval=0.05) is True
+    finally:
+        sock.close()
+
+    # After closing socket, _wait_for_server_ready times out and returns False quickly
+    assert _wait_for_server_ready(proc=None, port=port, timeout_sec=0.15, poll_interval=0.05) is False
+

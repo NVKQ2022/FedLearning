@@ -1,0 +1,9 @@
+\subsection{Cơ chế Ghi nhận Dữ liệu Thực nghiệm và Tính Tái lập}
+\label{subsec:impl_logging}
+
+Với mỗi lần chạy thí nghiệm, lớp bọc theo dõi tại máy chủ (\texttt{TrackingStrategyWrapper}) cùng bộ điều hợp client tự động xuất đồng bộ các tệp chuẩn hóa vào thư mục kết quả riêng của kịch bản:
+\begin{itemize}
+    \item \textbf{Bản chụp cấu hình (\texttt{config.json}):} Lưu toàn bộ tham số của năm cấu hình con, hạt giống ngẫu nhiên và hồ sơ phần cứng--mạng thực tế của từng client để tái chạy chính xác về sau.
+    \item \textbf{Chuỗi chỉ số theo vòng (\textit{metrics history}):} Ghi lại theo từng vòng $t$ cả chất lượng mô hình (\textit{Accuracy}, \textit{Macro-F1}, độ nhạy từng lớp), độ phân kỳ tham số (\textit{Drift $L_2$}), dung lượng tải lên sau nén (\textit{Effective Upload MB}), thời gian mô phỏng (\textit{Sim Round Time}, $P_{95}/\text{Avg}$), tỷ lệ nút rớt (\texttt{dropped\_ratio}) và cờ cảnh báo vượt bộ nhớ RAM.
+    \item \textbf{Báo cáo chẩn đoán \textit{Local--Global Class Gap}:} Đối chiếu độ nhạy của từng lớp tấn công trên tập kiểm định cục bộ tại client với độ nhạy toàn cục sau tổng hợp, phát cảnh báo khi thỏa đồng thời ba ngưỡng cài đặt sẵn: $\text{Rec}_{k,c}^{\text{loc}} \ge 0.50$, $\text{Rec}_{c}^{\text{glob}} \le 0.20$ và $\Delta_{\text{gap}} \ge 0.30$.
+\end{itemize}

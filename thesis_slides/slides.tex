@@ -112,7 +112,7 @@
   \begin{block}{1. Hạ tầng Prototype \& Quy mô Thực nghiệm}
     \begin{itemize}\setlength{\itemsep}{1.5pt}
       \item \textbf{44 kịch bản đối chứng:} Centralized E1 (2: balanced \& unweighted), Local-Only (4), Flower gRPC E2--E6 (38).
-      \item \textbf{Giao tiếp gRPC thực:} Đa tiến trình OS độc lập qua TCP/IP sockets (\texttt{flwr 1.39.0}, PyTorch 2.x).
+      \item \textbf{Testbed trên nền Flower gRPC:} Đa tiến trình TCP/IP hoặc \texttt{in\_process}, chạy từ YAML/JSON + chẩn đoán \textbf{Local--Global Class Gap}.
       \item \textbf{Mô hình biên siêu nhẹ:} \texttt{TabularIoTMLP} chỉ \textbf{13,896 tham số} ($\mathbf{54.28\text{ KB}}$ FP32), truyền $5.30 \to 10.60\text{ MB}$ / $10$ rounds.
     \end{itemize}
   \end{block}
@@ -181,7 +181,7 @@
     \node[box] (l1) {\textbf{\color{uitnavy}1. Data \& Partitioning Layer}\\ \texttt{RobustScaler} (no leakage) + \texttt{StratifiedIID} / \texttt{DirichletNonIIDPartitioner} (\texttt{seed=42}) $\to$ \texttt{client\_i/partition.npz}};
     \node[box, below=of l1] (l2) {\textbf{\color{uitnavy}2. Federated Client Layer (\texttt{FlowerIoTClient})}\\ Tiến trình OS riêng (\texttt{num\_threads=1}), huấn luyện \texttt{TabularIoTMLPModel} với Focal Loss ($\gamma=2.0$) + FedProx penalty $\frac{\mu}{2}\|\mathbf{w}-\mathbf{w}_t\|_2^2$};
     \node[box, below=of l2] (l3) {\textbf{\color{uitnavy}3. Federated Server (\texttt{TrackingStrategyWrapper})}\\ Bọc \texttt{FedAvg / FedProx} qua gRPC TCP/IP sockets (\texttt{flwr 1.39.0}), gộp trọng số $\mathbf{w}_{t+1}=\sum \frac{n_k}{N}\mathbf{w}_{t+1}^{(k)}$};
-    \node[box, below=of l3] (l4) {\textbf{\color{uitnavy}4. Evaluation \& Monitoring Layer}\\ Đánh giá $1.53$M Holdout sau mỗi round; lưu \texttt{flower\_best\_weights.npz}, Drift $L_2$, Comm Cost, Time};
+    \node[box, below=of l3] (l4) {\textbf{\color{uitnavy}4. Evaluation, Diagnostics \& Config Layer}\\ Đánh giá Holdout ($1.53$M); Drift $L_2$, Comm, Time, \textbf{Local--Global Class Gap Report} \& YAML runner};
     \draw[arr] (l1) -- (l2);
     \draw[arr] (l2) -- (l3);
     \draw[arr] (l3) -- (l4);
@@ -495,7 +495,7 @@ Tổng cộng & \textbf{44} & \multicolumn{3}{>{\raggedright\arraybackslash}p{10
     \begin{enumerate}\setlength{\itemsep}{3.5pt}
       \item \textbf{Độ nhạy thấp với \texttt{Web-based} ($<1.5\%$ Recall trong FL):} Chỉ dùng 39 flow features L3/L4 (thiếu payload HTTP) và bị gộp $n_k/N$ làm mờ lớp thiểu số.
       \item \textbf{Mô phỏng Localhost gRPC vs. Mạng vô tuyến vật lý:} Chưa mô phỏng packet loss, radio jitter, hay client dropouts.
-      \item \textbf{Đơn dữ liệu \& Đơn hạt giống:} Các kịch bản FL mới chạy 1 seed (\texttt{seed=42}) trên duy nhất CICIoT2023; cần mở rộng đa seed \& TON\_IoT / Edge-IIoTset.
+      \item \textbf{Đơn dữ liệu \& Đơn hạt giống:} $44$ kịch bản FL/CICIoT2023 mới chạy 1 seed (\texttt{seed=42}); runner đã hỗ trợ đa seed (\texttt{mean $\pm$ std}), cần mở rộng chạy lặp \& TON\_IoT / Edge-IIoTset.
       \item \textbf{Chưa kháng Byzantine / Poisoning:} FedAvg/FedProx mặc định client trung thực (mới chuẩn bị cấu hình \texttt{FedMedian} / \texttt{FedTrimmedMean} trong \texttt{config.py}).
     \end{enumerate}
   \end{alertblock}

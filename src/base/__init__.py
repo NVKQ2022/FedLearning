@@ -9,6 +9,12 @@ Exports:
 - BasePreprocessor: Standardized tabular fitting, transformation, and serialization.
 - BasePartitioner: Contract for simulated federated partitioning and heterogeneity verification.
 - BaseFederatedStrategy: Server round parameter aggregation (FedAvg, coordinate median, trimmed mean).
+- BaseDataDistribution / NoOpDataDistribution / IIDDistribution / DirichletDistribution / LabelShardDistribution: Client data distribution & partitioning hook.
+- BaseCompressor / NoOpCompressor: Communication weight compression hook.
+- BaseClientPolicy / NoOpClientPolicy: Systems client selection & dropout hook.
+- BaseAttack / NoOpAttack: Security data/model poisoning hook.
+- BasePrivacyMechanism / NoOpPrivacy: Privacy update protection & budget hook.
+- FLModules: Convenience bundle for plugging optional module hooks into simulation.
 """
 
 from .model import BaseModel, BaseFederatedModel
@@ -17,6 +23,29 @@ from .loss import BaseLoss
 from .preprocessor import BasePreprocessor
 from .partitioner import BasePartitioner
 from .strategy import BaseFederatedStrategy
+from .modules import (
+    AdaptiveGaussianClippingDP,
+    BaseAttack,
+    BaseClientPolicy,
+    BaseCompressor,
+    BaseDataDistribution,
+    BasePrivacyMechanism,
+    DeadlineDropPolicy,
+    DirichletDistribution,
+    FLModules,
+    FP16Compressor,
+    GaussianDP,
+    IIDDistribution,
+    LabelShardDistribution,
+    LayerAdaptiveQuantizer,
+    NoOpAttack,
+    NoOpClientPolicy,
+    NoOpCompressor,
+    NoOpDataDistribution,
+    NoOpPrivacy,
+    SignFlipAttack,
+    resolve_data_distribution,
+)
 
 __all__ = [
     "BaseModel",
@@ -26,4 +55,25 @@ __all__ = [
     "BasePreprocessor",
     "BasePartitioner",
     "BaseFederatedStrategy",
+    "BaseDataDistribution",
+    "NoOpDataDistribution",
+    "IIDDistribution",
+    "DirichletDistribution",
+    "LabelShardDistribution",
+    "resolve_data_distribution",
+    "BaseCompressor",
+    "NoOpCompressor",
+    "FP16Compressor",
+    "LayerAdaptiveQuantizer",
+    "BaseClientPolicy",
+    "NoOpClientPolicy",
+    "DeadlineDropPolicy",
+    "BaseAttack",
+    "NoOpAttack",
+    "SignFlipAttack",
+    "BasePrivacyMechanism",
+    "NoOpPrivacy",
+    "GaussianDP",
+    "AdaptiveGaussianClippingDP",
+    "FLModules",
 ]

@@ -8,7 +8,7 @@ Hệ thống được tổ chức thành 4 phân tầng kỹ thuật có kiểm 
     \item \textbf{Data \& Partitioning Layer:} Đảm nhiệm việc nạp các tệp CSV nén của CICIoT2023, tiền xử lý, kiểm soát rò rỉ phân phối và phân bổ chỉ số mẫu vào $K$ client dựa trên ma trận ánh xạ index định sẵn.
     \item \textbf{Federated Client Layer:} Vận hành $K$ tiến trình client hệ điều hành độc lập, mỗi client quản lý một thể hiện mô hình PyTorch \texttt{TabularIoTMLP}, bộ tối ưu AdamW và vòng lặp huấn luyện cục bộ.
     \item \textbf{Federated Server Layer:} Vận hành Flower Server quản lý vòng đời huấn luyện liên đoàn, điều phối chu kỳ giao tiếp socket, client selection và thực thi chiến lược aggregation.
-    \item \textbf{Evaluation \& Monitoring Layer:} Tự động thu thập nhật ký chi tiết sau mỗi round, tính toán độ trôi dạt tham số parameter drift ($L_2$ norm), đánh giá global holdout test set và lưu trữ checkpoint trọng số tối ưu.
+    \item \textbf{Evaluation, Diagnostics \& Experiment Automation Layer:} Tự động thu thập nhật ký sau mỗi round, tính parameter drift ($L_2$ norm), theo dõi \textit{per-class recall} cả phía client lẫn server để xuất báo cáo \textbf{Local--Global Class Gap} (module \texttt{class\_\allowbreak{}gap.py}), chạy thí nghiệm và demo từ tệp cấu hình YAML/JSON (\texttt{run\_\allowbreak{}experiment.py}) với hỗ trợ tổng hợp đa hạt giống (\texttt{mean} $\pm$ \texttt{std}) và lưu checkpoint tối ưu.
 \end{enumerate}
 
 \subsection{Distributed System Implementation on Flower gRPC}
@@ -17,8 +17,8 @@ Hệ thống sử dụng nền tảng Flower (phiên bản $1.39.0$) kết nối
 Chiến lược tùy biến \texttt{TrackingStrategyWrapper} được hiện thực hóa bằng cơ chế bọc (wrapper) quanh chiến lược chuẩn của Flower (\texttt{flwr.server.strategy.FedAvg} và \texttt{FedProx}):
 \begin{itemize}
     \item \textbf{Parameter Aggregation:} Thực hiện tính trung bình gia quyền vector trọng số gửi về từ các client hợp lệ sau mỗi communication round theo công thức (\ref{eq:fedavg_agg}).
-    \item \textbf{Centralized Evaluation:} Sau mỗi round aggregation, server tự động nạp vector trọng số global model mới nhất vào một mô hình đánh giá độc lập, chạy inference trên toàn bộ $1,534,918$ mẫu của global holdout test set $30\%$. Quá trình này bảo đảm kết quả đo lường giữa các vòng là hoàn toàn nhất quán và không phụ thuộc vào dữ liệu phân mảnh của client.
-    \item \textbf{Model Checkpointing:} Hệ thống tự động theo dõi Macro-F1 toàn cục sau mỗi round; trọng số đạt đỉnh cao nhất được lưu trữ vào tệp \texttt{flower\_best\_weights.npz} để sử dụng cho việc phân tích ma trận nhầm lẫn cuối cùng.
+    \item \textbf{Centralized Evaluation \& Per-Class Telemetry:} Sau mỗi round aggregation, server đánh giá trọng số global model mới nhất trên tập server validation ($511,640$ mẫu tách biệt hoàn toàn với global holdout test $30\%$), ghi nhận Macro-F1 và \textit{per-class recall} từng vòng vào \texttt{round\_\allowbreak{}history.json}, kết hợp với \textit{local per-class recall} từ \texttt{FlowerIoTClient} để xuất báo cáo \textbf{Local--Global Class Gap} (tệp JSON và Markdown) cảnh báo khi lớp thiểu số bị lấn át dưới trọng số $n_k/N$.
+    \item \textbf{Model Checkpointing \& Dual Execution Modes:} Hệ thống tự động lưu trọng số đạt \texttt{val\_\allowbreak{}macro\_\allowbreak{}f1} cao nhất vào tệp trọng số \texttt{flower\_\allowbreak{}best\_\allowbreak{}weights.npz} để đánh giá một lần trên global holdout test set $30\%$ ($1,534,918$ mẫu). Bên cạnh chế độ gRPC đa tiến trình, testbed còn hỗ trợ chế độ \texttt{in\_\allowbreak{}process} dùng trực tiếp lớp \texttt{Server} của Flower cho kiểm thử nhanh từ cấu hình YAML/JSON.
 \end{itemize}
 
 \subsection{Data Preprocessing Pipeline and Leakage Control}

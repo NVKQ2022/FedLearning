@@ -1,0 +1,62 @@
+\section{Related Work}
+\label{sec:lit_related}
+
+Phần này tổng hợp và phân tích dễ hiểu các công trình nghiên cứu liên quan trực tiếp đến đề tài theo hai nhánh: \textbf{(1) các hệ thống phát hiện xâm nhập IoT dùng Học Liên đoàn (FL-IoT-IDS), các bộ khung thử nghiệm FL và các công nghệ nền tảng được sử dụng trong nguyên mẫu}, cùng \textbf{(2) các công trình đề xuất phương pháp giải quyết cho từng mô-đun} kèm giải thích rõ nguyên mẫu của khóa luận đã tham khảo và điều chỉnh lại chúng như thế nào.
+
+\subsection{FL-IoT-IDS Studies, Testbeds, and Technologies}
+\paragraph{Nhóm nghiên cứu ứng dụng FL cho phát hiện xâm nhập IoT:}
+Trong những năm gần đây, nhiều công trình đã đưa Học Liên đoàn vào bài toán NIDS nhằm giữ dữ liệu mạng tại thiết bị biên, tiêu biểu gồm:
+\begin{itemize}
+    \item \textbf{Huang et al. (2022)} \cite{huang2022federated}: Xây dựng mô hình mạng nơ-ron nhiều tầng (MLP) kết hợp tổng hợp \texttt{FedAvg} để phân loại lưu lượng xâm nhập phân tán trên dữ liệu bảng IoT. Nghiên cứu cho thấy FL có thể đạt độ chính xác khả quan mà không cần gom dữ liệu về trung tâm, nhưng vẫn giả định các nút mạng đồng nhất về phần cứng và chưa lý giải vì sao các loại tấn công ít mẫu thường bị mô hình toàn cục bỏ sót.
+    \item \textbf{Alahmari et al. (2025)} \cite{alahmari2025enhancing}: Đánh giá mạng nơ-ron sâu trên bộ dữ liệu \texttt{CICIoT2023} và đề xuất dùng mạng sinh đối kháng (GAN) để tạo thêm mẫu cho các lớp tấn công hiếm. Dù cải thiện độ nhạy lớp thiểu số, việc huấn luyện thêm GAN tiêu tốn nhiều năng lực tính toán, khó triển khai trên các nút IoT hạn chế phần cứng và chưa khảo sát các yếu tố mạng hay tấn công đầu độc.
+    \item \textbf{Albanbay et al. (2025)} \cite{albanbay2025federated}: So sánh hai kiến trúc CNN và MLP dưới thuật toán \texttt{FedAvg} trên \texttt{CICIoT2023} với một kịch bản phân chia Non-IID cố định. Công trình cung cấp góc nhìn tốt về mô hình học sâu cho lưu lượng IoT, nhưng chưa mở rộng sang mô phỏng băng thông hẹp, nút chậm, nén trọng số hay bảo vệ riêng tư cập nhật.
+\end{itemize}
+
+\paragraph{Nhóm nền tảng và công cụ mô phỏng FL (\textit{FL Testbeds \& Benchmark Frameworks}):}
+Ở góc độ xây dựng công cụ thực nghiệm cho cộng đồng nghiên cứu FL, năm hệ thống nổi bật gồm:
+\begin{itemize}
+    \item \textbf{Flower (\texttt{flwr})} \cite{beutel2020flower}: Nền tảng điều phối FL mã nguồn mở linh hoạt, cho phép tách rời chiến lược tổng hợp tại máy chủ khỏi mã huấn luyện ở thiết bị và hỗ trợ động cơ ảo hóa Ray Virtual Client Engine (Ray VCE) để chạy hàng chục client trên một máy. Tuy nhiên, Flower là khung điều phối tổng quát nên chưa tích hợp sẵn bộ giả lập đường truyền biên, cảnh báo RAM hay chuỗi mô-đun chuyên biệt cho bài toán dữ liệu bảng IoT IDS.
+    \item \textbf{FedScale} (Lai et al., ICML 2022) \cite{lai2022fedscale}: Đặt chuẩn mực mô phỏng hệ thống quy mô lớn bằng cách ghép dấu vết tốc độ xử lý và băng thông từ thiết bị thật vào đồng hồ logic của bộ mô phỏng, giúp phản ánh sát thứ tự thời gian--độ chính xác mà không cần hàng nghìn thiết bị vật lý. Dù rất mạnh về mô phỏng tài nguyên, FedScale tập trung vào tác vụ thị giác/âm thanh và chưa có đường ống chống rò rỉ dữ liệu bảng hay công cụ chẩn đoán pha loãng lớp hiếm.
+    \item \textbf{FLEET} (Hamdan et al., 2025) \cite{hamdan2025fleet}: Kết hợp Flower với Containernet (Docker) và Linux \texttt{tc} để mô phỏng mạng ảo hóa ở mức hệ điều hành kèm lưu lượng nền động. FLEET tái hiện rất sát hành vi gói tin tầng vận chuyển, nhưng chi phí dựng container nặng nề khiến việc khảo sát nhanh số lượng lớn client ($K \ge 50$) hoặc nhiều tổ hợp tham số trên máy cá nhân bị hạn chế.
+    \item \textbf{LEAF} \cite{caldas2018leaf} và \textbf{UniFed} \cite{liu2022unifed}: Hai khung chuẩn hóa quy trình đánh giá trong FL, nhấn mạnh việc khóa phân hoạch dữ liệu, thống nhất định dạng cấu hình khai báo và đối chiếu đa thuật toán theo cùng một tiêu chuẩn tái lập. Khóa luận kế thừa trực tiếp tư duy chuẩn hóa cấu hình và tái lập từ hai bộ khung này cho quy trình đóng gói kịch bản.
+\end{itemize}
+
+\paragraph{Nhóm công nghệ nền tảng được sử dụng trong nguyên mẫu:}
+Để hiện thực hóa kiến trúc mô phỏng nhẹ, minh bạch và dễ mở rộng, nguyên mẫu kết hợp chọn lọc các công nghệ mã nguồn mở đã được kiểm chứng rộng rãi thay vì tự xây dựng lại hạ tầng lõi:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Flower (\texttt{flwr}) \cite{beutel2020flower} và Ray Virtual Client Engine (Ray VCE):} Đảm nhiệm điều phối vòng giao tiếp FL, cung cấp sẵn các chiến lược tổng hợp chuẩn (\texttt{FedAvg}, \texttt{FedProx}, \texttt{FedMedian}, \texttt{FedTrimmedAvg}) và ảo hóa ghép kênh thời gian hàng chục nút biên trên một máy đơn.
+    \item \textbf{PyTorch:} Đảm nhiệm xây dựng và huấn luyện thực tế các mô hình học sâu dạng bảng (\texttt{TabularMLP}, \texttt{TabularResNet} dùng \texttt{LayerNorm}, \texttt{Tabular1DCNN} dùng \texttt{GroupNorm}) cùng hàm mất mát \texttt{MultiClassFocalLoss} tại từng nút biên.
+    \item \textbf{scikit-learn, NumPy và pandas:} Phục vụ đường ống tiền xử lý dữ liệu bảng chống rò rỉ (tách phân tầng 60/10/30, \texttt{RobustScaler}), tính toán biến đổi trọng số ở các mô-đun nén/nhiễu DP và tổng hợp thước đo đánh giá.
+    \item \textbf{FastAPI:} Nền tảng dịch vụ web bất đồng bộ cho giao diện Web UI, hỗ trợ nạp cấu hình kịch bản, lọc thí nghiệm theo nhóm và theo dõi trực quan các chỉ số máy chủ--nút biên theo từng vòng.
+    \item \textbf{YAML / JSON:} Chuẩn đặc tả cấu hình khai báo và lưu trữ ảnh chụp cấu hình kèm telemetry (\texttt{config.json}, lịch sử chỉ số) nhằm bảo đảm khả năng tái lập thực nghiệm.
+\end{itemize}
+
+\subsection{Comparison Matrix}
+Bảng~\ref{tab:lit_review_matrix} tổng hợp ngắn gọn sự khác biệt giữa các nghiên cứu FL-IoT-IDS và testbed FL tiêu biểu với nguyên mẫu xây dựng trong khóa luận.
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu nguyên mẫu FL-IoT-IDS Prototype với các nghiên cứu IDS và testbed FL tiêu biểu.}
+\label{tab:lit_review_matrix}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\begin{tabularx}{\textwidth}{p{2.9cm} p{3.1cm} p{3.4cm} X}
+\toprule
+\textbf{Công trình / Hệ thống} & \textbf{Mô hình \& Nền tảng} & \textbf{Dữ liệu \& Phạm vi mô phỏng} & \textbf{Khoảng trống so với mục tiêu Prototype} \\
+\midrule
+Alahmari et al. (2025) \cite{alahmari2025enhancing} & DNN, FedAvg (mô phỏng đơn giản) & CICIoT2023 + sinh mẫu GAN & Chi phí GAN không khả thi ở biên; thiếu đo drift và ràng buộc phần cứng--mạng. \\
+\addlinespace
+Albanbay et al. (2025) \cite{albanbay2025federated} & CNN / MLP, FedAvg & CICIoT2023 (tỷ lệ chia cố định) & Chỉ xét 1 kịch bản Non-IID; thiếu nén truyền thông, bảo mật và đánh giá tài nguyên. \\
+\addlinespace
+Huang et al. (2022) \cite{huang2022federated} & MLP, FedAvg & Dữ liệu bảng IoT cũ & Chưa lý giải suy giảm lớp hiếm và chưa mô phỏng môi trường hệ thống biên. \\
+\addlinespace
+FedScale (2022) \cite{lai2022fedscale} & PyTorch + Resource Mgr (Cluster/Mobile) & Thị giác/giọng nói quy mô lớn & Mô hình hóa hệ thống chuẩn mực, nhưng chưa có pipeline dữ liệu bảng IoT IDS chống rò rỉ hay chẩn đoán \textit{Class Gap}. \\
+\addlinespace
+FLEET (2025) \cite{hamdan2025fleet} & Flower + Containernet + \texttt{tc} & Mạng SDN giả lập ($K \le 35$) & Rất sát tầng vận chuyển OS, nhưng nặng hạ tầng khi chạy nhiều tổ hợp tham số và chưa tích hợp sẵn DP/Nén/Poisoning. \\
+\addlinespace
+\textbf{Prototype đề tài} & \textbf{MLP / ResNet / 1D-CNN, Flower Ray VCE + FedScale} & \textbf{CICIoT2023, Edge-IIoTset, TON\_IoT ($K \le 50$, Web UI)} & \textbf{Một kiến trúc nhẹ thống nhất cho cả $6$ mô-đun, tiền xử lý đa dataset chống rò rỉ, chẩn đoán \textit{Class Gap} và giao diện cắm ghép mở cho nhà nghiên cứu.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

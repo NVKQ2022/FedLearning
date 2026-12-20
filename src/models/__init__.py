@@ -10,6 +10,9 @@ Exports:
 
 from .base import BaseModel, BaseFederatedModel
 from .tabular_mlp import TabularIoTMLPModel, TabularIoTMLP
+from .tabular_resnet import TabularResNetModel
+from .tabular_cnn1d import Tabular1DCNNModel
+from .factory import build_model
 
 # Re-exports for backward-compatibility
 from src.losses.focal_loss import MultiClassFocalLoss
@@ -21,6 +24,9 @@ __all__ = [
     "BaseFederatedModel",
     "TabularIoTMLPModel",
     "TabularIoTMLP",
+    "TabularResNetModel",
+    "Tabular1DCNNModel",
+    "build_model",
     "MultiClassFocalLoss",
     "LocalClientTrainer",
     "evaluate_model",

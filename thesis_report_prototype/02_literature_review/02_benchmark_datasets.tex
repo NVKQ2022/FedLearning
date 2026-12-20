@@ -1,0 +1,142 @@
+\section{Benchmark Datasets}
+\label{sec:lit_datasets}
+Trong nghiên cứu NIDS cho IoT, một bộ mô phỏng đáng tin cậy không thể chỉ đánh giá trên một tập dữ liệu nhỏ hoặc tổng hợp nhân tạo mà phải kiểm chứng chéo trên các tập dữ liệu lưu lượng mạng thực đa dạng về quy mô, đặc trưng giao thức và mức độ mất cân bằng lớp. Đề tài lựa chọn ba bộ dữ liệu chuẩn quốc tế thu thập từ testbed IoT/IIoT thực tế là \textbf{CICIoT2023} \cite{neto2023ciciot2023}, \textbf{Edge-IIoTset} \cite{ferrag2022edgeiiotset} và \textbf{TON\_IoT Network} \cite{moustafa2021toniot}.
+
+\subsection{Overview of the Three Datasets}
+Bảng~\ref{tab:lit_datasets_overview} đối chiếu quy mô, cấu trúc đặc trưng và các thách thức tiền xử lý đặc thù giữa ba tập dữ liệu.
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu đặc tính kỹ thuật của ba bộ dữ liệu IoT/IIoT NIDS được sử dụng trong nghiên cứu.}
+\label{tab:lit_datasets_overview}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} r c c >{\raggedright\arraybackslash}p{2.9cm} X}
+\toprule
+\textbf{Dataset} & \textbf{Số bản ghi gốc} & \textbf{Cột} & \textbf{Lớp} & \textbf{Kiểu đặc trưng} & \textbf{Thách thức tiền xử lý chống rò rỉ} \\
+\midrule
+\textbf{CICIoT2023} \cite{neto2023ciciot2023} & $5,116,391$ & $39$ & $8$ & Thuần số ở tầng L3/L4 & Phân phối đuôi dài, mất cân bằng $147.11:1$ giữa lớp DDoS và Brute-force. \\
+\addlinespace
+\textbf{Edge-IIoTset} \cite{ferrag2022edgeiiotset} & $157,800$ & $63$ & $15$ & Hỗn hợp số và hạng mục (HTTP/MQTT/Modbus) & Phải loại bỏ cột IP, mốc thời gian, chuỗi payload thô gây rò rỉ danh tính nút thu thập. \\
+\addlinespace
+\textbf{TON\_IoT} \cite{moustafa2021toniot} & $211,043$ & $44$ & $10$ & Lưu lượng Zeek/Argus (nhiều cột hạng mục) & Phải xây dựng từ điển one-hot (\texttt{proto}, \texttt{service}, DNS/SSL/HTTP) chỉ trên tập Train. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{CICIoT2023 (Canadian Institute for Cybersecurity, 2023):} Thu thập từ testbed vật lý gồm $105$ thiết bị IoT thực tế với $33$ loại tấn công chia thành $7$ nhóm tấn công lớn và $1$ lớp bình thường (\texttt{Benign}), tổng hợp thành $8$ nhãn chuẩn trên $5,116,391$ bản ghi. Toàn bộ $39$ đặc trưng được trích xuất từ tiêu đề gói tin tầng mạng/vận chuyển (kích thước gói, cờ TCP, tốc độ luồng, khoảng thời gian giữa hai gói) --- giúp đánh giá hiệu năng nguyên mẫu ở quy mô hàng triệu dòng nhưng tạo thách thức cho các tấn công tầng ứng dụng (\texttt{Web-based}) vốn ít khác biệt ở tầng L3/L4.
+    \item \textbf{Edge-IIoTset (Ferrag et al., 2022):} Mô phỏng hạ tầng IIoT đa tầng gồm thiết bị cảm biến, thiết bị điều khiển công nghiệp (Modbus/MQTT) và máy chủ đám mây. Bộ con học máy chuẩn chứa $157,800$ bản ghi với $63$ thuộc tính thô và $15$ lớp \texttt{Attack\_type} đa dạng từ tấn công thể tích đến khai thác ứng dụng (\texttt{SQL\_injection}, \texttt{XSS}, \texttt{Uploading}, \texttt{Ransomware}, \texttt{Fingerprinting}). Trong tệp thô có chứa nhiều cột định danh mạng và chuỗi payload mang dấu vết môi trường thu thập, đòi hỏi loại bỏ triệt để trước khi đưa vào huấn luyện phân tán.
+    \item \textbf{TON\_IoT Network (UNSW Canberra, 2021):} Trích xuất lưu lượng mạng hỗn hợp từ hạ tầng IoT/IIoT qua bộ giám sát Zeek/Argus với $211,043$ bản ghi, $44$ cột thuộc tính và $10$ nhãn trạng thái (\texttt{type}). Điểm khác biệt lớn của TON\_IoT là mật độ thuộc tính hạng mục giao thức cao (\texttt{proto}, \texttt{service}, \texttt{conn\_state}, trạng thái DNS, SSL, HTTP), khiến chiều vector đặc trưng mở rộng đáng kể sau mã hóa one-hot và đặt ra bài toán ánh xạ an toàn các hạng mục lạ khi đánh giá trên tập kiểm thử độc lập.
+\end{itemize}
+
+\subsection{Class Distributions and Imbalance}
+Bảng~\ref{tab:lit_ciciot_dist}, Bảng~\ref{tab:lit_edge_dist} và Bảng~\ref{tab:lit_ton_dist} trình bày số lượng mẫu và tỷ trọng từng lớp trên cả ba bộ dữ liệu, cho thấy sự hiện diện phổ biến của các lớp thiểu số nguy hiểm với tỷ trọng dưới $1\%$.
+
+\begin{table}[H]
+\centering
+\caption{Phân bố chi tiết $8$ phân lớp chuẩn trong bộ dữ liệu CICIoT2023 ($5,116,391$ bản ghi).}
+\label{tab:lit_ciciot_dist}
+\small
+\begin{tabularx}{0.82\textwidth}{>{\raggedright\arraybackslash}X r r l}
+\toprule
+\textbf{Phân lớp} & \textbf{Số bản ghi} & \textbf{Tỷ trọng (\%)} & \textbf{Nhóm mật độ} \\
+\midrule
+\texttt{DDoS Attack} & 1,922,002 & 37.57 & Đa số chiếm ưu thế \\
+\texttt{Benign (Normal)} & 1,098,191 & 21.46 & Đa số \\
+\texttt{DoS Attack} & 730,344 & 14.27 & Phổ biến \\
+\texttt{Reconnaissance} & 690,534 & 13.50 & Phổ biến \\
+\texttt{Spoofing} & 426,604 & 8.34 & Trung bình \\
+\texttt{Mirai Botnet} & 210,823 & 4.12 & Trung bình \\
+\texttt{Web-based} & 24,829 & \textbf{0.49} & Thiểu số ($< 1\%$) \\
+\texttt{Brute-force} & 13,064 & \textbf{0.26} & Thiểu số cực đoan ($< 0.3\%$) \\
+\midrule
+\textbf{Tổng cộng} & \textbf{5,116,391} & \textbf{100.00} & \textbf{Tỷ lệ Imbalance: $147.11:1$} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Phân bố chi tiết $15$ lớp tấn công trong bộ dữ liệu Edge-IIoTset ($157,800$ bản ghi).}
+\label{tab:lit_edge_dist}
+\small
+\begin{tabularx}{0.92\textwidth}{>{\raggedright\arraybackslash}X r r l}
+\toprule
+\textbf{Phân lớp (\texttt{Attack\_type})} & \textbf{Số bản ghi} & \textbf{Tỷ trọng (\%)} & \textbf{Nhóm mật độ} \\
+\midrule
+\texttt{Normal} & 24,301 & 15.40 & Đa số \\
+\texttt{DDoS\_UDP} & 14,498 & 9.19 & Phổ biến \\
+\texttt{DDoS\_ICMP} & 14,090 & 8.93 & Phổ biến \\
+\texttt{Ransomware} & 10,925 & 6.92 & Trung bình \\
+\texttt{DDoS\_HTTP} & 10,561 & 6.69 & Trung bình \\
+\texttt{SQL\_injection} & 10,311 & 6.53 & Trung bình \\
+\texttt{Uploading} & 10,269 & 6.51 & Trung bình \\
+\texttt{DDoS\_TCP} & 10,247 & 6.49 & Trung bình \\
+\texttt{Backdoor} & 10,195 & 6.46 & Trung bình \\
+\texttt{Vulnerability\_scanner} & 10,076 & 6.39 & Trung bình \\
+\texttt{Port\_Scanning} & 10,071 & 6.38 & Trung bình \\
+\texttt{XSS} & 10,052 & 6.37 & Trung bình \\
+\texttt{Password} & 9,989 & 6.33 & Trung bình \\
+\texttt{MITM} & \textbf{1,214} & \textbf{0.77} & Thiểu số ($< 1\%$) \\
+\texttt{Fingerprinting} & \textbf{1,001} & \textbf{0.63} & Thiểu số ($< 1\%$) \\
+\midrule
+\textbf{Tổng cộng} & \textbf{157,800} & \textbf{100.00} & \textbf{Tỷ lệ Imbalance: $24.28:1$} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Phân bố chi tiết $10$ lớp trạng thái trong bộ dữ liệu TON\_IoT Network ($211,043$ bản ghi).}
+\label{tab:lit_ton_dist}
+\small
+\begin{tabularx}{0.92\textwidth}{>{\raggedright\arraybackslash}X r r l}
+\toprule
+\textbf{Phân lớp (\texttt{type})} & \textbf{Số bản ghi} & \textbf{Tỷ trọng (\%)} & \textbf{Nhóm mật độ} \\
+\midrule
+\texttt{normal} & 50,000 & 23.69 & Đa số \\
+\texttt{backdoor} & 20,000 & 9.48 & Cân bằng \\
+\texttt{ddos} & 20,000 & 9.48 & Cân bằng \\
+\texttt{dos} & 20,000 & 9.48 & Cân bằng \\
+\texttt{injection} & 20,000 & 9.48 & Cân bằng \\
+\texttt{password} & 20,000 & 9.48 & Cân bằng \\
+\texttt{ransomware} & 20,000 & 9.48 & Cân bằng \\
+\texttt{scanning} & 20,000 & 9.48 & Cân bằng \\
+\texttt{xss} & 20,000 & 9.48 & Cân bằng \\
+\texttt{mitm} & \textbf{1,043} & \textbf{0.49} & Thiểu số ($< 1\%$) \\
+\midrule
+\textbf{Tổng cộng} & \textbf{211,043} & \textbf{100.00} & \textbf{Tỷ lệ Imbalance: $47.94:1$} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Từ số liệu thực tế ở Bảng~\ref{tab:lit_ciciot_dist}, Bảng~\ref{tab:lit_edge_dist} và Bảng~\ref{tab:lit_ton_dist}, có thể rút ra ba hệ quả trực tiếp đối với thiết kế nguyên mẫu:
+\begin{enumerate}
+    \item \textbf{Chỉ số Accuracy dễ gây ngộ nhận:} Nếu mô hình bỏ qua hoàn toàn \texttt{Web-based} và \texttt{Brute-force} trên CICIoT2023 (hoặc \texttt{MITM}/\texttt{Fingerprinting} trên Edge-IIoTset và \texttt{mitm} trên TON\_IoT), độ chính xác tổng thể vẫn có thể vượt ngưỡng $80\%\text{--}98\%$ nhờ các lớp thể tích lớn. Do đó, nguyên mẫu bắt buộc phải đặt \textbf{Macro-F1} và \textbf{Minority Recall} làm thước đo trọng tâm.
+    \item \textbf{Tính bổ trợ của không gian đặc trưng khác nhau:} CICIoT2023 kiểm tra khả năng xử lý tập dữ liệu thuần số quy mô hàng triệu bản ghi; Edge-IIoTset kiểm tra khả năng lọc bỏ cột định danh nút thu thập trong IIoT đa giao thức; còn TON\_IoT kiểm tra tính toàn vẹn của từ điển mã hóa hạng mục (\textit{categorical encoding}) khi đưa từ tập huấn luyện sang tập kiểm thử độc lập.
+    \item \textbf{Sự cần thiết của kiểm chứng đa miền:} Kết hợp cả ba bộ dữ liệu giúp tách biệt hiện tượng do thiếu thông tin đặc trưng (như \texttt{Web-based} L3/L4 trên CICIoT2023) khỏi hiện tượng mang tính quy luật của thuật toán FL phân tán (lớp thiểu số cục bộ bị pha loãng trên cả ba tập dữ liệu độc lập).
+\end{enumerate}
+
+\subsection{Protocol Features and Data Leakage Risks}
+Trong các tập dữ liệu lưu lượng IoT thô, nhiều trường thuộc tính mang thông tin nhận dạng hoặc rò rỉ nhãn ngầm nếu đưa trực tiếp vào mô hình học máy. Bảng~\ref{tab:lit_feature_leakage} tổng hợp các nhóm đặc trưng đặc trưng và yêu cầu cô lập tiền xử lý của ba bộ dữ liệu.
+
+\begin{table}[H]
+\centering
+\caption{Phân loại nhóm đặc trưng giao thức và rủi ro rò rỉ dữ liệu trên ba bộ dữ liệu IoT/IIoT.}
+\label{tab:lit_feature_leakage}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.1cm}X}
+\toprule
+\textbf{Dataset} & \textbf{Nhóm đặc trưng giữ lại} & \textbf{Trường loại bỏ tránh rò rỉ} & \textbf{Rủi ro nếu không cô lập} \\
+\midrule
+\textbf{CICIoT2023} & $39$ thống kê lưu lượng L3/L4 (gói tin, cờ TCP, IAT, byte rate). & Tên lớp tấn công con ($33 \to 8$ nhóm chuẩn). & Mất cân bằng cực đoan và phân phối đuôi dài gây bùng nổ gradient. \\
+\addlinespace
+\textbf{Edge-IIoTset} & Đặc trưng số lưu lượng + $4$ nhóm giao thức sạch sau chuẩn hóa ($56$ chiều). & Địa chỉ IP, cổng máy chủ, mốc thời gian, chuỗi payload thô, nhãn nhị phân phụ. & Mô hình học thuộc định danh thiết bị trong lab thay vì hành vi tấn công. \\
+\addlinespace
+\textbf{TON\_IoT} & $16$ đặc trưng số + mã hóa one-hot từ các log Zeek (\texttt{proto}, \texttt{service}, DNS/SSL/HTTP). & IP nguồn/đích, nhãn nhị phân phụ (\texttt{label}). & Từ điển hạng mục khớp chéo tập Test gây rò rỉ phân phối chưa thấy. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

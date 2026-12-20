@@ -199,8 +199,16 @@ def create_federated_scenario(
         class_names = [f"Class_{i}" for i in range(len(unique_classes))]
 
     # 1. Write server metadata
+    model_type = "tabular_mlp"
+    if hasattr(config, "model") and hasattr(config.model, "model_type"):
+        model_type = str(config.model.model_type)
+    elif isinstance(config, dict):
+        m_blk = config.get("model") if isinstance(config.get("model"), dict) else config
+        model_type = str(m_blk.get("model_type", "tabular_mlp"))
+
     meta = {
         "scenario_name": scenario_name,
+        "model_type": model_type,
         "input_dim": input_dim,
         "num_classes": len(class_names),
         "class_names": class_names,
@@ -580,6 +588,35 @@ def load_server_test_data(
     return X_test, y_test, meta
 
 
+def resolve_scenario_model_kwargs(
+    meta: Dict[str, Any],
+    scenario_dir: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Resolves model factory kwargs from scenario config.json and meta.json."""
+    kwargs: Dict[str, Any] = {
+        "model_type": str(meta.get("model_type", "tabular_mlp")),
+        "input_dim": int(meta["input_dim"]),
+        "num_classes": int(meta["num_classes"]),
+    }
+    if scenario_dir:
+        cfg_file = os.path.join(scenario_dir, "config.json")
+        if os.path.exists(cfg_file):
+            with open(cfg_file, "r", encoding="utf-8") as f:
+                sc_cfg = json.load(f)
+            model_cfg = sc_cfg.get("model") if isinstance(sc_cfg.get("model"), dict) else sc_cfg
+            if "model_type" in model_cfg:
+                kwargs["model_type"] = str(model_cfg["model_type"])
+            if "hidden_dims" in model_cfg:
+                kwargs["hidden_dims"] = tuple(model_cfg["hidden_dims"])
+            if "dropout_rate" in model_cfg:
+                kwargs["dropout_rate"] = float(model_cfg["dropout_rate"])
+    if "model_type" in meta:
+        kwargs["model_type"] = str(meta["model_type"])
+    if "hidden_dims" in meta:
+        kwargs["hidden_dims"] = tuple(meta["hidden_dims"])
+    return kwargs
+
+
 def plot_scenario_convergence(
     round_history: Dict[str, List[Any]],
     save_path: str,
@@ -716,9 +753,17 @@ def create_centralized_scenario(
         class_names = [f"Class_{i}" for i in range(len(unique_classes))]
 
     # 1. Metadata
+    model_type = "tabular_mlp"
+    if hasattr(config, "model") and hasattr(config.model, "model_type"):
+        model_type = str(config.model.model_type)
+    elif isinstance(config, dict):
+        m_blk = config.get("model") if isinstance(config.get("model"), dict) else config
+        model_type = str(m_blk.get("model_type", "tabular_mlp"))
+
     meta = {
         "scenario_name": scenario_name,
         "mode": "centralized",
+        "model_type": model_type,
         "input_dim": input_dim,
         "num_classes": len(class_names),
         "class_names": class_names,
@@ -1009,6 +1054,9 @@ def export_scenario_summary_and_plots(
         scenario_title=f"Centralized Optimization Trajectory - {scenario_name}" if is_centralized else f"Federated Optimization Trajectory - {scenario_name}"
     )
 
+    fed_cfg = cfg.get("federated") if isinstance(cfg.get("federated"), dict) else cfg
+    strat_name = str(fed_cfg.get("federated_strategy", fed_cfg.get("algorithm", {}).get("name", "fedavg"))).upper()
+
     # 4. Generate server/confusion_matrix.png
     cm_path = os.path.join(server_dir, "confusion_matrix.png")
     cm_data = test_results.get("confusion_matrix")
@@ -1022,7 +1070,7 @@ def export_scenario_summary_and_plots(
         per_class_recall=per_class_rec,
         per_class_precision=per_class_prec,
         support_dict=support_dict,
-        scenario_title=f"Confusion Matrix: Best Centralized Model ({scenario_name})" if is_centralized else f"Confusion Matrix: Best Global Model ({cfg.get('federated_strategy', 'FL').upper()})"
+        scenario_title=f"Confusion Matrix: Best Centralized Model ({scenario_name})" if is_centralized else f"Confusion Matrix: Best Global Model ({strat_name})"
     )
 
     # 5. Generate server/per_class_recall.png
@@ -1032,17 +1080,17 @@ def export_scenario_summary_and_plots(
         minority_classes=minority_classes,
         per_class_recall=per_class_rec,
         save_path=recall_path,
-        scenario_title=f"Tỷ lệ nhận diện (Recall) theo từng lớp tấn công (Centralized E1)" if is_centralized else f"Tỷ lệ nhận diện (Recall) theo từng lớp tấn công ({cfg.get('federated_strategy', 'FL').upper()})"
+        scenario_title=f"Tỷ lệ nhận diện (Recall) theo từng lớp tấn công (Centralized E1)" if is_centralized else f"Tỷ lệ nhận diện (Recall) theo từng lớp tấn công ({strat_name})"
     )
 
     # 6. Generate server/summary.md
-    strat = str(cfg.get("federated_strategy", cfg.get("algorithm", {}).get("name", "fedavg"))).upper()
-    mu_val = cfg.get("mu", 0.0)
-    part_type = cfg.get("partition_type", "IID")
-    alpha_val = cfg.get("dirichlet_alpha", "N/A")
-    num_clients = cfg.get("num_clients", meta.get("num_clients", 5))
-    num_rounds = cfg.get("num_rounds", len(round_history.get("round", [])))
-    local_epochs = cfg.get("local_epochs", 2)
+    strat = strat_name
+    mu_val = fed_cfg.get("mu", 0.0)
+    part_type = fed_cfg.get("partition_type", "IID")
+    alpha_val = fed_cfg.get("dirichlet_alpha", "N/A")
+    num_clients = fed_cfg.get("num_clients", meta.get("num_clients", 5))
+    num_rounds = fed_cfg.get("num_rounds", len(round_history.get("round", [])))
+    local_epochs = fed_cfg.get("local_epochs", 2)
 
     comm_list = round_history.get("comm_cost_mb", [0.0])
     comm_mb = comm_list[-1] if comm_list else 0.0
@@ -1056,8 +1104,36 @@ def export_scenario_summary_and_plots(
     macro_rec = test_results.get("macro_recall", 0.0) * 100.0
 
     min_rec = test_results.get("minority_recall", {})
-    web_rec = min_rec.get("Web-based", per_class_rec.get("Web-based", 0.0)) * 100.0
-    brute_rec = min_rec.get("Brute-force", per_class_rec.get("Brute-force", 0.0)) * 100.0
+    supp_map = test_results.get("support", {})
+    total_supp = max(sum(int(v) for v in supp_map.values()), 1)
+    model_label = (
+        meta.get("model_type")
+        or (cfg.get("model", {}).get("model_type") if isinstance(cfg.get("model"), dict) else None)
+        or "tabular_mlp"
+    )
+    dataset_label = (
+        (cfg.get("data", {}).get("dataset_name") if isinstance(cfg.get("data"), dict) else None)
+        or "ciciot2023"
+    )
+    resolved_minorities = list(minority_classes) if minority_classes else list(min_rec.keys())
+
+    minority_table_rows = []
+    for m_cls in resolved_minorities:
+        m_rec = min_rec.get(m_cls, per_class_rec.get(m_cls, 0.0)) * 100.0
+        m_pct = (supp_map.get(m_cls, 0) / total_supp * 100.0) if supp_map else 0.0
+        remark = "Phát hiện tốt" if m_rec > 10 else "Thách thức do mất cân bằng / Non-IID"
+        minority_table_rows.append(
+            f"| **{m_cls}** | {m_pct:.2f}% | **{m_rec:.2f}%** | {remark} |"
+        )
+    minority_section_lines = [
+        "## 3. Khả năng Phát hiện các Lớp Tấn công Thiểu số (Minority Attack Recall)",
+        "> [!IMPORTANT]",
+        f"> Theo dõi các lớp thiểu số trên bộ dữ liệu `{dataset_label}`: {', '.join(resolved_minorities)}.\n",
+        "| Lớp tấn công thiểu số | Tỷ trọng kiểm định | Tỷ lệ nhận diện (Recall %) | Nhận xét |",
+        "| :--- | :---: | :---: | :--- |",
+        *minority_table_rows,
+        "",
+    ]
 
     if is_centralized:
         num_epochs = len(round_history.get("round", round_history.get("epoch", []))) or cfg.get("epochs", 12)
@@ -1067,27 +1143,21 @@ def export_scenario_summary_and_plots(
             "| Tham số | Giá trị | Ý nghĩa thực nghiệm |",
             "| :--- | :--- | :--- |",
             f"| **Kịch bản (Scenario)** | `{scenario_name}` | Scenario E1: Ngưỡng trần hiệu năng tập trung |",
-            f"| **Chế độ huấn luyện** | `Centralized Training (PyTorch)` | Huấn luyện tập trung toàn bộ dữ liệu trên 1 Server |",
-            f"| **Kiến trúc mô hình** | `TabularIoTMLPModel` | Mạng nơ-ron đa tầng cho dữ liệu bảng mạng IoT |",
+            f"| **Bộ dữ liệu** | `{dataset_label}` ({len(class_names)} classes) | Tập dữ liệu kiểm thử IDS |",
+            f"| **Kiến trúc mô hình** | `{model_label}` | Backbone PyTorch theo cấu hình |",
             f"| **Số lượng Node/Client** | `1 Central Server` | Không phân mảnh dữ liệu (Không có phân vùng Client) |",
             f"| **Số Epoch huấn luyện** | `{num_epochs} Epochs` | Huấn luyện tập trung với Early Stopping |",
             f"| **Chi phí truyền thông** | **0.00 MB** | Không phát sinh giao tiếp mạng phân tán |",
             f"| **Độ trôi dạt tham số** | **0.00** | Không có hiện tượng trôi dạt tham số (Client Drift) |\n",
-            "## 2. Kết quả Đánh giá Tổng thể trên Global Test Set (30% Upcoming Data)",
-            "| Chỉ số Đánh giá (Metric) | Kết quả (%) | Ý nghĩa theo Đề cương Luận văn KLTN |",
+            "## 2. Kết quả Đánh giá Tổng thể trên Global Test Set",
+            "| Chỉ số Đánh giá (Metric) | Kết quả (%) | Ý nghĩa |",
             "| :--- | :---: | :--- |",
             f"| **Test Accuracy** | **{acc:.2f}%** | Độ chính xác tổng thể trên toàn bộ lưu lượng kiểm định |",
             f"| **Macro-F1 Score** | **{macro_f1:.2f}%** | **Chỉ số cốt lõi** đánh giá cân bằng (không thiên lệch lớp đa số) |",
             f"| **Weighted-F1 Score** | **{weighted_f1:.2f}%** | F1 có tính trọng số theo tần suất xuất hiện thực tế |",
-            f"| **Macro-Precision** | **{macro_prec:.2f}%** | Độ chuẩn xác trung bình trên 8 lớp tấn công |",
-            f"| **Macro-Recall** | **{macro_rec:.2f}%** | Tỷ lệ nhận diện trung bình trên 8 lớp tấn công |\n",
-            "## 3. Khả năng Phát hiện các Lớp Tấn công Thiểu số (Minority Attack Recall)",
-            "> [!IMPORTANT]",
-            "> Trong môi trường mạng IoT, tấn công thiểu số (Web-based, Brute-force) có tần suất thấp nhưng mức độ đe dọa cao, là trọng tâm đánh giá của Luận văn.\n",
-            "| Lớp tấn công thiểu số | Tần suất xuất hiện | Tỷ lệ nhận diện (Recall %) | Nhận xét |",
-            "| :--- | :---: | :---: | :--- |",
-            f"| **Web-based** | 0.49% (Rất hiếm) | **{web_rec:.2f}%** | {'Phát hiện tốt' if web_rec > 10 else 'Thách thức do mất cân bằng cực đoan'} |",
-            f"| **Brute-force** | 0.26% (Rất hiếm) | **{brute_rec:.2f}%** | {'Phát hiện tốt' if brute_rec > 10 else 'Cần tinh chỉnh loss/mu'} |\n",
+            f"| **Macro-Precision** | **{macro_prec:.2f}%** | Độ chuẩn xác trung bình trên {len(class_names)} lớp |",
+            f"| **Macro-Recall** | **{macro_rec:.2f}%** | Tỷ lệ nhận diện trung bình trên {len(class_names)} lớp |\n",
+            *minority_section_lines,
             "## 4. Chi tiết Hiệu năng theo từng Lớp Tấn công (Per-Class Metrics)",
             "| Lớp tấn công (Class) | Phân loại | Precision (%) | Recall (%) | F1-Score (%) | Số mẫu (Support) |",
             "| :--- | :---: | :---: | :---: | :---: | :---: |"
@@ -1099,27 +1169,22 @@ def export_scenario_summary_and_plots(
             "| Tham số | Giá trị | Ý nghĩa thực nghiệm |",
             "| :--- | :--- | :--- |",
             f"| **Kịch bản (Scenario)** | `{scenario_name}` | Tên định danh kịch bản thực nghiệm |",
+            f"| **Bộ dữ liệu & Mô hình** | `{dataset_label}` / `{model_label}` | Tập dữ liệu & backbone PyTorch ({len(class_names)} lớp) |",
             f"| **Chiến lược FL (Strategy)** | `{strat}` (mu={mu_val}) | Thuật toán tổng hợp tham số tại Server |",
             f"| **Phân vùng dữ liệu (Partition)** | `{part_type}` (alpha={alpha_val}) | Mức độ dị biệt Non-IID giữa các Client |",
             f"| **Số lượng Edge Clients (K)** | `{num_clients}` clients | Số trạm mạng IoT biên tham gia huấn luyện |",
             f"| **Số vòng giao tiếp (Rounds)** | `{num_rounds}` rounds (Epochs cục bộ: `{local_epochs}`) | Tổng chu kỳ huấn luyện liên đoàn |",
             f"| **Chi phí truyền thông (Comm Cost)** | **{comm_mb:.2f} MB** | Tổng lưu lượng mạng tải lên/tải xuống |",
             f"| **Độ trôi dạt tham số (Client Drift)** | **{drift_val:.2f}** | Độ lệch chuẩn Euclidean ||w_local - w_global||_2 |\n",
-            "## 2. Kết quả Đánh giá Tổng thể trên Global Test Set (30% Upcoming Data)",
-            "| Chỉ số Đánh giá (Metric) | Kết quả (%) | Ý nghĩa theo Đề cương Luận văn KLTN |",
+            "## 2. Kết quả Đánh giá Tổng thể trên Global Test Set",
+            "| Chỉ số Đánh giá (Metric) | Kết quả (%) | Ý nghĩa |",
             "| :--- | :---: | :--- |",
             f"| **Test Accuracy** | **{acc:.2f}%** | Độ chính xác tổng thể trên toàn bộ lưu lượng kiểm định |",
             f"| **Macro-F1 Score** | **{macro_f1:.2f}%** | **Chỉ số cốt lõi** đánh giá cân bằng (không thiên lệch lớp đa số) |",
             f"| **Weighted-F1 Score** | **{weighted_f1:.2f}%** | F1 có tính trọng số theo tần suất xuất hiện thực tế |",
-            f"| **Macro-Precision** | **{macro_prec:.2f}%** | Độ chuẩn xác trung bình trên 8 lớp tấn công |",
-            f"| **Macro-Recall** | **{macro_rec:.2f}%** | Tỷ lệ nhận diện trung bình trên 8 lớp tấn công |\n",
-            "## 3. Khả năng Phát hiện các Lớp Tấn công Thiểu số (Minority Attack Recall)",
-            "> [!IMPORTANT]",
-            "> Trong môi trường mạng IoT, tấn công thiểu số (Web-based, Brute-force) có tần suất thấp nhưng mức độ đe dọa cao, là trọng tâm đánh giá của Luận văn.\n",
-            "| Lớp tấn công thiểu số | Tần suất xuất hiện | Tỷ lệ nhận diện (Recall %) | Nhận xét |",
-            "| :--- | :---: | :---: | :--- |",
-            f"| **Web-based** | 0.49% (Rất hiếm) | **{web_rec:.2f}%** | {'Phát hiện tốt' if web_rec > 10 else 'Thách thức do mất cân bằng cực đoan'} |",
-            f"| **Brute-force** | 0.26% (Rất hiếm) | **{brute_rec:.2f}%** | {'Phát hiện tốt' if brute_rec > 10 else 'Cần tinh chỉnh loss/mu'} |\n",
+            f"| **Macro-Precision** | **{macro_prec:.2f}%** | Độ chuẩn xác trung bình trên {len(class_names)} lớp |",
+            f"| **Macro-Recall** | **{macro_rec:.2f}%** | Tỷ lệ nhận diện trung bình trên {len(class_names)} lớp |\n",
+            *minority_section_lines,
             "## 4. Chi tiết Hiệu năng theo từng Lớp Tấn công (Per-Class Metrics)",
             "| Lớp tấn công (Class) | Phân loại | Precision (%) | Recall (%) | F1-Score (%) | Số mẫu (Support) |",
             "| :--- | :---: | :---: | :---: | :---: | :---: |"
@@ -1151,18 +1216,34 @@ def export_scenario_summary_and_plots(
     with open(summary_path, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines))
 
+    artifacts: Dict[str, str] = {
+        "convergence_plot": conv_path,
+        "confusion_matrix_plot": cm_path,
+        "per_class_recall_plot": recall_path,
+        "summary_markdown": summary_path,
+    }
+
+    if not is_centralized and round_history.get("val_per_class_recall"):
+        from src.evaluation.class_gap import generate_local_global_class_gap_report
+        gap_out = generate_local_global_class_gap_report(src_path)
+        artifacts["class_gap_json"] = gap_out["json_path"]
+        artifacts["class_gap_markdown"] = gap_out["markdown_path"]
+        with open(summary_path, "a", encoding="utf-8") as f:
+            f.write(
+                "\n## 6. Chẩn đoán Chênh lệch Lớp Local–Global\n"
+                f"- Tổng số cảnh báo pha loãng lớp thiểu số: **{gap_out['report']['summary']['total_alerts']}**\n"
+                "- Chi tiết: [local_global_class_gap_report.md](local_global_class_gap_report.md)\n"
+            )
+
     print(f"📊 [Scenario Artifacts] Đã tạo thành công các báo cáo cho: {scenario_name}")
     print(f"   • Convergence plot:      {conv_path}")
     print(f"   • Confusion matrix plot: {cm_path}")
     print(f"   • Per-class recall plot: {recall_path}")
     print(f"   • Summary report:        {summary_path}")
+    if "class_gap_markdown" in artifacts:
+        print(f"   • Class gap report:      {artifacts['class_gap_markdown']}")
 
-    return {
-        "convergence_plot": conv_path,
-        "confusion_matrix_plot": cm_path,
-        "per_class_recall_plot": recall_path,
-        "summary_markdown": summary_path
-    }
+    return artifacts
 
 
 def backup_scenario_to_drive(

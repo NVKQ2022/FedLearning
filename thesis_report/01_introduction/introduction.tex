@@ -26,7 +26,7 @@ Federated Learning (FL) do McMahan et al. \cite{mcmahan2017communication} khởi
 \begin{itemize}
     \item Khảo sát, chuẩn hóa và phân vùng dữ liệu không rò rỉ (Leakage-free) trên benchmark dataset CICIoT2023 ($5,116,391$ mẫu) theo phân phối IID và chuỗi lệch phân phối Dirichlet Non-IID ($\alpha \in \{1.0, 0.5, 0.1\}$).
     \item Thiết kế kiến trúc nơ-ron nhẹ \texttt{TabularIoTMLP} ($13,896$ tham số, dung lượng $\approx 54.28\text{ KB}$) phù hợp với ràng buộc phần cứng IoT edge client.
-    \item Vận hành hệ thống đo kiểm phân tán sử dụng Flower framework qua giao thức gRPC socket thực, đánh giá trực tiếp hai thuật toán aggregation nền tảng là FedAvg và FedProx đối chứng với Centralized Baselines (weighted và unweighted) và Local-Only Baselines xuyên suốt $44$ kịch bản thực nghiệm.
+    \item Xây dựng và vận hành \textbf{nền tảng đo kiểm FL-IDS (Evaluation Testbed)} trên hạ tầng thực thi Flower qua giao thức gRPC socket thực: sử dụng hai chiến lược \texttt{FedAvg} và \texttt{FedProx} của Flower kết hợp pipeline tiền xử lý không rò rỉ, bộ nạp cấu hình YAML/JSON (\texttt{ExperimentConfig.load}) và công cụ chẩn đoán \textbf{Local--Global Class Gap} đối chứng với Centralized Baselines (weighted và unweighted) cùng Local-Only Baselines xuyên suốt $44$ kịch bản thực nghiệm.
 \end{itemize}
 
 Thông qua hệ sinh thái đo kiểm, nghiên cứu ghi nhận 3 kết quả thực nghiệm chính:
@@ -41,7 +41,7 @@ Thông qua hệ sinh thái đo kiểm, nghiên cứu ghi nhận 3 kết quả th
 Để bảo đảm tính khách quan và minh bạch học thuật, đề tài xác định rõ phạm vi và giới hạn nghiên cứu:
 \begin{itemize}
     \item \textbf{Phạm vi nghiên cứu (Scopes):} Đề tài tập trung phát hiện bất thường lưu lượng mạng tại Tầng Mạng và Giao vận (Layer 3/4) dựa trên 39 đặc trưng số trích xuất từ header gói tin và luồng mạng. Nghiên cứu phân loại 8 classes lưu lượng trên tập CICIoT2023, vận hành mô phỏng đa tiến trình Flower qua kết nối gRPC socket thực trên máy chủ Linux.
-    \item \textbf{Giới hạn kỹ thuật (Limitations):} Hệ thống chỉ khai thác 39 thuộc tính thống kê luồng L3/L4 (không giải mã payload HTTP\slash HTTPS). Kết quả dựa trên tập dữ liệu đơn (Single-Dataset Bias) với 1 hạt giống cố định cho các kịch bản FL, và các thuật toán aggregation mặc định client trung thực (chưa xét tấn công đầu độc Byzantine).
+    \item \textbf{Giới hạn kỹ thuật (Limitations):} Hệ thống chỉ khai thác 39 thuộc tính thống kê luồng L3/L4 (không giải mã payload HTTP\slash HTTPS). Ma trận $44$ kịch bản chính dựa trên tập dữ liệu đơn (Single-Dataset Bias) với 1 hạt giống cố định cho các kịch bản FL (dù runner cấu hình đã hỗ trợ chạy lặp đa hạt giống \texttt{mean} $\pm$ \texttt{std}), và các thuật toán aggregation mặc định client trung thực (chưa xét tấn công đầu độc Byzantine).
 \end{itemize}
 
 \section{Structures of Thesis}

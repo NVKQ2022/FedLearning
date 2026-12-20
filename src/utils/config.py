@@ -27,7 +27,8 @@ import copy
 import json
 import logging
 import os
-from dataclasses import asdict, dataclass, field
+import re
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 try:
@@ -46,6 +47,8 @@ logger = logging.getLogger(__name__)
 @dataclass
 class DataConfig:
     """Dataset & Preprocessing configuration."""
+    dataset_name: str = "ciciot2023"
+    target_col: Optional[str] = None
     gdrive_csv: str = "/content/drive/MyDrive/NguyenVietKyQuanKLTN/datasets/merged_CICIOT2023_data.csv"
     alt_gdrive_csv: str = "/content/drive/MyDrive/FedLearning/merged_CICIOT2023_data.csv"
     target_csv_path: str = "/content/FedLearning/datasets/CICIOT2023/merged_CICIOT2023_data.csv"
@@ -68,6 +71,7 @@ class DataConfig:
 @dataclass
 class ModelConfig:
     """Architecture & Regularization configuration."""
+    model_type: str = "tabular_mlp"
     input_dim: int = 39
     hidden_dims: Union[Tuple[int, ...], List[int]] = (128, 64)  # (128, 64) or (256, 128, 64)
     num_classes: int = 8
@@ -218,6 +222,188 @@ FedTrimmedMeanConfig = FedTrimmedMean
 CustomStrategyConfig = CustomAlgorithm
 
 
+def _canonical_client_key(raw_key: Any) -> str:
+    """Normalizes client identifiers (0, '0', 'client_0', 'default') to canonical keys."""
+    if isinstance(raw_key, bool):
+        raise ValueError(f"Invalid client_profiles key: {raw_key!r}")
+    key_str = str(raw_key).strip()
+    if key_str.lower() == "default":
+        return "default"
+    if key_str.lower().startswith("client_"):
+        key_str = key_str[7:].strip()
+    try:
+        idx = int(key_str)
+    except ValueError as exc:
+        raise ValueError(
+            f"Invalid client_profiles key '{raw_key}'; expected non-negative integer client_id or 'default'."
+        ) from exc
+    if idx < 0:
+        raise ValueError(f"client_profiles key must be >= 0, got {idx}.")
+    return str(idx)
+
+
+def parse_memory_limit_mb(raw_val: Any) -> Tuple[str, int]:
+    """Parses a container/cgroup memory limit into (docker_str, megabytes)."""
+    if isinstance(raw_val, bool):
+        raise ValueError(f"Invalid memory_limit: {raw_val!r}")
+    if isinstance(raw_val, (int, float)):
+        mb = int(round(float(raw_val)))
+        if mb < 1:
+            raise ValueError(f"memory_limit must be >= 1 MiB, got {raw_val!r}.")
+        return f"{mb}m", mb
+
+    text = str(raw_val).strip().lower()
+    match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*(k|kb|m|mb|g|gb)?", text)
+    if not match:
+        raise ValueError(f"Invalid memory_limit format: {raw_val!r}. Expected e.g. '512m', '1g', or integer MiB.")
+    num = float(match.group(1))
+    unit = match.group(2) or "m"
+    if num <= 0.0:
+        raise ValueError(f"memory_limit must be > 0, got {raw_val!r}.")
+
+    if unit in ("k", "kb"):
+        kb = int(round(num))
+        if kb < 1024:
+            raise ValueError(f"memory_limit too small (< 1 MiB): {raw_val!r}.")
+        return f"{kb}k", max(1, int(round(num / 1024.0)))
+    if unit in ("g", "gb"):
+        mb = int(round(num * 1024.0))
+        canon = f"{int(num)}g" if num.is_integer() else f"{mb}m"
+        return canon, mb
+    mb = int(round(num))
+    if mb < 1:
+        raise ValueError(f"memory_limit must be >= 1 MiB, got {raw_val!r}.")
+    return f"{mb}m", mb
+
+
+def normalize_client_profiles(raw_profiles: Optional[Dict[Any, Dict[str, Any]]]) -> Dict[str, Dict[str, Any]]:
+    """Validates and normalizes per-client hardware and network resource overrides."""
+    if not raw_profiles:
+        return {}
+    if not isinstance(raw_profiles, dict):
+        raise ValueError(f"client_profiles must be a dictionary, got {type(raw_profiles).__name__}.")
+
+    normalized: Dict[str, Dict[str, Any]] = {}
+    for raw_k, raw_v in raw_profiles.items():
+        if not isinstance(raw_v, dict):
+            raise ValueError(f"Hardware profile for client '{raw_k}' must be a mapping/dict.")
+        key = _canonical_client_key(raw_k)
+        prof: Dict[str, Any] = {}
+        for label_field in ("name", "hardware"):
+            if label_field in raw_v and raw_v[label_field] is not None:
+                prof[label_field] = str(raw_v[label_field])
+        if "device" in raw_v and raw_v["device"] is not None:
+            prof["device"] = str(raw_v["device"]).strip().lower()
+        for int_field in ("num_threads", "batch_size", "local_epochs"):
+            if int_field in raw_v and raw_v[int_field] is not None:
+                val = int(raw_v[int_field])
+                if val < 1:
+                    raise ValueError(f"client_profiles[{key!r}].{int_field} must be >= 1, got {val}.")
+                prof[int_field] = val
+        if "memory_limit" in raw_v and raw_v["memory_limit"] is not None:
+            canon_mem, _ = parse_memory_limit_mb(raw_v["memory_limit"])
+            prof["memory_limit"] = canon_mem
+        for pos_float in ("cpu_limit", "bandwidth_mbps"):
+            if pos_float in raw_v and raw_v[pos_float] is not None:
+                if isinstance(raw_v[pos_float], bool):
+                    raise ValueError(f"client_profiles[{key!r}].{pos_float} cannot be bool.")
+                val = float(raw_v[pos_float])
+                if val <= 0.0:
+                    raise ValueError(f"client_profiles[{key!r}].{pos_float} must be > 0, got {val}.")
+                prof[pos_float] = val
+        for nonneg_float in ("latency_ms", "jitter_ms"):
+            if nonneg_float in raw_v and raw_v[nonneg_float] is not None:
+                if isinstance(raw_v[nonneg_float], bool):
+                    raise ValueError(f"client_profiles[{key!r}].{nonneg_float} cannot be bool.")
+                val = float(raw_v[nonneg_float])
+                if val < 0.0:
+                    raise ValueError(f"client_profiles[{key!r}].{nonneg_float} must be >= 0, got {val}.")
+                prof[nonneg_float] = val
+        if "packet_loss_pct" in raw_v and raw_v["packet_loss_pct"] is not None:
+            if isinstance(raw_v["packet_loss_pct"], bool):
+                raise ValueError(f"client_profiles[{key!r}].packet_loss_pct cannot be bool.")
+            val = float(raw_v["packet_loss_pct"])
+            if val < 0.0 or val >= 100.0:
+                raise ValueError(f"client_profiles[{key!r}].packet_loss_pct must be in [0, 100), got {val}.")
+            prof["packet_loss_pct"] = val
+        normalized[key] = prof
+    return normalized
+
+
+def _extract_client_profiles(
+    federated_or_cfg: Any = None,
+    scenario_dir: Optional[str] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Extracts client_profiles from ExperimentConfig, FederatedConfig, dict, or scenario config.json."""
+    raw = None
+    if federated_or_cfg is not None:
+        if hasattr(federated_or_cfg, "federated") and federated_or_cfg.federated is not None:
+            raw = getattr(federated_or_cfg.federated, "client_profiles", None)
+        elif hasattr(federated_or_cfg, "client_profiles"):
+            raw = getattr(federated_or_cfg, "client_profiles", None)
+        elif isinstance(federated_or_cfg, dict):
+            fed_blk = federated_or_cfg.get("federated")
+            if isinstance(fed_blk, dict) and "client_profiles" in fed_blk:
+                raw = fed_blk.get("client_profiles")
+            elif "client_profiles" in federated_or_cfg:
+                raw = federated_or_cfg.get("client_profiles")
+
+    if not raw and scenario_dir:
+        cfg_file = os.path.join(scenario_dir, "config.json")
+        if os.path.exists(cfg_file):
+            with open(cfg_file, "r", encoding="utf-8") as f:
+                disk_cfg = json.load(f)
+            if isinstance(disk_cfg, dict):
+                fed_blk = disk_cfg.get("federated")
+                if isinstance(fed_blk, dict) and "client_profiles" in fed_blk:
+                    raw = fed_blk.get("client_profiles")
+                elif "client_profiles" in disk_cfg:
+                    raw = disk_cfg.get("client_profiles")
+    return normalize_client_profiles(raw)
+
+
+def resolve_client_hardware_profile(
+    client_id: int,
+    federated_or_cfg: Any = None,
+    scenario_dir: Optional[str] = None,
+    default_device: str = "cpu",
+    default_num_threads: int = 1,
+    default_batch_size: int = 64,
+    default_local_epochs: int = 2,
+) -> Dict[str, Any]:
+    """Resolves effective hardware & training-budget settings for a given client_id."""
+    profiles = _extract_client_profiles(federated_or_cfg, scenario_dir=scenario_dir)
+    merged: Dict[str, Any] = {}
+    if "default" in profiles:
+        merged.update(profiles["default"])
+    cid_key = str(int(client_id))
+    if cid_key in profiles:
+        merged.update(profiles[cid_key])
+
+    mem_limit = merged.get("memory_limit")
+    mem_mb = parse_memory_limit_mb(mem_limit)[1] if mem_limit is not None else None
+
+    return {
+        "client_id": int(client_id),
+        "device": str(merged.get("device", default_device)),
+        "num_threads": int(merged.get("num_threads", default_num_threads)),
+        "batch_size": int(merged.get("batch_size", default_batch_size)),
+        "local_epochs": int(merged.get("local_epochs", default_local_epochs)),
+        "memory_limit": mem_limit,
+        "memory_mb": mem_mb,
+        "cpu_limit": float(merged["cpu_limit"]) if merged.get("cpu_limit") is not None else None,
+        "bandwidth_mbps": float(merged["bandwidth_mbps"]) if merged.get("bandwidth_mbps") is not None else None,
+        "latency_ms": float(merged["latency_ms"]) if merged.get("latency_ms") is not None else None,
+        "jitter_ms": float(merged["jitter_ms"]) if merged.get("jitter_ms") is not None else None,
+        "packet_loss_pct": float(merged["packet_loss_pct"]) if merged.get("packet_loss_pct") is not None else None,
+        "device_overridden": "device" in merged,
+        "num_threads_overridden": "num_threads" in merged,
+        "batch_size_overridden": "batch_size" in merged,
+        "local_epochs_overridden": "local_epochs" in merged,
+        "profile_name": merged.get("name") or merged.get("hardware"),
+    }
+
+
 # ==============================================================================
 # Federated Parameters Configuration (Contains Algorithm + Common FL Attributes)
 # ==============================================================================
@@ -251,7 +437,7 @@ class FederatedConfig:
         "num_clients", "num_rounds", "local_epochs", "partition_type",
         "dirichlet_alpha", "fraction_fit", "fraction_evaluate", "client_val_ratio", "client_test_ratio",
         "min_fit_clients", "min_available_clients",
-        "algorithm", "algo", "strategy", "scenario_name"
+        "algorithm", "algo", "strategy", "scenario_name", "client_profiles"
     }
 
     def __init__(
@@ -270,6 +456,7 @@ class FederatedConfig:
         min_fit_clients: int = 2,
         min_available_clients: int = 2,
         scenario_name: Optional[str] = None,
+        client_profiles: Optional[Dict[Any, Dict[str, Any]]] = None,
         # Backward-compatible parameter aliases
         strategy: Optional[Union[FedAlgorithm, str]] = None,
         federated_strategy: Optional[str] = None,
@@ -289,6 +476,7 @@ class FederatedConfig:
         self.client_test_ratio = client_test_ratio
         self.min_fit_clients = min_fit_clients
         self.min_available_clients = min_available_clients
+        self.client_profiles = normalize_client_profiles(client_profiles)
 
         # Resolve algorithm
         raw_algo = algorithm if algorithm is not None else (strategy if strategy is not None else federated_strategy)
@@ -423,8 +611,10 @@ class FederatedConfig:
             "num_clients", "num_rounds", "local_epochs", "partition_type",
             "dirichlet_alpha", "fraction_fit", "fraction_evaluate", "client_val_ratio", "client_test_ratio",
             "min_fit_clients", "min_available_clients",
-            "algorithm", "scenario_name"
+            "algorithm", "scenario_name", "client_profiles"
         ):
+            if name == "client_profiles":
+                value = normalize_client_profiles(value)
             super().__setattr__(name, value)
             return
         cls_attr = getattr(type(self), name, None)
@@ -440,6 +630,16 @@ class FederatedConfig:
                 algo.params[name] = value
                 return
         super().__setattr__(name, value)
+
+    def get_client_profile(self, client_id: Union[int, str]) -> Dict[str, Any]:
+        """Returns normalized hardware overrides for `client_id` (merged over optional 'default')."""
+        merged: Dict[str, Any] = {}
+        if "default" in self.client_profiles:
+            merged.update(self.client_profiles["default"])
+        key = _canonical_client_key(client_id)
+        if key in self.client_profiles:
+            merged.update(self.client_profiles[key])
+        return merged
 
     def to_dict(self) -> Dict[str, Any]:
         """Converts configuration to a dictionary preserving both nested algorithm and flat fields."""
@@ -459,6 +659,7 @@ class FederatedConfig:
             "min_fit_clients": self.min_fit_clients,
             "min_available_clients": self.min_available_clients,
             "mu": self.mu,
+            "client_profiles": copy.deepcopy(self.client_profiles),
         }
         return d
 
@@ -641,11 +842,13 @@ class ExperimentConfig:
         optimization: Optional[Union[OptimizerConfig, Dict[str, Any]]] = None,
         federated_parameters: Optional[Union[FederatedConfig, FedAlgorithm, str, Dict[str, Any]]] = None,
         centralized_parameters: Optional[Union[CentralizedConfig, Dict[str, Any]]] = None,
+        modules: Optional[Dict[str, Any]] = None,
         **kwargs: Any,
     ):
         self.experiment_name = experiment_name
         self.seed = seed
         self.device = device
+        super().__setattr__("modules", copy.deepcopy(modules) if isinstance(modules, dict) else {})
 
         # 1. Dataset & Preprocessing
         raw_data = data if data is not None else dataset_preprocessing
@@ -791,6 +994,8 @@ class ExperimentConfig:
             d["centralized"] = self.centralized.to_dict()
         if self.federated is not None:
             d["federated"] = self.federated.to_dict()
+        if getattr(self, "modules", None):
+            d["modules"] = copy.deepcopy(self.modules)
         return d
 
     def to_flat_dict(self) -> Dict[str, Any]:
@@ -812,10 +1017,28 @@ class ExperimentConfig:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "ExperimentConfig":
-        """Instantiates ExperimentConfig from a dictionary (supports flat or nested schemas)."""
+        """Instantiates ExperimentConfig from a dictionary (supports flat, nested, or scenario schemas)."""
+        if not isinstance(data, dict):
+            raise ValueError(f"Expected configuration mapping (dict), got {type(data).__name__}.")
+
         data_copy = dict(data)
-        nested_kwargs = {}
-        flat_kwargs = {}
+        nested_kwargs: Dict[str, Any] = {}
+        flat_kwargs: Dict[str, Any] = {}
+
+        # Optional YAML metadata block: experiment: {name, seed, device}
+        exp_meta = data_copy.pop("experiment", None)
+        if isinstance(exp_meta, dict):
+            if "name" in exp_meta and "experiment_name" not in data_copy:
+                flat_kwargs["experiment_name"] = exp_meta["name"]
+            for key in ("experiment_name", "seed", "device"):
+                if key in exp_meta and key not in data_copy:
+                    flat_kwargs[key] = exp_meta[key]
+
+        if "experiment_name" not in data_copy and "experiment_name" not in flat_kwargs and "scenario_name" in data_copy:
+            flat_kwargs["experiment_name"] = data_copy["scenario_name"]
+
+        fed_flat_keys = set(FederatedConfig._COMMON_FIELDS) | {"federated_strategy", "mu", "trim_fraction"}
+        fed_flat_kwargs: Dict[str, Any] = {}
 
         for k, v in data_copy.items():
             if k in ("data", "dataset_preprocessing"):
@@ -835,10 +1058,54 @@ class ExperimentConfig:
                     nested_kwargs["federated"] = FederatedConfig(algorithm=v)
             elif k in ("centralized", "centralized_parameters"):
                 nested_kwargs["centralized"] = v if isinstance(v, CentralizedConfig) else CentralizedConfig.from_dict(v)
+            elif k in fed_flat_keys:
+                fed_flat_kwargs[k] = v
             else:
                 flat_kwargs[k] = v
 
+        # Reconstruct FederatedConfig from scenario-level flat schemas when 'federated' block is absent
+        if fed_flat_kwargs and "federated" not in nested_kwargs and "centralized" not in nested_kwargs:
+            if "algorithm" in fed_flat_kwargs or "federated_strategy" in fed_flat_kwargs or "strategy" in fed_flat_kwargs:
+                nested_kwargs["federated"] = FederatedConfig.from_dict(fed_flat_kwargs)
+            else:
+                flat_kwargs.update(fed_flat_kwargs)
+        elif fed_flat_kwargs:
+            flat_kwargs.update(fed_flat_kwargs)
+
         return cls(**nested_kwargs, **flat_kwargs)
+
+    @classmethod
+    def from_json(cls, filepath: str) -> "ExperimentConfig":
+        """Loads hyperparameter configuration from a JSON file."""
+        if not os.path.exists(filepath):
+            raise FileNotFoundError(f"Configuration file not found: '{filepath}'")
+        with open(filepath, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            raise ValueError(f"JSON configuration in '{filepath}' must be a mapping/object.")
+        return cls.from_dict(data)
+
+    @classmethod
+    def from_yaml(cls, filepath: str) -> "ExperimentConfig":
+        """Loads hyperparameter configuration from a YAML file."""
+        if not os.path.exists(filepath):
+            raise FileNotFoundError(f"Configuration file not found: '{filepath}'")
+        if not HAS_YAML:
+            raise ImportError("PyYAML is required to load YAML configuration files.")
+        with open(filepath, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+        if not isinstance(data, dict):
+            raise ValueError(f"YAML configuration in '{filepath}' must be a mapping/object.")
+        return cls.from_dict(data)
+
+    @classmethod
+    def load(cls, filepath: str) -> "ExperimentConfig":
+        """Universal loader delegating to from_yaml or from_json based on file extension."""
+        if not os.path.exists(filepath):
+            raise FileNotFoundError(f"Configuration file not found: '{filepath}'")
+        if filepath.lower().endswith((".yaml", ".yml")):
+            return cls.from_yaml(filepath)
+        return cls.from_json(filepath)
 
     def save(self, filepath: str) -> None:
         """Universal save method delegating to save_yaml or save_json based on extension."""
@@ -904,6 +1171,8 @@ class ExperimentConfig:
             if isinstance(getattr(self.federated, "algorithm", None), CustomAlgorithm):
                 for k, v in self.federated.algorithm.params.items():
                     fed_params.append((f"Algo Param ({k})", v))
+            if getattr(self.federated, "client_profiles", None):
+                fed_params.append(("Client Profiles", f"{len(self.federated.client_profiles)} customized"))
 
         groups = {
             "System & Reproducibility (Experiment)": [

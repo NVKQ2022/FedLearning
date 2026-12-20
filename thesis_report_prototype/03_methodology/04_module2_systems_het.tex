@@ -1,0 +1,43 @@
+\subsection{Module 2: Systems Heterogeneity}
+\label{subsec:mod2_design}
+
+\paragraph{1. Hiện tượng FL đại diện và Động lực mô phỏng:}
+Các thiết bị tham gia vào mạng lưới FL-IoT-IDS sở hữu năng lực tính toán, dung lượng bộ nhớ và đường truyền rất khác biệt --- từ gateway công nghiệp đa luồng kết nối cáp quang tới vi điều khiển hay cảm biến chạy trên mạng LTE/LPWAN băng thông hẹp. Sự chênh lệch này tạo nên \textbf{bất đồng nhất hệ thống (\textit{Systems Heterogeneity})}: thời gian hoàn tất một lượt huấn luyện không đồng đều, ngân sách epoch cục bộ $E_k$ giữa nút mạnh và nút yếu khác nhau (\textit{objective inconsistency}), nút mạng băng thông hẹp tắc nghẽn khi mô hình có quá nhiều tham số, nguy cơ tràn bộ nhớ RAM thiết bị nhúng và sai lệch thống kê \texttt{BatchNorm} truyền thống khi gộp giữa các nút có kích thước lô và phân phối nhãn khác nhau \cite{li2020federated, lai2022fedscale}.
+
+\paragraph{2. Định vị vai trò và Luồng dữ liệu Vào--Ra:}
+Là \textbf{mô-đun mô phỏng môi trường hạ tầng}, Mô-đun~2 bao bọc trực tiếp khâu huấn luyện cục bộ của từng client trong Ray VCE và nối tiếp sau bước nén của Mô-đun~3.
+\begin{itemize}
+    \item \textit{Đầu vào:} Hồ sơ tài nguyên--mạng từng client (khai báo qua \texttt{client\_profiles}), thời gian huấn luyện PyTorch thực đo $t_{\text{train}}^{(k,t)}$, đỉnh bộ nhớ tiến trình thực tế $\text{RSS}_{\text{peak}}^{(k,t)}$ và kích thước gói tin tải lên sau nén $S_{\text{payload}}^{(k,t)}$ từ Mô-đun~3.
+    \item \textit{Đầu ra:} Bộ thời gian mô phỏng chuẩn xác $(T_{\text{comp}}^{(k,t)},\, T_{\text{comm}}^{(k,t)},\, T_{\text{total}}^{(k,t)})$ cùng cờ cảnh báo tràn bộ nhớ (\textit{soft OOM flag}) cung cấp làm đầu vào cho Mô-đun~4 và hệ thống telemetry của máy chủ.
+\end{itemize}
+
+\paragraph{3. Thiết kế Chi tiết Từng Phương pháp Được Cài đặt (Nhóm Mô phỏng):}
+\begin{itemize}
+    \item \textbf{Bộ ước lượng thời gian kiểu FedScale và \texttt{client\_profiles}:} Hệ thống phân giải cấu hình kế thừa từ khóa \texttt{default} xuống từng client $k$ đối với chín tham số (luồng CPU, năng lực $c_k$, giới hạn RAM $M_k$, batch size $B_k$, số epoch cục bộ $E_k$, băng thông $\text{BW}_k$, độ trễ $\text{RTT}_k$, $\text{jitter}_k$ và mất gói $p_{\text{loss},k}$). Tham khảo triết lý đồng hồ logic của \textbf{FedScale} \cite{lai2022fedscale}, nguyên mẫu điều chỉnh sang mô hình tuyến tính tường minh:
+    \begin{equation}
+    \begin{aligned}
+        T_{\text{comp}}^{(k,t)} &= t_{\text{train}}^{(k,t)} \cdot \max\!\left(1,\, \frac{c_{\text{ref}}}{c_k}\right), \\
+        T_{\text{comm}}^{(k,t)} &= \max\!\left(0,\, \frac{\text{RTT}_k + \delta_{\text{jit}}^{(k,t)}}{1000}\right) + \frac{8 \cdot S_{\text{payload}}^{(k,t)}}{\text{BW}_k \cdot 10^6 \cdot (1 - p_k)},
+    \end{aligned}
+        \label{eq:method_mod2_timing}
+    \end{equation}
+    với $p_k = \min(0.95,\, p_{\text{loss},k}/100)$, $T_{\text{total}}^{(k,t)} = T_{\text{comp}}^{(k,t)} + T_{\text{comm}}^{(k,t)}$, $\delta_{\text{jit}}^{(k,t)} \sim \mathcal{U}(-\text{jitter}_k, +\text{jitter}_k)$ dùng hạt giống theo $(t, k)$ và cảnh báo vượt RAM khi $\text{RSS}_{\text{peak}}^{(k,t)} > M_k$. \textit{Lý do điều chỉnh:} trace điện thoại gốc của FedScale khó ánh xạ trực tiếp sang cấu hình gateway/cảm biến IIoT tùy biến; công thức \eqref{eq:method_mod2_timing} (kèm trần $p_k \le 0.95$ tránh chia cho $0$) giúp chủ động thay đổi từng thông số và giải thích rõ quan hệ nhân quả.
+\end{itemize}
+\noindent\textit{Chú thích ký hiệu:} $T_{\text{comp}}^{(k,t)}$, $T_{\text{comm}}^{(k,t)}$, $T_{\text{total}}^{(k,t)}$ lần lượt là thời gian tính toán, truyền mạng và tổng thời gian (giây) của nút $k$ tại vòng $t$; $t_{\text{train}}^{(k,t)}$ là thời gian huấn luyện PyTorch thực đo; $c_{\text{ref}}, c_k$ là năng lực CPU tham chiếu và của nút $k$; $\text{RTT}_k, \text{jitter}_k$ là độ trễ khứ hồi và biên độ dao động trễ (ms); $\delta_{\text{jit}}^{(k,t)}$ là nhiễu trễ lấy mẫu đều; $S_{\text{payload}}^{(k,t)}$ là dung lượng gói tin sau nén (byte); $\text{BW}_k$ là băng thông tải lên (Mbps); $p_{\text{loss},k}$ là phần trăm mất gói và $p_k$ là xác suất tương ứng (chặn tối đa $0.95$); $\text{RSS}_{\text{peak}}^{(k,t)}$ và $M_k$ là đỉnh bộ nhớ tiến trình và giới hạn RAM (MB).
+
+\noindent\textit{Ghi chú về thành phần nền dùng kèm:} Mô-đun~2 không cài đặt phương pháp giải quyết riêng. Để chạy thử nghiệm ổn định trên môi trường dị nhất này, nguyên mẫu cho phép kết hợp trực tiếp chiến lược chuẩn \textbf{\texttt{FedProx}} của Flower \cite{li2020federated}:
+\[
+    \min_{\mathbf{w}} \; F_k(\mathbf{w}) + \frac{\mu}{2}\,\bigl\|\mathbf{w} - \mathbf{w}^{(t)}\bigr\|_2^2,
+\]
+trong đó $F_k(\mathbf{w})$ là hàm mất mát cục bộ, $\mathbf{w}^{(t)}$ là trọng số toàn cục vòng $t$, và $\mu > 0$ là hệ số phạt; cùng ba kiến trúc mạng bảng tránh \texttt{BatchNorm} (\texttt{TabularMLP}, \texttt{TabularResNet} dùng \texttt{LayerNorm}, \texttt{Tabular1DCNN} dùng \texttt{GroupNorm}).
+
+\paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
+Vì là mô-đun môi trường nền, mặc định mọi client dùng chung cấu hình đồng nhất và chiến lược \texttt{FedAvg}. Toàn bộ dị nhất phần cứng--mạng được khai báo thuần bằng dữ liệu YAML/JSON trong \texttt{client\_profiles}, cho phép bổ sung tầng thiết bị mới mà không sửa mã lõi.
+
+\paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
+\begin{itemize}
+    \item \textit{Tiêu chí kiểm chứng:} (i) Trên cùng đường truyền băng thông hẹp ($0.5\text{ Mbps}$), thời gian mạng $T_{\text{comm}}$ phải tỷ lệ thuận với kích thước tham số giữa các họ mô hình (giữa \texttt{TabularResNet} và \texttt{Tabular1DCNN}); (ii) cờ \textit{OOM Alerts} chỉ kích hoạt đúng trên các cấu hình vượt ngưỡng RAM $M_k$; (iii) thời gian thực tế trên Ray VCE và lưu lượng cộng dồn phải mở rộng hợp lý từ $K=10$ đến $K=50$; và (iv) khi quét tham số $\mu$ của \texttt{FedProx} dưới $E=5$, Drift $L_2$ phải giảm đơn điệu theo $\mu$ nhưng xuất hiện điểm suy giảm \textit{over-regularization} khi $\mu$ quá lớn.
+    \item \textit{Giới hạn giả định:} Phương trình \eqref{eq:method_mod2_timing} sử dụng mô hình hóa logic ở tầng phiên FL nên bỏ qua nhiễu cạnh tranh kênh vô tuyến, điều chỉnh cửa sổ nghẽn TCP động và tác động của lưu lượng nền ngoài FL; đồng thời cảnh báo vượt RAM ghi nhận mức đỉnh tiến trình để cảnh báo phần mềm mà không ép hệ điều hành hủy tiến trình nhằm bảo toàn vòng lặp thu thập telemetry.
+\end{itemize}
+
+% ------------------------------------------------------------------------------

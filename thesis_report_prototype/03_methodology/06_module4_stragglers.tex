@@ -1,0 +1,40 @@
+\subsection{Module 4: Stragglers \& Client Participation}
+\label{subsec:mod4_design}
+
+\paragraph{1. Hiện tượng FL đại diện và Động lực mô phỏng:}
+Khi bất đồng nhất tài nguyên của Mô-đun~2 vận hành trong giao thức FL đồng bộ theo vòng, máy chủ buộc phải đợi toàn bộ nút trong tập tham gia $\mathcal{S}_t$ hoàn tất trước khi tổng hợp (\textit{straggler effect}). Nếu máy chủ áp đặt hạn chót vòng (\textit{round deadline}) để cắt đuôi nút chậm hoặc khi mạng lưới gặp tình trạng rớt kết nối không đồng đều (\textit{client dropout / partial participation}), một hệ quả nghiêm trọng phát sinh trên dữ liệu Non-IID: \textbf{thiên lệch chọn lọc (\textit{selection / survivor bias})}, khi nhóm nút yếu giữ lớp tấn công hiếm bị loại liên tục làm mô hình toàn cục suy giảm công bằng và tụt mạnh Macro-F1 \cite{nishio2019client}.
+
+\paragraph{2. Định vị vai trò và Luồng dữ liệu Vào--Ra:}
+Thuộc nhóm \textbf{mô-đun kết hợp sự cố và chính sách xử lý}, Mô-đun~4 đứng ở trạm cuối bên trong bộ điều hợp nút biên (trạm~6 của Hình~\ref{fig:arch_round_lifecycle}) và ghi nhận thống kê tại lớp bọc máy chủ.
+\begin{itemize}
+    \item \textit{Đầu vào:} Hồ sơ thiết bị và kết quả thời gian mô phỏng $T_{\text{total}}^{(k,t)}$ thu được từ Mô-đun~2 sau khi đã áp dụng kích thước gói tin từ Mô-đun~3.
+    \item \textit{Đầu ra:} Quyết định giữ lại cập nhật $(\mathbf{w}_k^{(t+1)}, n_k)$ hoặc đánh dấu rớt vòng (\texttt{dropped=True}, trả $n_k = 0$) để máy chủ loại bỏ khi tổng hợp, đồng thời xuất bộ chỉ số đuôi chậm $P_{95}/\text{Avg}$ và \texttt{dropped\_ratio}.
+\end{itemize}
+
+\paragraph{3. Thiết kế Chi tiết Từng Phương pháp Được Cài đặt:}
+Mô-đun~4 \textbf{không tự tạo trễ phần cứng giả lập} (hiện tượng nút chậm sinh ra tự nhiên từ chênh lệch $T_{\text{total}}^{(k,t)}$ ở Mô-đun~2). Thay vào đó, mô-đun quản lý cách xử lý nút chậm và mức độ tham gia vòng thông qua hai lớp chính sách và một tham số chuẩn của Flower:
+\begin{itemize}
+    \item \textbf{\texttt{NoOpClientPolicy} (mốc cơ sở mặc định):} Chấp nhận toàn bộ nút tham gia $\mathcal{S}_t^{\text{kept}} = \mathcal{S}_t$ ($\texttt{dropped\_ratio} = 0$), khiến thời gian vòng đồng bộ bằng nút chậm nhất $T_{\text{round}}^{(t)} = \max_{k \in \mathcal{S}_t} T_{\text{total}}^{(k,t)}$ và làm lộ rõ độ lệch đuôi $P_{95}/\text{Avg}$ phát sinh từ Mô-đun~2.
+    \item \textbf{\texttt{DeadlineDropPolicy($T_{\text{deadline}}$)} (chính sách hạn chót / rớt vòng quá hạn):} Lấy cảm hứng từ cơ chế hạn chót của \textbf{FedCS} \cite{nishio2019client}, đánh dấu loại ($\texttt{dropped=True}$, $n_k = 0$) với mọi nút vượt ngưỡng thời gian cho phép:
+    \begin{equation}
+        \mathcal{S}_t^{\text{kept}} = \bigl\{k \in \mathcal{S}_t \;\big|\; T_{\text{total}}^{(k,t)} \le T_{\text{deadline}}\bigr\},
+        \label{eq:method_mod4_deadline}
+    \end{equation}
+    trong đó $\mathcal{S}_t$ là tập nút được chọn ở vòng $t$, $\mathcal{S}_t^{\text{kept}}$ là tập nút hoàn tất kịp hạn chót, $T_{\text{total}}^{(k,t)}$ là tổng thời gian mô phỏng từ Mô-đun~2, và $T_{\text{deadline}}$ là ngưỡng hạn chót vòng (giây), từ đó đo trực tiếp tỷ lệ rớt vòng trong Bảng~\ref{tab:method_metrics} và rủi ro \textit{selection bias} trên dữ liệu Non-IID.
+    \item \textbf{Tham gia bán phần (\texttt{fraction\_fit} $\in (0, 1]$, tham số sẵn của Flower):} Ở quy mô $K$ lớn, máy chủ lấy mẫu ngẫu nhiên một tập con nút mỗi vòng:
+    \[
+        |\mathcal{S}_t| = \max\!\bigl(m_{\text{fit}},\, \lfloor \texttt{fraction\_fit} \cdot K \rfloor\bigr),
+    \]
+    trong đó $|\mathcal{S}_t|$ là số nút được lấy mẫu ở vòng $t$, $m_{\text{fit}}$ là số nút huấn luyện tối thiểu mỗi vòng, và $K$ là tổng số nút biên.
+\end{itemize}
+
+\paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
+Lớp trừu tượng \texttt{BaseClientPolicy} cung cấp hai phương thức: \texttt{should\_drop} (đã kết nối đầy đủ vào vòng mô phỏng) và \texttt{select\_clients} (định nghĩa sẵn trên giao diện để nhà nghiên cứu nối vào bước lập lịch \texttt{configure\_fit} của máy chủ khi phát triển chiến lược tuyển chọn nút thông minh).
+
+\paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
+\begin{itemize}
+    \item \textit{Tiêu chí kiểm chứng:} (i) Trên cùng hồ sơ bất đối xứng 5 tầng, \texttt{NoOpClientPolicy} phải cho $P_{95}/\text{Avg}$ cao nhưng \texttt{dropped\_ratio} $= 0$; (ii) khi bật \texttt{DeadlineDropPolicy}, các nút yếu vượt ngưỡng \eqref{eq:method_mod4_deadline} bị loại dẫn đến \texttt{dropped\_ratio} $> 0$ kéo theo sụt giảm Macro-F1 và tăng \textit{Class Gap} (\textit{selection bias}); và (iii) tham gia bán phần (\texttt{fraction\_fit} thấp ở $K=25$) làm tăng dao động mất mát và làm rớt recall lớp hiếm.
+    \item \textit{Giới hạn giả định:} Chính sách hiện tại mô phỏng FL đồng bộ có cắt ngưỡng cứng từng vòng mà chưa hỗ trợ tổng hợp bất đồng bộ thực sự (\textit{FedAsync}); bên cạnh đó, điểm mở rộng \texttt{select\_clients} mới dừng ở mức đặc tả giao diện chứ chưa thay thế hàm lấy mẫu ngẫu nhiên mặc định của Flower trên máy chủ.
+\end{itemize}
+
+% ------------------------------------------------------------------------------

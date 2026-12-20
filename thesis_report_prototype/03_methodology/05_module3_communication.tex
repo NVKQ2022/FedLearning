@@ -1,0 +1,43 @@
+\subsection{Module 3: Communication Efficiency}
+\label{subsec:mod3_design}
+
+\paragraph{1. Hiện tượng FL đại diện và Động lực mô phỏng:}
+Trong FL đồng bộ trên mạng cảm biến IoT băng thông thấp ($\le 0.5\text{ Mbps}$) hoặc mạng di động tính cước theo lưu lượng, việc truyền hai chiều toàn bộ ma trận trọng số ở độ chính xác \texttt{FP32} qua hàng chục vòng tạo ra \textbf{nút cổ chai truyền thông}. Tuy nhiên, khi áp dụng các kỹ thuật nén nhằm cắt giảm băng thông tải lên, độ chính xác phân loại của mô hình --- đặc biệt đối với các lớp tấn công thiểu số vốn nhạy cảm với độ phân giải trọng số ở các tầng chuẩn hóa và thiên vị --- có nguy cơ bị suy giảm bởi nhiễu lượng tử hóa.
+
+\paragraph{2. Định vị vai trò và Luồng dữ liệu Vào--Ra:}
+Thuộc nhóm \textbf{mô-đun giải pháp cắm ghép}, Mô-đun~3 nằm ngay trước khâu tính thời gian mạng FedScale bên trong bộ điều hợp nút biên (trạm~4 của Hình~\ref{fig:arch_round_lifecycle}).
+\begin{itemize}
+    \item \textit{Đầu vào:} Danh sách mảng trọng số cục bộ dạng \texttt{FP32} sau khi đã đi qua khâu tấn công (Mô-đun~5) và bảo vệ riêng tư (Mô-đun~6).
+    \item \textit{Đầu ra:} Gói trọng số đã nén kèm siêu dữ liệu phục vụ giải nén về \texttt{FP32} trước khi tổng hợp tại máy chủ, và quan trọng nhất là giá trị dung lượng tải lên thực tế $S_{\text{payload}}^{(k,t)}$ (byte) để tính \textit{Effective Upload (MB)} và nạp vào $T_{\text{comm}}^{(k,t)}$ của Mô-đun~2.
+\end{itemize}
+
+\paragraph{3. Thiết kế Chi tiết Từng Phương pháp Được Cài đặt (Nhóm Giải quyết):}
+Với mô hình gồm $L$ tầng có tensor trọng số $\mathbf{w}_l$ ($|\mathbf{w}_l|$ phần tử), dung lượng tải lên thực tế của nút $k$ ở vòng $t$ tuân theo công thức chung:
+\begin{equation}
+    S_{\text{payload}}^{(k,t)} = \sum_{l=1}^{L} b_l \cdot |\mathbf{w}_l|,
+    \label{eq:method_mod3_payload}
+\end{equation}
+trong đó $S_{\text{payload}}^{(k,t)}$ là tổng dung lượng tải lên (byte) của nút $k$ ở vòng $t$, $L$ là số tensor trọng số, $\mathbf{w}_l$ là tensor tầng $l$ có $|\mathbf{w}_l|$ phần tử, và $b_l \in \{2, 4\}$ là số byte cho mỗi phần tử. Với ba thiết lập (\texttt{NoOp} là mốc cơ sở không nén, hai phương pháp còn lại là giải pháp nén trọng số):
+\begin{itemize}
+    \item \textbf{\texttt{NoOpCompressor} (mốc cơ sở mặc định):} Giữ nguyên mọi tensor ở độ chính xác gốc $\hat{\mathbf{w}}_l = \mathbf{w}_l$ (\texttt{FP32}), tức $b_l = 4\text{ byte}\;\forall l$.
+    \item \textbf{\texttt{FP16Compressor}:} Tham khảo hướng nén độ chính xác thấp của Kone{\v{c}}n{\'y} et al. \cite{konecny2016federated}, ép kiểu đồng loạt toàn bộ các tầng sang 16-bit khi truyền ($\hat{\mathbf{w}}_l = \operatorname{cast}_{\text{FP16}}(\mathbf{w}_l)$) và giải nén về \texttt{FP32} tại máy chủ; do đó $b_l = 2\text{ byte}\;\forall l$ (giảm đúng $50\%$ so với \texttt{NoOp}).
+    \item \textbf{\texttt{LayerAdaptiveQuantizer($N_{\min}$)}:} Tham khảo ý tưởng phân bổ độ chính xác theo tầng của \textbf{FedFQ} \cite{li2024fedfq} nhưng rút gọn về quy tắc hai mức:
+    \[
+        b_l = \begin{cases}
+            2\text{ byte (FP16)}, & \text{ndim}(\mathbf{w}_l) \ge 2 \;\land\; |\mathbf{w}_l| \ge N_{\min}, \\
+            4\text{ byte (FP32)}, & \text{ngược lại},
+        \end{cases}
+    \]
+    trong đó $\text{ndim}(\mathbf{w}_l)$ là số chiều tensor tầng $l$, $|\mathbf{w}_l|$ là số phần tử, $b_l$ là số byte trên mỗi phần tử sau chọn lọc, và $N_{\min}$ là ngưỡng kích thước tối thiểu để nén xuống \texttt{FP16}. \textit{Lý do điều chỉnh:} Thay cho bộ tối ưu đa mức bit ($2/4/8$-bit) chi phí cao theo từng vòng của FedFQ gốc \cite{li2024fedfq}, quy tắc ngưỡng tĩnh giữ các vector 1D (\textit{bias}, \texttt{LayerNorm}/\texttt{GroupNorm}) ở \texttt{FP32} với chi phí CPU xấp xỉ bằng không và giải nén tương thích trực tiếp với tensor \texttt{FP32} của Flower.
+\end{itemize}
+
+\paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
+Hợp đồng \texttt{BaseCompressor} quy định ba phương thức: \texttt{compress}, \texttt{decompress} và \texttt{payload\_bytes}. Nhà nghiên cứu có thể kế thừa lớp này để cài thêm nén thưa (\textit{Top-$k$ Sparsification}), lượng tử hóa $8$-bit hoặc nén theo hiệu số cập nhật $\Delta\mathbf{w}_k$ mà không thay đổi lõi mô phỏng.
+
+\paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
+\begin{itemize}
+    \item \textit{Tiêu chí kiểm chứng:} (i) Trên kênh mạng tiêu chuẩn, \texttt{FP16Compressor} phải cắt giảm đúng $50\%$ dung lượng \textit{Effective Upload} \eqref{eq:method_mod3_payload} so với \texttt{NoOp} và \texttt{LayerAdaptiveQuantizer} đạt mức giảm tiệm cận $49\%$ nhưng giữ Macro-F1 ổn định hơn; (ii) trên hạ tầng bất đối xứng băng thông hẹp ($0.4\text{ Mbps}$), nén trọng số phải rút ngắn tỷ lệ thuận gần $50\%$ thành phần độ trễ mạng $T_{\text{comm}}$ trong công thức \eqref{eq:method_mod2_timing}.
+    \item \textit{Giới hạn giả định:} Cơ chế hiện tại thực hiện nén tại client rồi giải nén ngay về \texttt{FP32} trước khi trao đổi với chiến lược chuẩn của Flower để đo trung thực nhiễu lượng tử hóa và băng thông hiệu dụng, chưa mô hình hóa chi phí CPU của thuật toán nén/giải nén phần cứng hoặc độ trễ tuần tự hóa gói tin nhị phân ở tầng vận chuyển.
+\end{itemize}
+
+% ------------------------------------------------------------------------------

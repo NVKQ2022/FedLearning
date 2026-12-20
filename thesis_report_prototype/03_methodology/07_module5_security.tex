@@ -1,0 +1,53 @@
+\subsection{Module 5: Security}
+\label{subsec:mod5_design}
+
+\paragraph{1. Hiện tượng FL đại diện và Động lực mô phỏng:}
+Vì máy chủ điều phối không thể kiểm chứng dữ liệu cục bộ tại các gateway biên, chỉ một tỷ lệ nhỏ nút bị tin tặc chiếm quyền có thể gửi bản cập nhật đầu độc nhằm làm chệch hướng hoặc đánh sập mô hình toàn cục (\textit{Byzantine / untargeted model poisoning}) \cite{fang2020local}. Ngược lại, trong môi trường Non-IID nặng khi không có kẻ tấn công, các bộ lọc kháng ngoại lai theo tọa độ lại có nguy cơ loại nhầm cập nhật chân thực từ nút biên chứa lớp tấn công hiếm \cite{yin2018byzantine}.
+
+\paragraph{2. Định vị vai trò và Luồng dữ liệu Vào--Ra:}
+Thuộc nhóm \textbf{mô-đun kết hợp cả tấn công lẫn phòng thủ}, Mô-đun~5 tác động ở hai đầu vòng giao tiếp: hook tấn công đặt tại trạm~2 của bộ điều hợp nút biên (ngay sau huấn luyện PyTorch cục bộ), và bộ tổng hợp phòng thủ đặt tại máy chủ Flower ở cuối vòng.
+\begin{itemize}
+    \item \textit{Đầu vào:} Chỉ số nhận dạng nút $k$, chỉ số vòng $t$, trọng số toàn cục $\mathbf{w}^{(t)}$ và trọng số cục bộ vừa học $\mathbf{w}_k^{(t+1)}$; ở phía máy chủ là tập hợp tất cả trọng số cập nhật thu được sau khi lọc các nút rớt vòng.
+    \item \textit{Đầu ra:} Trọng số bị thao túng $\mathbf{w}'_k$ kèm cờ theo dõi nội bộ phục vụ kiểm chứng tại nút độc hại, và vector trọng số tổng hợp bền vững $\mathbf{w}^{(t+1)}$ tại máy chủ.
+\end{itemize}
+
+\paragraph{3. Thiết kế Chi tiết Từng Phương pháp Được Cài đặt:}
+\noindent\textit{\textbf{a) Phương pháp Mô phỏng vấn đề (\textit{Attack Simulation}):}}
+\begin{itemize}
+    \item \textbf{\texttt{NoOpAttack} (trạng thái mặc định):} Toàn bộ nút trung thực, gửi nguyên bản $\mathbf{w}'_k = \mathbf{w}_k^{(t+1)}$.
+    \item \textbf{\texttt{SignFlipAttack($\mathcal{M}, s$)}:} Tham khảo mô hình tấn công cục bộ của Fang et al. \cite{fang2020local}, cho phép chọn trực tiếp danh sách client bị chiếm quyền $\mathcal{M}$ (\texttt{malicious\_client\_ids}, cấu hình được qua Python lẫn YAML/Web UI) và đảo dấu, khuếch đại cập nhật:
+    \begin{equation}
+        \mathbf{w}'_k = \mathbf{w}^{(t)} - s \cdot \bigl(\mathbf{w}_k^{(t+1)} - \mathbf{w}^{(t)}\bigr), \qquad s > 0,
+        \label{eq:method_mod5_signflip}
+    \end{equation}
+    trong đó $\mathbf{w}^{(t)}$ là trọng số toàn cục đầu vòng $t$, $\mathbf{w}_k^{(t+1)}$ là trọng số cục bộ sau huấn luyện, $\mathbf{w}'_k$ là trọng số sau khi bị thao túng, và $s$ là hệ số khuếch đại đảo dấu. \textit{Lý do điều chỉnh:} Bài báo gốc \cite{fang2020local} xét thêm bước ước lượng cập nhật của các nút trung thực khác; nguyên mẫu rút gọn về phép đảo dấu thuần túy \eqref{eq:method_mod5_signflip} cho kịch bản nút bị chiếm quyền không thông đồng, tách biệt khỏi vòng lặp PyTorch.
+\end{itemize}
+\noindent\textit{\textbf{b) Phương pháp Giải quyết (\textit{Robust Aggregation / Defense}):}}
+\begin{itemize}
+    \item \textbf{\texttt{FedAvg} (đối chứng không phòng thủ):} Lấy trung bình có trọng số theo kích thước mẫu:
+    \[
+        \mathbf{w}^{(t+1)} = \sum_{k \in \mathcal{S}_t^{\text{valid}}} \frac{n_k}{\sum_{j \in \mathcal{S}_t^{\text{valid}}} n_j}\,\mathbf{w}'_k,
+    \]
+    trong đó $\mathcal{S}_t^{\text{valid}}$ là tập nút hợp lệ gửi cập nhật về máy chủ và $n_k$ là số mẫu của nút $k$.
+    \item \textbf{\texttt{FedMedian} (Flower, theo \cite{yin2018byzantine}):} Lấy trung vị theo từng tọa độ $j \in \{1,\dots,d\}$:
+    \[
+        w_j^{(t+1)} = \operatorname{median}_{k \in \mathcal{S}_t^{\text{valid}}}\!\left(w'_{k,j}\right),
+    \]
+    trong đó $d$ là tổng số tham số của mô hình và $w'_{k,j}$ là tọa độ thứ $j$ của nút $k$; bền vững thống kê khi số nút độc hại thỏa $f < K/2$.
+    \item \textbf{\texttt{FedTrimmedAvg($\beta$)} (Flower, theo \cite{yin2018byzantine}):} Với mỗi tọa độ $j$, sắp xếp $m = |\mathcal{S}_t^{\text{valid}}|$ giá trị tăng dần $w'_{(1),j} \le \dots \le w'_{(m),j}$, bỏ $r = \lfloor \beta m \rfloor$ giá trị ở mỗi đầu rồi lấy trung bình phần còn lại:
+    \[
+        w_j^{(t+1)} = \frac{1}{m - 2r} \sum_{i = r + 1}^{m - r} w'_{(i),j},
+    \]
+    trong đó $m$ là số cập nhật hợp lệ, $w'_{(i),j}$ là giá trị thứ $i$ sau sắp xếp, $\beta \in [0, 0.5)$ là tỷ lệ cắt mỗi đầu, và $r$ là số phần tử bị loại ở mỗi đầu.
+\end{itemize}
+
+\paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
+Hợp đồng \texttt{BaseAttack} định nghĩa sẵn \texttt{is\_malicious}, \texttt{poison\_update} và giao diện mở \texttt{poison\_data} ở tầng dữ liệu cục bộ. Nhà nghiên cứu có thể cài thêm tấn công cửa hậu (\textit{backdoor}) hoặc chiến lược phòng thủ dựa trên khoảng cách (như Krum) hoàn toàn độc lập với lõi mô phỏng.
+
+\paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
+\begin{itemize}
+    \item \textit{Tiêu chí kiểm chứng:} (i) Tại tỷ lệ tấn công $f/K = 20\% < 50\%$, \texttt{FedAvg} phải sụp đổ rõ rệt trong khi \texttt{FedMedian} và \texttt{FedTrimmedAvg} phải phục hồi Macro-F1 tiệm cận mức sạch trên nhiều bộ dữ liệu; (ii) khi tăng vượt ngưỡng $f/K = 60\% > 50\%$, \texttt{FedMedian} phải tái hiện đúng điểm gãy sụp đổ theo định lý $f < K/2$; và (iii) khi chạy \texttt{FedMedian}/\texttt{FedTrimmedAvg} trên Non-IID sạch ($f=0$), phải đo được phần suy giảm phụ do hiệu ứng cắt ngoại lai lớp hiếm.
+    \item \textit{Giới hạn giả định:} Hiện tại mới cài đặt mô hình tấn công phá hoại không nhắm mục tiêu ở tầng cập nhật trọng số (\texttt{poison\_update}); cơ chế đầu độc dữ liệu \texttt{poison\_data} mới chuẩn hóa ở giao diện mở rộng, và kịch bản tấn công thông đồng có phối hợp đa nút nâng cao (như \textit{A Little Is Enough} hay tấn công cửa hậu bền vững) được xác định là hướng mở rộng tiếp theo.
+\end{itemize}
+
+% ------------------------------------------------------------------------------

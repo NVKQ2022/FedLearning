@@ -1,0 +1,95 @@
+\section{Approach and Overall Architecture}
+\label{sec:method_approach}
+
+\subsection{Four-Layer Architecture and 2--2--2 Modules}
+Để giải quyết đồng thời hai yêu cầu cốt lõi đã đặt ra ở Chương~I là \textit{tái hiện sát ràng buộc thực tế của FL trên hạ tầng IoT} nhưng vẫn \textit{giữ cấu trúc đủ gọn nhẹ để nhà nghiên cứu dễ giải thích và mở rộng}, nguyên mẫu được xây dựng theo kiến trúc bốn tầng tách bạch trách nhiệm (Hình~\ref{fig:arch_overview}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/fig_arch_overview.png}
+    \caption{Kiến trúc tổng quan bốn tầng và hệ sinh thái sáu mô-đun của nguyên mẫu FL-IoT-IDS.}
+    \label{fig:arch_overview}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Tầng Điều khiển Thực nghiệm và Quan sát:} Nằm ở lớp trên cùng nhằm quản lý vòng đời thực nghiệm tái lập. Tầng này gồm bộ phân tích đặc tả cấu hình khai báo (YAML/JSON) kèm cơ chế khóa hạt giống ngẫu nhiên toàn cục, kho lưu trữ chuỗi chỉ số lịch sử (\textit{telemetry}) và \textbf{giao diện Web UI} chạy trên nền dịch vụ bất đồng bộ FastAPI, hỗ trợ nạp cấu hình, chạy thí nghiệm, lọc theo nhóm kịch bản và theo dõi tiến trình hội tụ của máy chủ lẫn từng nút biên.
+    \item \textbf{Tầng Dữ liệu và Tiền xử lý Chống Rò rỉ:} Đảm nhiệm khâu nạp đa bộ dữ liệu bảng IoT NIDS (\texttt{CICIoT2023}, \texttt{Edge-IIoTset}, \texttt{TON\_IoT}), loại bỏ thuộc tính định danh, tách phân tầng ba tập từ gốc, chuẩn hóa thống kê cô lập và chuyển giao các phân vùng dữ liệu sạch cho tầng mô phỏng.
+    \item \textbf{Tầng Lõi Mô phỏng Thống nhất (\textit{Unified FL Simulation Engine}):} Hợp nhất động cơ \textbf{Flower Virtual Client Engine} trên nền \textbf{Ray} (Ray VCE) \cite{beutel2020flower}, công cụ học sâu \textbf{PyTorch} và mô hình hóa thiết bị--đường truyền kiểu \textbf{FedScale} \cite{lai2022fedscale}. Máy chủ điều phối bọc một lớp theo dõi quanh các chiến lược chuẩn của Flower để thu thập toàn bộ telemetry mà không làm biến dạng logic tổng hợp gốc.
+    \item \textbf{Tầng Mở rộng Sáu Mô-đun Theo Khung 2--2--2 và Nguyên lý \textit{NoOp-by-Default}:} Tách rời sáu trục vấn đề thực tế khỏi lõi điều phối. Để tránh sự cồng kềnh khi tự phát triển mọi thuật toán không cần thiết, sáu mô-đun được phân định thành ba nhóm vai trò cân đối:
+    \begin{itemize}
+        \item \textit{Hai mô-đun mô phỏng môi trường nền:} \textbf{Statistical Heterogeneity} và \textbf{Systems Heterogeneity}, chuyên tạo điều kiện dữ liệu lệch phân phối và hạ tầng tài nguyên--mạng dị nhất một cách trực quan, minh bạch mà không chế tạo giải pháp tối ưu riêng.
+        \item \textit{Hai mô-đun kết hợp sự cố và chính sách xử lý:} \textbf{Stragglers \& Client Participation} và \textbf{Security}, vừa tái hiện lỗi vận hành (chậm/rớt nút) hoặc tấn công đầu độc, vừa tích hợp cơ chế cắt hạn chót và tổng hợp bền vững để kiểm chứng đối kháng.
+        \item \textit{Hai mô-đun giải pháp cắm ghép:} \textbf{Communication Efficiency} và \textbf{Privacy Protection}, cung cấp các bộ nén trọng số và cơ chế riêng tư vi phân gắn trực tiếp trên luồng cập nhật để đánh giá mức độ cải thiện và chi phí đánh đổi.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Simulation Engine Selection (Ray VCE + FedScale)}
+Khi thiết kế testbed cho FL, hai thái cực thường gặp đều gây cản trở nghiên cứu: \textit{(i)} triển khai hàng chục tiến trình mạng gRPC độc lập hoặc dựng cụm container SDN kiểu Containernet tiêu tốn bộ nhớ RAM tuyến tính theo số nút $O(K)$, dẫn đến nghẽn phần cứng trên máy đơn khi khảo sát $K \ge 25$ hay chạy tổ hợp nhiều hạt giống; ngược lại, \textit{(ii)} vòng lặp tuần tự đơn giản trong bộ nhớ không phản ánh được cấu trúc giao thức Flower và bỏ qua hoàn toàn nút cổ chai phần cứng--đường truyền.
+
+Nguyên mẫu chọn hợp nhất trên \textbf{một kiến trúc thực thi duy nhất} kết hợp \textbf{Ray VCE} và \textbf{mô hình thời gian logic FedScale}:
+\begin{itemize}
+    \item \textbf{Ảo hóa ghép kênh thời gian (\textit{Time-Multiplexed Actors}):} Ray VCE cấp phát một hồ Actor giới hạn theo tài nguyên CPU khả dụng của máy chủ, ánh xạ tuần tự hoặc bán song song các tác vụ huấn luyện PyTorch thật của $K$ nút biên ảo hóa. Nhờ giải phóng ngữ cảnh giữa các lượt gọi, hệ thống chạy ổn định từ $K=5$ đến $K=50$ client với mức tiêu thụ RAM driver và worker kiểm soát chặt chẽ.
+    \item \textbf{Tương đương hội tụ và phản ánh thứ hạng hệ thống:} Trong FL đồng bộ theo vòng, quỹ đạo trọng số toàn cục chủ yếu phụ thuộc vào phân hoạch dữ liệu, phép tối ưu PyTorch và các biến đổi đi qua tầng tấn công, riêng tư, nén và chính sách rớt nút. Khi chạy thật phần học sâu trên dữ liệu bảng và ánh xạ tham số phần cứng--mạng vào đồng hồ logic theo hướng tiếp cận của \textbf{FedScale} \cite{lai2022fedscale}, nguyên mẫu giữ được tính xác thực của mô hình trong khi vẫn phản ánh hợp lý sự chênh lệch tốc độ giữa các cấu hình thiết bị và băng thông khác nhau.
+\end{itemize}
+
+\subsection{FL Round Lifecycle and Zero-Leakage Pipeline}
+Ở thời điểm vận hành, mỗi vòng giao tiếp $t$ diễn ra theo chuỗi móc nối xác định gồm sáu trạm bên trong bộ điều hợp nút biên như minh họa tại Hình~\ref{fig:arch_round_lifecycle}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/fig_arch_round_lifecycle.png}
+    \caption{Chu trình thực thi một vòng Học Liên đoàn và thứ tự móc nối xác định qua bộ điều hợp nút biên.}
+    \label{fig:arch_round_lifecycle}
+\end{figure}
+
+Thứ tự \textit{Huấn luyện cục bộ $\rightarrow$ Security $\rightarrow$ Privacy $\rightarrow$ Compression $\rightarrow$ Tính trễ FedScale $\rightarrow$ Kiểm tra Deadline (Straggler)} bảo đảm mối liên kết nhân quả rõ ràng trong mô phỏng: kích thước gói tin sau khi qua bộ nén tại trạm~4 trở thành đầu vào cho phương trình tính thời gian truyền mạng tại trạm~5, và tổng thời gian tính toán cộng truyền mạng tại trạm~5 chi phối trực tiếp quyết định nút biên có vượt ngưỡng hạn chót tại trạm~6 hay bị đánh dấu $n_k = 0$ để máy chủ loại bỏ.
+
+Song song với luồng thực thi mô hình, nguyên mẫu áp dụng quy trình tiền xử lý dữ liệu bảng bốn bước chống rò rỉ (\textit{Zero-Leakage Preprocessing Protocol}) như mô tả ở Hình~\ref{fig:arch_data_pipeline}: (1) nạp bộ dữ liệu và loại bỏ có hệ thống cột IP, cổng mạng, dấu thời gian và nhãn nhị phân phụ; (2) tách phân tầng sớm ba tập rời nhau \textbf{60\% Train / 10\% Server Val / 30\% Sealed Test} theo hạt giống cố định; (3) khớp các bộ điền khuyết trung vị (\textit{Median Imputer}), co giãn kháng ngoại lai (\texttt{RobustScaler}) và từ điển mã hóa \textit{duy nhất trên tập Train 60\%} rồi mới biến đổi sang Val và Test; và (4) chỉ chia phần Train $60\%$ cho $K$ nút biên qua Mô-đun~1, giữ tập Val $10\%$ cho đánh giá từng vòng tại máy chủ và niêm phong tập Test $30\%$ cho phép đánh giá cuối cùng.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/fig_arch_data_pipeline.png}
+    \caption{Đường ống tiền xử lý dữ liệu bảng chống rò rỉ và phân tách ba tập cô lập.}
+    \label{fig:arch_data_pipeline}
+\end{figure}
+
+\subsection{Credibility Validation and Evaluation Metrics}
+Để chứng minh các kết quả thu được từ nguyên mẫu có giá trị khoa học và không phát sinh sai lệch do công cụ mô phỏng, phương pháp luận kiểm chứng được thiết lập theo bốn lớp đối chứng:
+\begin{enumerate}
+    \item \textbf{Khóa hạt giống và tính tái lập (\textit{Reproducibility}):} Kế thừa chuẩn \textbf{LEAF} \cite{caldas2018leaf} và \textbf{UniFed} \cite{liu2022unifed}, mọi thí nghiệm khóa đồng bộ hạt giống ngẫu nhiên toàn cục (chia tập, khởi tạo trọng số, thứ tự lô, biến động jitter, nhiễu DP) và đóng gói đầy đủ cấu hình kèm phân hoạch cục bộ.
+    \item \textbf{Bảo toàn bất biến \texttt{NoOp} và cô lập rò rỉ:} Ở trạng thái mặc định tắt toàn bộ hook trên phân hoạch đồng nhất, đường cong hội tụ của nguyên mẫu cần tương đồng với hành vi chuẩn của Flower gốc trong cùng điều kiện khởi tạo.
+    \item \textbf{Kẹp cận trên--cận dưới và kiểm tra điểm gãy lý thuyết:} Hiệu năng của mô hình liên đoàn thông thường nằm trong khoảng giữa huấn luyện cục bộ đơn lẻ và huấn luyện tập trung $100\%$ dữ liệu; đồng thời khi quét các tham số độc lập (như tỷ lệ nút độc hại vượt ngưỡng $K/2$ hay cường độ nhiễu $\sigma$) qua ngưỡng lý thuyết, hành vi hệ thống cần phản ánh đúng xu hướng dự báo của lý thuyết nền.
+    \item \textbf{Đo lường đồng bộ tám thước đo đa tầng:} Thay cho \textit{Accuracy} đơn lẻ vốn dễ che khuất lỗi bỏ sót lớp tấn công hiếm, nguyên mẫu ghi nhận đồng thời tám thước đo tổng hợp trong Bảng~\ref{tab:method_metrics} xuyên suốt Chương~IV.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Hệ thống thước đo đa chiều và công thức định lượng tích hợp trong nguyên mẫu.}
+\label{tab:method_metrics}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{p{3.1cm} p{4.9cm} X}
+\toprule
+\textbf{Thước đo (Metric)} & \textbf{Công thức định lượng} & \textbf{Vai trò kiểm chứng mô-đun} \\
+\midrule
+\textbf{Macro-F1} (\%) & $\frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}} \frac{2\,\text{Prec}_c\,\text{Rec}_c}{\text{Prec}_c + \text{Rec}_c}$ & Đánh giá công bằng chất lượng nhận diện trên cả lớp đa số lẫn lớp hiếm. \\
+\addlinespace
+\textbf{Minority Recall} (\%) & $\text{Rec}_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FN}_c},\; c \in \mathcal{C}_{\text{rare}}$ & Đo trực tiếp sự biến mất của các lớp tấn công ít mẫu (MITM, Web-based...). \\
+\addlinespace
+\textbf{Drift tham số ($L_2$)} & $\bar{\Delta}^{(t)} = \frac{1}{|\mathcal{S}_t|}\sum_{k \in \mathcal{S}_t}\bigl\|\mathbf{w}_k^{(t)} - \mathbf{w}^{(t)}\bigr\|_2$ & Định lượng phân kỳ cục bộ do Non-IID, $E_k$ lớn, tấn công hoặc nhiễu DP. \\
+\addlinespace
+\textbf{Effective Upload} (MB) & $\sum_{t=1}^{T}\sum_{k \in \mathcal{S}_t} S_{\text{payload}}^{(k,t)} / 2^{20}$ & Đo tải truyền lên thực tế sau khâu nén của Mô-đun~3 (so với FP32 gốc). \\
+\addlinespace
+\textbf{Sim Round Time} (s) & $\max_{k \in \mathcal{S}_t}\bigl(T_{\text{comp}}^{(k,t)} + T_{\text{comm}}^{(k,t)}\bigr)$ & Phản ánh nút cổ chai đồng bộ do CPU yếu, băng thông hẹp hay straggler. \\
+\addlinespace
+\textbf{Straggler Ratio} ($P_{95}/\text{Avg}$) & $\frac{\text{Percentile}_{95}(\{T_{\text{total}}^{(k,t)}\})}{\frac{1}{|\mathcal{S}_t|}\sum_k T_{\text{total}}^{(k,t)}}$ & Đo độ bất đối xứng đuôi chậm giữa các thiết bị trong vòng đồng bộ. \\
+\addlinespace
+\textbf{Dropped Ratio} & $\frac{N_{\text{dropped}}^{(t)} + N_{\text{failed}}^{(t)}}{N_{\text{attempted}}^{(t)}}$ & Đo tỷ lệ nút bị loại bởi chính sách hạn chót của Mô-đun~4. \\
+\addlinespace
+\textbf{Local--Global Class Gap} & $\Delta_{\text{gap}} = \text{Rec}_{k,c}^{\text{loc}} - \text{Rec}_{c}^{\text{glob}}$ & Cảnh báo pha loãng lớp hiếm khi $\text{Rec}^{\text{loc}} \ge 0.50$, $\text{Rec}^{\text{glob}} \le 0.20$ và $\Delta_{\text{gap}} \ge 0.30$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================

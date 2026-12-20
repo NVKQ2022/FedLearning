@@ -399,3 +399,104 @@ def test_experiment_for_scenario_e1():
     assert cfg.federated is None
     assert cfg.centralized.scenario_name == "E1_centralized"
 
+
+def test_save_and_load_yaml_roundtrip():
+    cfg = ExperimentConfig(
+        experiment_name="e5_fedprox_alpha01",
+        seed=123,
+        data=DataConfig(sample_size=None, batch_size=64, test_size=0.3, val_size=0.1),
+        model=ModelConfig(input_dim=39, hidden_dims=(128, 64), num_classes=8, dropout_rate=0.2),
+        loss=LossConfig(loss_type="focal_loss", use_class_weights=False, focal_gamma=2.0),
+        optimizer=OptimizerConfig(learning_rate=1e-3, epochs=2, max_grad_norm=5.0),
+        federated=FederatedConfig(
+            algorithm=FedProx(mu=0.001),
+            num_clients=7,
+            num_rounds=10,
+            local_epochs=2,
+            partition_type="dirichlet",
+            dirichlet_alpha=0.1,
+        ),
+    )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        yaml_path = os.path.join(tmpdir, "exp.yaml")
+        cfg.save(yaml_path)
+        assert os.path.exists(yaml_path)
+
+        loaded = ExperimentConfig.load(yaml_path)
+        assert loaded.experiment_name == "e5_fedprox_alpha01"
+        assert loaded.seed == 123
+        assert loaded.data.sample_size is None
+        assert loaded.batch_size == 64
+        assert loaded.hidden_dims == (128, 64)
+        assert loaded.loss.use_class_weights is False
+        assert loaded.loss.class_weight_strategy == "none"
+        assert loaded.is_federated is True
+        assert loaded.federated_strategy == "fedprox"
+        assert loaded.mu == 0.001
+        assert loaded.num_clients == 7
+        assert loaded.dirichlet_alpha == 0.1
+
+        loaded_explicit = ExperimentConfig.from_yaml(yaml_path)
+        assert loaded_explicit.to_dict() == loaded.to_dict()
+
+
+def test_save_and_load_json_roundtrip_centralized():
+    cfg = ExperimentConfig(
+        experiment_name="centralized_e1_unweighted",
+        seed=42,
+        loss=LossConfig(use_class_weights=False, focal_gamma=2.0),
+        centralized=CentralizedConfig(scenario_name="centralized_e1_unweighted", epochs=12, patience=3),
+    )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        json_path = os.path.join(tmpdir, "exp.json")
+        cfg.save(json_path)
+        loaded = ExperimentConfig.load(json_path)
+
+        assert loaded.experiment_name == "centralized_e1_unweighted"
+        assert loaded.is_centralized is True
+        assert loaded.federated is None
+        assert loaded.centralized is not None
+        assert loaded.centralized.epochs == 12
+        assert loaded.loss.class_weight_strategy == "none"
+
+        loaded_explicit = ExperimentConfig.from_json(json_path)
+        assert loaded_explicit.to_dict() == loaded.to_dict()
+
+
+def test_load_federated_scenario_config_flat_format():
+    scenario_cfg = {
+        "scenario_name": "flower_e5_fedprox_mu=0.001_dirichlet_alpha=0.1",
+        "algorithm": {"name": "fedprox", "mu": 0.001},
+        "federated_strategy": "fedprox",
+        "num_clients": 5,
+        "num_rounds": 10,
+        "local_epochs": 2,
+        "partition_type": "dirichlet",
+        "dirichlet_alpha": 0.1,
+        "mu": 0.001,
+        "input_dim": 39,
+        "num_classes": 8,
+    }
+    loaded = ExperimentConfig.from_dict(scenario_cfg)
+    assert loaded.experiment_name == "flower_e5_fedprox_mu=0.001_dirichlet_alpha=0.1"
+    assert loaded.is_federated is True
+    assert isinstance(loaded.federated.algorithm, FedProx)
+    assert loaded.mu == 0.001
+    assert loaded.dirichlet_alpha == 0.1
+    assert loaded.model.input_dim == 39
+
+
+def test_load_missing_or_invalid_config_raises():
+    with pytest.raises(FileNotFoundError):
+        ExperimentConfig.load("/nonexistent/path/config.yaml")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        bad_json = os.path.join(tmpdir, "bad.json")
+        with open(bad_json, "w") as f:
+            f.write("[1, 2, 3]")
+        with pytest.raises(ValueError):
+            ExperimentConfig.load(bad_json)
+
+

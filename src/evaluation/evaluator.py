@@ -31,6 +31,25 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+def compute_per_class_recall_and_support(
+    all_preds: np.ndarray,
+    all_targets: np.ndarray,
+    class_names: List[str],
+) -> Tuple[Dict[str, float], Dict[str, int]]:
+    """Computes per-class recall and sample support aligned strictly to `class_names` indices."""
+    labels = list(range(len(class_names)))
+    _, r_class, _, support = precision_recall_fscore_support(
+        all_targets,
+        all_preds,
+        labels=labels,
+        average=None,
+        zero_division=0,
+    )
+    recalls = {name: float(r) for name, r in zip(class_names, r_class)}
+    supports = {name: int(s) for name, s in zip(class_names, support)}
+    return recalls, supports
+
+
 def compute_comprehensive_metrics(
     all_preds: np.ndarray,
     all_targets: np.ndarray,
@@ -60,9 +79,10 @@ def compute_comprehensive_metrics(
         all_targets, all_preds, average="weighted", zero_division=0
     )
 
-    # 3. Per-class metrics
+    # 3. Per-class metrics aligned to class_names indices
+    labels = list(range(len(class_names)))
     p_class, r_class, f1_class, support = precision_recall_fscore_support(
-        all_targets, all_preds, average=None, zero_division=0
+        all_targets, all_preds, labels=labels, average=None, zero_division=0
     )
 
     # 4. Minority class recall isolation
@@ -74,7 +94,7 @@ def compute_comprehensive_metrics(
                 minority_recall_dict[cls_name] = float(r_class[cls_idx])
 
     # 5. Normalized Confusion Matrix (by true rows)
-    cm = confusion_matrix(all_targets, all_preds, normalize="true")
+    cm = confusion_matrix(all_targets, all_preds, labels=labels, normalize="true")
 
     return {
         "accuracy": acc,

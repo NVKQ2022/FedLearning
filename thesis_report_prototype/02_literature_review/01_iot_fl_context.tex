@@ -1,0 +1,16 @@
+\section{IoT/IIoT Security and Federated Learning}
+\label{sec:lit_iot}
+
+\subsection{IoT/IIoT Architecture and Attack Surface}
+Hệ sinh thái Internet of Things (IoT) và Industrial IoT (IIoT) kết nối mật độ dày đặc các thiết bị cảm biến, camera giám sát, bộ điều khiển logic lập trình (PLC) và bộ định tuyến biên thông qua đa dạng giao thức như MQTT, Modbus, CoAP, HTTP, DNS và TCP/UDP \cite{dadkhah2024ciciomt2024, ferrag2022edgeiiotset}. Khác với hệ thống máy chủ doanh nghiệp truyền thống, nút biên IoT thường bị giới hạn chặt chẽ về bộ vi xử lý, dung lượng bộ nhớ (RAM chỉ từ vài trăm MB đến vài GB), nguồn năng lượng và băng thông mạng không dây. Do phần lớn thiết bị biên thiếu cơ chế mã hóa mạnh và khó cập nhật bản vá bảo mật định kỳ, chúng dễ bị chiếm quyền điều khiển để hình thành mạng máy tính ma (Mirai Botnet), phát động tấn công từ chối dịch vụ phân tán (DDoS/DoS), dò quét lỗ hổng (Reconnaissance/Scanning), giả mạo danh tính ARP/DNS (Spoofing), đánh cắp thông tin xác thực (Brute-force/Password) hoặc khai thác lỗ hổng tầng ứng dụng (XSS, SQL Injection, Backdoor) \cite{neto2023ciciot2023, moustafa2021toniot}.
+
+\subsection{Centralized NIDS Limits and Shift to FL}
+Các Hệ thống Phát hiện Xâm nhập Mạng (NIDS) truyền thống dựa trên tập luật và chữ ký tĩnh gặp khó khăn trước các biến thể tấn công thay đổi nhanh, dẫn đến sự dịch chuyển mạnh sang mô hình học sâu trên dữ liệu lưu lượng mạng dạng bảng \cite{huang2022federated}. Tuy nhiên, mô hình huấn luyện tập trung (Centralized Learning) đòi hỏi thu thập toàn bộ bản ghi lưu lượng thô từ hàng loạt trạm biên về máy chủ trung tâm, làm nảy sinh ba rào cản vận hành:
+\begin{itemize}
+    \item \textbf{Rủi ro lộ lọt thông tin và tuân thủ pháp lý:} Lưu lượng mạng phản ánh cấu trúc địa chỉ IP, danh mục dịch vụ nội bộ, lịch sử truy cập và đặc trưng hành vi người dùng, dễ xung đột với các tiêu chuẩn bảo vệ dữ liệu như GDPR hay ISO/IEC 27701 \cite{yang2019federated}.
+    \item \textbf{Nghẽn băng thông đường truyền diện rộng (WAN):} Việc truyền liên tục hàng triệu dòng lưu lượng thô từ biên về đám mây gây quá tải liên kết mạng và tăng độ trễ phản ứng trước sự cố an ninh.
+    \item \textbf{Mất tính cục bộ hóa:} Mô hình tập trung tổng quát hóa theo phân phối toàn cục nhưng dễ bỏ qua đặc thù lưu lượng riêng của từng vùng mạng biên có mật độ tấn công ít mẫu.
+\end{itemize}
+
+Học Liên đoàn (Federated Learning -- FL) \cite{mcmahan2017communication} cho phép các thiết bị hoặc gateway biên giữ toàn bộ dữ liệu thô tại chỗ, thực hiện tối ưu hóa cục bộ và chỉ trao đổi vector tham số (hoặc độ lệch trọng số) với máy chủ điều phối. Mặc dù giải quyết được bài toán tập trung dữ liệu, việc triển khai và kiểm chứng FL trong môi trường IoT thực tế lại đối mặt đồng thời với cả sáu nhóm thách thức: sai lệch phân phối dữ liệu (\textit{Data Distribution}), bất đồng nhất phần cứng--đường truyền (\textit{Heterogeneity}), chi phí gói tin (\textit{Communication}), nút chậm và rớt mạng (\textit{Systems}), tấn công đầu độc mô hình (\textit{Security}) và nguy cơ suy ngược thông tin từ gradient (\textit{Privacy}).
+

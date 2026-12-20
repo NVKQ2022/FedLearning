@@ -1,0 +1,31 @@
+\subsection{Ánh xạ Kiến trúc Mã nguồn và Nguyên lý Cắm ghép}
+\label{subsec:impl_modules_summary}
+
+Bảng~\ref{tab:impl_modules_catalog} tổng hợp mối liên hệ giữa sáu mô-đun theo khung phân tầng \textbf{2--2--2}, vị trí thực thi trong vòng FL và danh mục các lớp/thành phần đã được cài đặt sẵn. Toàn bộ điểm mở rộng phía nút biên được đóng gói vào đối tượng dữ liệu \texttt{FLModules}; ở trạng thái khởi tạo mặc định, mọi hook đều mang hành vi trung tính (\texttt{NoOp}) nhằm bảo đảm không gây sai lệch cho thuật toán nền của Flower.
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ sáu mô-đun từ thiết kế sang thành phần hiện thực trong nguyên mẫu.}
+\label{tab:impl_modules_catalog}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{p{2.9cm} p{2.3cm} p{2.6cm} X}
+\toprule
+\textbf{Mô-đun} & \textbf{Nhóm vai trò} & \textbf{Vị trí gắn trong vòng FL} & \textbf{Lớp / Thành phần hiện thực} \\
+\midrule
+\textbf{1. Statistical Heterogeneity} & Môi trường nền & Trước vòng $1$ (cuối pipeline dữ liệu) & \texttt{IIDDistribution}, \texttt{Dirichlet\-Distribution}, \texttt{LabelShard\-Distribution}. \\
+\addlinespace
+\textbf{2. Systems Heterogeneity} & Môi trường nền & Bao quanh huấn luyện cục bộ \& sau nén & \texttt{client\_profiles}, bộ ước lượng FedScale, cảnh báo RAM; dùng sẵn \texttt{FedProx}; \texttt{TabularMLP}, \texttt{TabularResNet}, \texttt{Tabular1DCNN}. \\
+\addlinespace
+\textbf{3. Communication Efficiency} & Giải pháp cắm ghép & Client hook, trước bước tính $T_{\text{comm}}$ & \texttt{NoOpCompressor}, \texttt{FP16Compressor}, \texttt{LayerAdaptive\-Quantizer}. \\
+\addlinespace
+\textbf{4. Stragglers \& Participation} & Cả hai (Sự cố + Xử lý) & Client hook cuối vòng \& lớp bọc server & \texttt{NoOpClientPolicy}, \texttt{DeadlineDrop\-Policy}, \texttt{fraction\_fit}; giao diện mở \texttt{select\_clients}. \\
+\addlinespace
+\textbf{5. Security} & Cả hai (Sự cố + Xử lý) & Client hook sau fit \& chiến lược server & \texttt{NoOpAttack}, \texttt{SignFlipAttack}; giao diện mở \texttt{poison\_data}; dùng sẵn \texttt{FedAvg}, \texttt{FedMedian}, \texttt{FedTrimmedAvg}. \\
+\addlinespace
+\textbf{6. Privacy Protection} & Giải pháp cắm ghép & Client hook sau Security, trước nén & \texttt{NoOpPrivacy}, \texttt{GaussianDP}, \texttt{AdaptiveGaussian\-ClippingDP}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

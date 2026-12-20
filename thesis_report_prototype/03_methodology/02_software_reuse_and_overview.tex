@@ -1,0 +1,61 @@
+\section{Software Design, Reuse, and Six Modules}
+\label{sec:method_software_modules}
+
+\subsection{Reused vs. Custom-Built Components}
+Bám sát nguyên tắc không tái phát minh lại những thành phần hạ tầng đã chuẩn hóa trong cộng đồng, kiến trúc phần mềm của nguyên mẫu tách bạch rõ ranh giới giữa những gì \textbf{sử dụng hoặc kế thừa trực tiếp từ hệ sinh thái mã nguồn mở} với những gì \textbf{tự thiết kế và phát triển mới} nhằm phục vụ bài toán FL-IoT-IDS, như đối chiếu trong Bảng~\ref{tab:method_reuse_vs_custom}.
+
+\begin{table}[H]
+\centering
+\caption{Phân định thành phần kế thừa mã nguồn mở và thành phần tự phát triển trong nguyên mẫu.}
+\label{tab:method_reuse_vs_custom}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{p{2.9cm} p{4.6cm} X}
+\toprule
+\textbf{Phân hệ hệ thống} & \textbf{Kế thừa / Sử dụng trực tiếp} & \textbf{Tự phát triển và Tích hợp mới} \\
+\midrule
+\textbf{Điều phối FL \& Ảo hóa nút} & Flower (\texttt{flwr}), động cơ Ray VCE, các chiến lược chuẩn \texttt{FedAvg}, \texttt{FedProx}, \texttt{FedMedian}, \texttt{FedTrimmedAvg}. & Lớp bọc theo dõi \texttt{TrackingStrategyWrapper} đo đồng bộ tải hiệu dụng, Drift $L_2$, tỷ lệ straggler $P_{95}/\text{Avg}$, tỷ lệ rớt và kích hoạt đánh giá tập kiểm định độc lập. \\
+\addlinespace
+\textbf{Tiền xử lý \& Kiến trúc Mô hình} & Thư viện PyTorch, scikit-learn (\texttt{RobustScaler}, tách phân tầng), pandas/NumPy. & Đường ống chống rò rỉ đa bộ dữ liệu 60/10/30; ba kiến trúc bảng chuẩn hóa bất biến (\texttt{TabularMLP}, \texttt{TabularResNet} dùng \texttt{LayerNorm}, \texttt{Tabular1DCNN} dùng \texttt{GroupNorm}); hàm mất mát \texttt{MultiClassFocalLoss}. \\
+\addlinespace
+\textbf{Mô phỏng Phần cứng--Mạng} & Mô hình tham số độ trễ--băng thông kiểu FedScale \cite{lai2022fedscale}, giao diện \texttt{NumPyClient} của Flower. & Bộ điều hợp \texttt{FedScaleClientAdapter} chèn chuỗi móc nối 6 bước; trình chuẩn hóa cấu hình phân cấp \texttt{client\_profiles}; bộ đo RSS thực và cảnh báo \textit{soft OOM}. \\
+\addlinespace
+\textbf{Hệ sinh thái Sáu Mô-đun} & Nền lý thuyết Dirichlet \cite{hsu2019measuring}, FedCS \cite{nishio2019client}, FedFQ \cite{li2024fedfq}, AGC-DP \cite{andrew2021differentially}. & Bộ 5 hợp đồng trừu tượng tuân thủ nguyên lý \textit{NoOp-by-Default} đóng gói trong \texttt{FLModules}, kèm các bộ phân hoạch, bộ nén, chính sách hạn chót, tấn công và cơ chế DP tham chiếu. \\
+\addlinespace
+\textbf{Chẩn đoán \& Giao diện Web UI} & Nền web FastAPI, trình vẽ biểu đồ tương tác phía trình duyệt. & Thuật toán phát hiện và báo cáo \textit{Local--Global Class Gap}; API quản lý kịch bản, lọc thí nghiệm theo nhóm, nạp YAML và giám sát trực quan client/server theo từng vòng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cơ chế đóng gói toàn bộ điểm mở rộng vào một bó mô-đun duy nhất (\texttt{FLModules}) bảo đảm mọi thuật toán nền chuẩn của Flower vận hành nguyên bản khi chưa gắn hook. Bảng~\ref{tab:method_222_overview} khái quát bản đồ giao diện và vai trò của sáu mô-đun trước khi đi vào thiết kế chi tiết từng mô-đun.
+
+\begin{table}[H]
+\centering
+\caption{Tổng quan vai trò 2--2--2, giao diện hợp đồng và điểm mở rộng của sáu mô-đun.}
+\label{tab:method_222_overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{p{3.0cm} p{2.1cm} p{3.9cm} X}
+\toprule
+\textbf{Mô-đun} & \textbf{Nhóm vai trò} & \textbf{Hợp đồng \& Trạng thái NoOp} & \textbf{Thành phần cài đặt sẵn} \\
+\midrule
+\textbf{1. Statistical Heterogeneity} & Môi trường nền & Hợp đồng phân hoạch (\texttt{IID} đồng nhất mặc định) & \texttt{IIDDistribution}, \texttt{DirichletDistribution}, \texttt{LabelShardDistribution}. \\
+\addlinespace
+\textbf{2. Systems Heterogeneity} & Môi trường nền & Hồ sơ cấu hình thiết bị--mạng (đồng nhất mặc định) & Trình phân giải \texttt{client\_profiles}, bộ tính FedScale, dùng sẵn \texttt{FedProx}, \texttt{LayerNorm}/\texttt{GroupNorm}. \\
+\addlinespace
+\textbf{3. Communication Efficiency} & Giải pháp & Hợp đồng nén trọng số (\texttt{FP32} nguyên bản) & \texttt{NoOpCompressor}, \texttt{FP16Compressor}, \texttt{Layer\-Adaptive\-Quantizer}. \\
+\addlinespace
+\textbf{4. Stragglers \& Participation} & Cả hai (Sự cố + Xử lý) & Hợp đồng chính sách nút (giữ 100\% nút hoàn tất) & \texttt{NoOpClientPolicy}, \texttt{DeadlineDropPolicy}, điểm mở rộng \texttt{select\_clients}. \\
+\addlinespace
+\textbf{5. Security} & Cả hai (Sự cố + Xử lý) & Hợp đồng tấn công (100\% nút trung thực) & \texttt{NoOpAttack}, \texttt{SignFlipAttack}, điểm mở rộng \texttt{poison\_data}; dùng sẵn \texttt{FedMedian}, \texttt{FedTrimmedAvg}. \\
+\addlinespace
+\textbf{6. Privacy Protection} & Giải pháp & Hợp đồng bảo vệ cập nhật (không thêm nhiễu) & \texttt{NoOpPrivacy}, \texttt{GaussianDP}, \texttt{Adaptive\-Gaussian\-Clipping\-DP}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dưới đây là đặc tả kỹ thuật chi tiết của từng mô-đun theo chuẩn năm khía cạnh thống nhất; toàn bộ kết quả đo đạc định lượng và bảng đối chứng kiểm chứng tương ứng của từng mô-đun được trình bày chi tiết tại Chương~IV.
+
+% ------------------------------------------------------------------------------

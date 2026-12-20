@@ -44,6 +44,24 @@ def find_available_port(start_port: int = 8080, max_attempts: int = 20) -> int:
     return start_port
 
 
+def _wait_for_server_ready(
+    proc: Optional[Any],
+    port: int,
+    host: str = "127.0.0.1",
+    timeout_sec: float = 30.0,
+    poll_interval: float = 0.25,
+) -> bool:
+    """Polls until the gRPC server binds `port` or terminates early."""
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        if is_port_in_use(port, host=host):
+            return True
+        if proc is not None and proc.poll() is not None:
+            return False
+        time.sleep(poll_interval)
+    return is_port_in_use(port, host=host)
+
+
 def run_flower_grpc(
     scenario_name: Optional[str] = None,
     federated_config: Optional[Union[Any, Any]] = None,
@@ -202,6 +220,26 @@ def run_flower_grpc(
     client_log_files: List[Any] = []
 
     try:
+        logs_dir = os.path.join(scenario_dir, "logs")
+        can_log_to_file = False
+        try:
+            os.makedirs(logs_dir, exist_ok=True)
+            can_log_to_file = True
+        except Exception:
+            can_log_to_file = False
+
+        server_stdout: Any = subprocess.PIPE
+        if not stream_logs:
+            if can_log_to_file:
+                try:
+                    server_log = open(os.path.join(logs_dir, "server.log"), "w", encoding="utf-8")
+                    client_log_files.append(server_log)
+                    server_stdout = server_log
+                except Exception:
+                    server_stdout = subprocess.DEVNULL
+            else:
+                server_stdout = subprocess.DEVNULL
+
         # 1. Launch Flower Central Server process
         server_cmd = [
             sys.executable, "-m", "src.federated.flower_server",
@@ -217,37 +255,51 @@ def run_flower_grpc(
         logger.info(f"Starting Server process on port {target_port}...")
         server_proc = subprocess.Popen(
             server_cmd,
-            stdout=subprocess.PIPE,
+            stdout=server_stdout,
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1
         )
 
-        # 2. Wait for server socket initialization
-        time.sleep(2.0)
+        # 2. Wait for real server socket initialization before spawning clients
+        if type(server_proc) is subprocess.Popen:
+            if not _wait_for_server_ready(server_proc, target_port, timeout_sec=30.0):
+                if server_proc.poll() is not None:
+                    raise RuntimeError(
+                        f"Flower server exited prematurely with code {server_proc.returncode} on port {target_port}."
+                    )
+                logger.warning(f"Timed out waiting for port {target_port} readiness; launching clients anyway.")
+        else:
+            time.sleep(0.01)
 
         # 3. Launch K Client processes (redirect logs to disk or devnull to prevent pipe buffer deadlock)
-        logs_dir = os.path.join(scenario_dir, "logs")
-        can_log_to_file = False
-        try:
-            os.makedirs(logs_dir, exist_ok=True)
-            can_log_to_file = True
-        except Exception:
-            can_log_to_file = False
+        from src.utils.config import resolve_client_hardware_profile
 
         for client_id in range(num_clients):
+            client_prof = resolve_client_hardware_profile(
+                client_id=client_id,
+                federated_or_cfg=target_fed,
+                scenario_dir=scenario_dir if target_fed is None else None,
+                default_device=device,
+                default_num_threads=1,
+                default_batch_size=batch_size,
+                default_local_epochs=local_epochs,
+            )
             client_cmd = [
                 sys.executable, "-m", "src.federated.flower_client",
                 "--client-id", str(client_id),
                 "--server-address", server_address,
                 "--strategy", strategy,
                 "--mu", str(mu),
-                "--epochs", str(local_epochs),
-                "--batch-size", str(batch_size),
+                "--epochs", str(client_prof["local_epochs"]),
+                "--batch-size", str(client_prof["batch_size"]),
                 "--lr", str(learning_rate),
                 "--scenario-dir", scenario_dir,
-                "--device", device
+                "--device", str(client_prof["device"]),
+                "--num-threads", str(client_prof["num_threads"]),
             ]
+            if client_prof["local_epochs_overridden"]:
+                client_cmd.extend(["--local-epochs-override", str(client_prof["local_epochs"])])
             client_stdout = subprocess.DEVNULL
             if can_log_to_file:
                 try:
@@ -257,7 +309,11 @@ def run_flower_grpc(
                 except Exception:
                     client_stdout = subprocess.DEVNULL
 
-            logger.info(f"Starting Client {client_id} process...")
+            hw_note = (
+                f"device={client_prof['device']}, threads={client_prof['num_threads']}, "
+                f"bs={client_prof['batch_size']}, E_k={client_prof['local_epochs']}"
+            )
+            logger.info(f"Starting Client {client_id} process ({hw_note})...")
             p = subprocess.Popen(
                 client_cmd,
                 stdout=client_stdout,

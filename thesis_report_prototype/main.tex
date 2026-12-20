@@ -1,0 +1,154 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds}
+
+% Tinh chỉnh tiêu đề chương để tiết kiệm khoảng trắng
+\titleformat{\chapter}[display]{\normalfont\bfseries\Large}{\chaptertitlename\ \thechapter}{6pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+
+\geometry{
+    a4paper,
+    left=30mm,
+    right=20mm,
+    top=25mm,
+    bottom=25mm
+}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=red!70!black,
+    urlcolor=blue!80!black
+}
+
+% Định nghĩa màu phục vụ sơ đồ kiến trúc prototype
+\definecolor{uitnavy}{RGB}{24, 58, 102}
+\definecolor{uitblue}{RGB}{41, 128, 185}
+\definecolor{uitgreen}{RGB}{39, 174, 96}
+\definecolor{uitorange}{RGB}{211, 84, 0}
+\definecolor{uitgray}{RGB}{245, 247, 250}
+
+% Định nghĩa môi trường cho danh mục viết tắt
+\newenvironment{acronyms}
+{\begin{list}{}{\setlength{\labelwidth}{2.6cm}\setlength{\leftmargin}{3.1cm}\setlength{\labelsep}{0.5cm}\renewcommand{\makelabel}[1]{\textbf{##1}\hfill}}}
+{\end{list}}
+
+% Chuẩn hóa tiêu đề và cấu trúc theo chuẩn report khóa luận
+\addto\captionsvietnamese{
+  \renewcommand{\chaptername}{Chapter}
+  \renewcommand{\contentsname}{Table of Contents}
+  \renewcommand{\listfigurename}{List of Figures}
+  \renewcommand{\listtablename}{List of Tables}
+  \renewcommand{\bibname}{References}
+  \renewcommand{\appendixname}{Appendix}
+  \renewcommand{\figurename}{Figure}
+  \renewcommand{\tablename}{Table}
+}
+\renewcommand{\thechapter}{\Roman{chapter}}
+
+\begin{document}
+
+% ==============================================================================
+% 1. COVER PAGE (Trang bìa)
+% ==============================================================================
+\input{00_frontmatter/cover.tex}
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ==============================================================================
+% 2. TABLE OF CONTENTS (Mục lục)
+% ==============================================================================
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% 3. ABSTRACT (Tóm tắt)
+% ==============================================================================
+\input{00_frontmatter/abstract.tex}
+
+% ==============================================================================
+% 4. LIST OF FIGURES & LIST OF TABLES
+% ==============================================================================
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+\newpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+\newpage
+
+% ==============================================================================
+% 5. LIST OF ACRONYMS AND ABBREVIATIONS
+% ==============================================================================
+\input{00_frontmatter/acronyms.tex}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+% CHAPTER I: INTRODUCTION
+% ==============================================================================
+\input{01_introduction/introduction.tex}
+
+% ==============================================================================
+% CHAPTER II: LITERATURE REVIEW
+% ==============================================================================
+\input{02_literature_review/literature_review.tex}
+
+% ==============================================================================
+% CHAPTER III: SYSTEM PROTOTYPE ARCHITECTURE AND METHODOLOGY
+% ==============================================================================
+\input{03_methodology/methodology.tex}
+
+% ==============================================================================
+% CHAPTER IV: IMPLEMENTATION, TESTING SCENARIOS, AND RESULTS
+% ==============================================================================
+\chapter{Implementation, Testing Scenarios, and Results}
+\label{chap:impl_scenarios_results}
+\input{04_implementation/implementation.tex}
+\input{05_results_discussions/results_discussions.tex}
+
+% ==============================================================================
+% CHAPTER V: CONCLUSIONS AND FUTURE WORK
+% ==============================================================================
+\input{06_conclusions/conclusions.tex}
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ==============================================================================
+% APPENDIXES
+% ==============================================================================
+\appendix
+\input{07_appendices/appendix_a.tex}
+\input{07_appendices/appendix_b.tex}
+\input{07_appendices/appendix_c.tex}
+
+\end{document}

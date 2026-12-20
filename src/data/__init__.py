@@ -19,9 +19,12 @@ Exports:
 
 from .base import BasePreprocessor, BasePartitioner
 from .preprocessor import (
+    DATASET_PROFILES,
     TabularDataPreprocessor,
     CICIoT2023Preprocessor,
     TabularFlowDataset,
+    detect_minority_classes,
+    load_and_preprocess_dataset,
     load_and_preprocess_ciciot2023,
     compute_balanced_class_weights,
 )
@@ -38,12 +41,15 @@ from .partitioner import (
 __all__ = [
     "BasePreprocessor",
     "BasePartitioner",
+    "DATASET_PROFILES",
     "TabularDataPreprocessor",
     "CICIoT2023Preprocessor",
     "TabularFlowDataset",
     "StratifiedIIDPartitioner",
     "DirichletNonIIDPartitioner",
     "DirichletPartitioner",
+    "detect_minority_classes",
+    "load_and_preprocess_dataset",
     "load_and_preprocess_ciciot2023",
     "compute_balanced_class_weights",
     "partition_iid",

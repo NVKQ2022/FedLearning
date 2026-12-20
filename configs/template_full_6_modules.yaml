@@ -1,0 +1,94 @@
+# ==============================================================================
+# Template YAML: Full 6-Module Configuration for FL-IoT-IDS Prototype
+# ==============================================================================
+experiment:
+  name: template_full_6_modules
+  seed: 42
+  device: auto                 # auto | cpu | cuda
+
+data:
+  dataset_name: edge_iiotset   # ciciot2023 | edge_iiotset | ton_iot
+  sample_size: 60000
+  batch_size: 128
+  scaler_type: robust          # robust | standard
+
+model:
+  model_type: tabular_resnet   # tabular_mlp | tabular_resnet | tabular_cnn1d
+  hidden_dims: [128, 64]
+  dropout_rate: 0.2
+
+loss:
+  loss_type: focal_loss        # focal_loss | cross_entropy | weighted_ce
+  focal_gamma: 2.0
+  class_weight_strategy: balanced
+
+optimizer:
+  optimizer_type: adamw        # adamw | adam | sgd
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+federated:
+  algorithm:
+    name: fedavg               # fedavg | fedprox | fedmedian | fedtrimmedmean
+    mu: 0.05                   # only used when name = fedprox
+    # trim_fraction: 0.1       # only used when name = fedtrimmedmean
+  num_clients: 5
+  num_rounds: 8
+  local_epochs: 2
+  fraction_fit: 1.0            # Module 4: partial participation in (0, 1]
+
+  # Module 2: Systems Heterogeneity (default + per-client overrides)
+  client_profiles:
+    default:
+      cpu_limit: 2.0
+      memory_limit: 2g
+      bandwidth_mbps: 10.0
+      latency_ms: 20.0
+      jitter_ms: 5.0
+      packet_loss_pct: 0.0
+    0:
+      name: weak_iot_gateway
+      cpu_limit: 0.5
+      memory_limit: 512m
+      bandwidth_mbps: 0.5
+      latency_ms: 120.0
+      jitter_ms: 20.0
+      packet_loss_pct: 2.0
+      local_epochs: 1
+
+# All omitted entries below default cleanly to NoOp (zero side effects).
+modules:
+  # Module 1: Statistical Heterogeneity
+  data_distribution:
+    type: dirichlet            # iid | dirichlet | label_shard
+    alpha: 0.5                 # used for dirichlet
+    min_samples_per_client: 100
+    max_retries: 50
+    # classes_per_client: 2    # used for label_shard
+
+  # Module 3: Communication Efficiency
+  compressor:
+    type: layer_adaptive       # none | fp16 | layer_adaptive
+    min_fp16_size: 16          # used for layer_adaptive
+
+  # Module 4: Stragglers & Client Participation
+  client_policy:
+    type: deadline_drop        # none | deadline_drop
+    deadline_sec: 5.0          # used for deadline_drop
+
+  # Module 5: Security (Attack)
+  attack:
+    type: sign_flip            # none | sign_flip
+    malicious_client_ids: [1]
+    scale: 2.0
+
+  # Module 6: Privacy Protection
+  privacy:
+    type: adaptive_gaussian_dp # none | gaussian_dp | adaptive_gaussian_dp
+    clip_norm: 1.0
+    noise_multiplier: 0.005
+    delta: 1.0e-5
+    quantile: 0.5              # adaptive_gaussian_dp only
+    adapt_rate: 0.2
+    min_clip: 0.1
+    max_clip: 10.0

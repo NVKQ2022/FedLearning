@@ -1,0 +1,85 @@
+\section{Theoretical Foundations of Six FL Modules}
+\label{sec:lit_six_domains}
+Nhằm bảo đảm nguyên mẫu mô phỏng phản ánh đầy đủ bức tranh đa chiều của Học Liên đoàn thực tế thay vì chỉ tập trung vào một góc nhìn thuật toán đơn lẻ, cơ sở lý thuyết được tổ chức theo sáu trục mô-đun phân tách rõ hai vai trò: \textbf{hai mô-đun mô phỏng môi trường nền} (\textit{Statistical Heterogeneity} và \textit{Systems Heterogeneity}, tái tạo điều kiện dữ liệu và hạ tầng biên một cách gọn nhẹ, minh bạch mà không đặt mục tiêu đề xuất giải pháp mới cho chúng) và \textbf{bốn mô-đun vận hành--bảo vệ} (\textit{Communication Efficiency}, \textit{Stragglers \& Client Participation}, \textit{Security}, \textit{Privacy}) có tích hợp điểm mở rộng giải pháp tham chiếu.
+
+Trước khi đi vào từng mô-đun, nền tảng chung của cả sáu trục là thuật toán \textbf{Federated Averaging (FedAvg)} \cite{mcmahan2017communication}: với $K$ nút biên sở hữu các tập dữ liệu rời nhau $\mathcal{D}_1, \dots, \mathcal{D}_K$ ($n_k = |\mathcal{D}_k|$, $N = \sum_{k=1}^{K} n_k$), mục tiêu tối ưu phân tán tổng quát và quy tắc cập nhật toàn cục tại vòng $t$ có dạng:
+\begin{equation}
+    \min_{\mathbf{w} \in \mathbb{R}^d} \; F(\mathbf{w}) = \sum_{k=1}^{K} \frac{n_k}{N}\, F_k(\mathbf{w}), \qquad
+    \mathbf{w}^{(t+1)} = \sum_{k \in \mathcal{S}_t} \frac{n_k}{\sum_{j \in \mathcal{S}_t} n_j}\,\mathbf{w}_k^{(t+1)},
+    \label{eq:lit_fedavg}
+\end{equation}
+trong đó $F_k(\mathbf{w}) = \frac{1}{n_k}\sum_{i \in \mathcal{D}_k} \ell(\mathbf{w}; \mathbf{x}_i, y_i)$ là hàm mất mát thực nghiệm cục bộ của nút $k$, $\mathcal{S}_t$ là tập nút tham gia vòng $t$ và $\mathbf{w}_k^{(t+1)}$ là trọng số cục bộ nút $k$ trả về.
+
+\subsection{Module 1: Statistical Heterogeneity}
+Ở vai trò một \textbf{mô-đun mô phỏng môi trường}, nhiệm vụ trọng tâm của Mô-đun~1 là tái tạo độ lệch phân phối dữ liệu giữa các nút một cách có kiểm soát và dễ giải thích. Theo chuẩn hóa của Hsu et al. \cite{hsu2019measuring}, mức độ lệch phân phối nhãn được điều khiển qua phân phối Dirichlet:
+\begin{equation}
+    \mathbf{p}_c = (p_{c,1}, p_{c,2}, \dots, p_{c,K}) \sim \text{Dir}_K(\alpha \cdot \mathbf{1}_K),
+    \label{eq:lit_dirichlet}
+\end{equation}
+trong đó $\mathbf{p}_c$ là vector tỷ lệ phân bổ mẫu của lớp $c$ cho $K$ nút biên ($\sum_{k=1}^{K} p_{c,k} = 1$), $\text{Dir}_K$ là phân phối Dirichlet $K$ chiều, $\mathbf{1}_K$ là vector toàn $1$ chiều $K$, và $\alpha > 0$ là hệ số tập trung điều khiển độ lệch ($\alpha \to \infty$ tiến về phân hoạch IID đồng đều; $\alpha = 1.0$ lệch nhẹ; $\alpha = 0.5$ lệch trung bình; và $\alpha = 0.1$ mô phỏng phân mảnh cực đoan khi đa số nút chỉ thấy một vài loại tấn công). Bên cạnh đó, phép phân hoạch lát lớp (\textit{Label Shard partitioning}) \cite{mcmahan2017communication} cho phép ép chặt mỗi nút chỉ quan sát tối đa $m$ lớp phân loại để tạo kịch bản môi trường khắc nghiệt. Khi dữ liệu lệch nhãn kết hợp mất cân bằng lớp tự nhiên trong IoT NIDS, hệ thống tự nhiên phát sinh độ trôi dạt tham số (\textit{client drift}) và hiện tượng tri thức lớp hiếm bị pha loãng sau phép trung bình \eqref{eq:lit_fedavg} (\textbf{Local--Global Class Gap}); nguyên mẫu tập trung đo đạc và phơi bày trung thực các hiện tượng môi trường này khi chạy với chiến lược nền (như FedAvg hay hàm mất mát chuẩn \cite{lin2017focal}) thay vì tự thiết kế thuật toán giải Non-IID chuyên biệt.
+
+\subsection{Module 2: Systems Heterogeneity}
+Tương tự Mô-đun~1, \textbf{Systems Heterogeneity} trong nguyên mẫu đóng vai trò \textbf{mô-đun mô phỏng môi trường hạ tầng}, tái hiện thực tế rằng các thiết bị IoT/IIoT không sở hữu cùng năng lực CPU, dung lượng RAM, ngân sách vòng lặp cục bộ $E_k$ hay chất lượng kết nối mạng (băng thông tải lên, độ trễ RTT, biến động jitter và tỷ lệ mất gói). Thay vì tự phát triển thuật toán điều độ phần cứng phức tạp hoặc phụ thuộc vào bộ dấu vết phần cứng điện thoại như cách tiếp cận gốc của \textbf{FedScale} (Lai et al., ICML 2022) \cite{lai2022fedscale}, nguyên mẫu tham khảo triết lý ánh xạ thời gian của FedScale nhưng điều chỉnh thành hàm tham số hóa tuyến tính để người nghiên cứu có thể chủ động điều chỉnh từng thông số CPU, RAM và đường truyền của gateway/cảm biến một cách tường minh và dễ giải thích.
+
+Để các kịch bản trên môi trường dị nhất này vận hành ổn định, nguyên mẫu tận dụng trực tiếp các thành phần chuẩn đã được cộng đồng kiểm chứng: (i) cho phép khai báo $E_k$ khác nhau kết hợp chiến lược có sẵn \textbf{FedProx} của Li et al. \cite{li2020federated}
+\begin{equation}
+    \min_{\mathbf{w}} \; h_k\bigl(\mathbf{w}; \mathbf{w}^{(t)}\bigr) = F_k(\mathbf{w}) + \frac{\mu}{2}\,\bigl\|\mathbf{w} - \mathbf{w}^{(t)}\bigr\|_2^2,
+    \label{eq:lit_fedprox}
+\end{equation}
+trong đó $h_k$ là hàm mục tiêu cục bộ có điều chuẩn của nút $k$, $F_k(\mathbf{w})$ là hàm mất mát thực nghiệm cục bộ, $\mathbf{w}^{(t)}$ là vector trọng số toàn cục đầu vòng $t$, và $\mu > 0$ là hệ số phạt độ lệch nhằm hạn chế độ trôi dạt cập nhật khi số bước cục bộ không đồng đều; và (ii) sử dụng các tầng chuẩn hóa bất biến theo mẫu/nhóm (\texttt{LayerNorm}, \texttt{GroupNorm}) thay cho \texttt{BatchNorm} nhằm giảm sai lệch thống kê khi huấn luyện phân tán trên dữ liệu lệch nhãn.
+
+\subsection{Module 3: Communication Efficiency}
+Trong FL đồng bộ qua mạng vô tuyến hoặc di động IoT, chi phí truyền hai chiều ở mỗi vòng tỷ lệ tuyến tính với kích thước mô hình $S_{\text{model}}$ và số client tham gia $|\mathcal{S}_t|$. Trên các đường truyền suy hao (chẳng hạn $\le 1\text{ Mbps}$), thời gian tải lên vector trọng số dạng 32-bit dấu chấm động (FP32) thường trở thành nút cổ chai chính thay vì thời gian tính toán trên CPU/GPU.
+
+Kone{\v{c}}n{\'y} et al. \cite{konecny2016federated} đặt nền móng cho hướng giảm chi phí truyền thông thông qua nén cấu trúc và lượng tử hóa cập nhật trọng số (như giảm độ chính xác từ FP32 sang FP16, cắt giảm gần một nửa dung lượng truyền dẫn). Gần đây hơn, nghiên cứu \textbf{FedFQ} (Li et al., 2024) \cite{li2024fedfq} đề xuất chiến lược lượng tử hóa tinh vi thích ứng theo từng tầng mạng và từng nút dựa trên bài toán phân bổ độ rộng bit. Dựa trên tư tưởng cốt lõi của hướng tiếp cận này --- ưu tiên bảo toàn độ chính xác cho các tham số nhạy cảm và nén các ma trận trọng số lớn --- nguyên mẫu điều chỉnh thành quy tắc phân ngưỡng hai mức đơn giản và tường minh theo kích thước tensor:
+\begin{equation}
+    S_{\text{payload}} = \sum_{l=1}^{L} b_l \cdot |\mathbf{w}_l|, \qquad
+    b_l = \begin{cases}
+        2\text{ B (FP16)}, & \text{ndim}(\mathbf{w}_l) \ge 2 \land |\mathbf{w}_l| \ge N_{\min} \\
+        4\text{ B (FP32)}, & \text{ngược lại}
+    \end{cases}
+    \label{eq:lit_layer_quant}
+\end{equation}
+trong đó $S_{\text{payload}}$ là tổng dung lượng tải lên (byte) của một lượt cập nhật, $L$ là số tensor trọng số của mô hình, $\mathbf{w}_l$ là tensor tầng $l$ có $|\mathbf{w}_l|$ phần tử và số chiều $\text{ndim}(\mathbf{w}_l)$, $b_l \in \{2, 4\}$ là số byte cho mỗi phần tử, và $N_{\min}$ là ngưỡng số phần tử tối thiểu để nén sang FP16.
+Cách điều chỉnh này thay thế bước giải tối ưu đa mức bit trong \cite{li2024fedfq} bằng ngưỡng cấu trúc cố định nhằm loại bỏ chi phí tính toán phụ ở mỗi vòng và giữ khả năng giải nén nhanh về FP32 phía máy chủ Flower, đồng thời vẫn kiểm chứng được lợi ích của việc giữ các vector thiên vị và tham số chuẩn hóa ít phần tử ở độ phân giải cao.
+
+\subsection{Module 4: Stragglers \& Client Participation}
+Ở giao thức tổng hợp đồng bộ theo vòng, máy chủ phải chờ đủ cập nhật từ tập $\mathcal{S}_t$ trước khi cập nhật mô hình toàn cục:
+\begin{equation}
+    T_{\text{round}}^{(t)} = \max_{k \in \mathcal{S}_t} \bigl(T_{\text{comp}}^{(k,t)} + T_{\text{comm}}^{(k,t)}\bigr),
+    \label{eq:lit_straggler}
+\end{equation}
+trong đó $T_{\text{round}}^{(t)}$ là thời gian hoàn tất vòng đồng bộ $t$, $\mathcal{S}_t$ là tập nút tham gia vòng $t$, còn $T_{\text{comp}}^{(k,t)}$ và $T_{\text{comm}}^{(k,t)}$ lần lượt là thời gian tính toán cục bộ và thời gian truyền mạng của nút $k$ ở vòng $t$.
+Tách biệt với phần bất đồng nhất tài nguyên tĩnh ở Mô-đun~2, mô-đun này tập trung vào \textbf{hệ quả vận hành và chính sách điều phối động của máy chủ} khi hiện tượng bất đồng nhất phần cứng, kết nối không ổn định hoặc phân mảnh dữ liệu làm một số ít nút hoàn thành quá chậm (\textit{stragglers}), rớt khỏi vòng (\textit{dropout}) hoặc tham gia không đồng đều qua các chu kỳ (\textit{uneven client participation}). Nghiên cứu kinh điển \textbf{FedCS} của Nishio và Yonetani \cite{nishio2019client} cùng hệ thống FedScale \cite{lai2022fedscale} mô hình hóa cơ chế kiểm soát tài nguyên biên bằng ngưỡng thời gian hoàn tất cho phép (\textit{round deadline} $T_{\text{deadline}}$): những nút hoàn thành sau hạn chót sẽ bị loại khỏi vòng tổng hợp hiện tại.
+
+Tuy rút ngắn đáng kể thời gian vòng, chính sách loại bỏ nút chậm trong môi trường Non-IID lại làm nảy sinh rủi ro chệch phân phối (\textit{selection bias}) và mất công bằng giữa các phân vùng mạng: nếu các nút yếu cũng đồng thời là các nút duy nhất nắm giữ một số lớp tấn công hiếm, việc loại bỏ chúng liên tục sẽ làm giảm Macro-F1 toàn cục. Do đó, nguyên mẫu cần đo đồng bộ tỷ số bất đối xứng nút chậm ($P_{95}/\text{Avg}$) và tỷ lệ rớt vòng để phân tích đánh đổi này.
+
+\subsection{Module 5: Security}
+Vì máy chủ trung tâm không kiểm soát trực tiếp dữ liệu hay tiến trình huấn luyện cục bộ trên thiết bị biên, FL dễ tổn thương trước các nút bị xâm nhập gửi cập nhật ác ý nhằm làm suy giảm hiệu năng toàn cục (\textit{untargeted model poisoning}). Trong nghiên cứu bảo mật FL của Fang et al. \cite{fang2020local} và Blanchard et al. \cite{blanchard2017machine}, dạng tấn công đầu độc cơ bản là đảo dấu và khuếch đại vector độ lệch cục bộ hướng ngược lại gradient đúng.
+
+Phép trung bình tuyến tính \textbf{FedAvg} \eqref{eq:lit_fedavg} rất dễ bị tổn thương trước tấn công Byzantine: chỉ một nút độc hại lật ngược và khuếch đại cập nhật theo dạng $\mathbf{w}'_k = \mathbf{w}^{(t)} - s\,(\mathbf{w}_k - \mathbf{w}^{(t)})$ với biên độ $s > 0$ đủ lớn cũng có thể kéo toàn bộ trọng số trung bình lệch khỏi miền hội tụ (tham khảo từ mô hình tấn công cục bộ của Fang et al. \cite{fang2020local} và rút gọn bỏ bước ước lượng trạng thái nút trung thực khác để phù hợp kịch bản không thông đồng). Để khắc phục, Yin et al. \cite{yin2018byzantine} chứng minh quy tắc tổng hợp bền vững theo tọa độ như \textbf{Coordinate-wise Median} (\texttt{FedMedian}):
+\begin{equation}
+    w_j^{(t+1)} = \operatorname{median}_{k \in \mathcal{S}_t^{\text{valid}}}\!\left(w_{k,j}^{(t+1)}\right), \qquad \forall j \in \{1, \dots, d\},
+    \label{eq:lit_fedmedian}
+\end{equation}
+trong đó $w_j^{(t+1)}$ là tọa độ trọng số thứ $j$ của mô hình toàn cục mới ($d$ là tổng số tham số), $\mathcal{S}_t^{\text{valid}}$ là tập nút gửi cập nhật hợp lệ về máy chủ, và $w_{k,j}^{(t+1)}$ là tọa độ thứ $j$ do nút $k$ gửi lên;
+cùng với \textbf{Trimmed Mean} (\texttt{FedTrimmedAvg}) đạt tính bền vững thống kê tốt với điều kiện tỷ lệ nút độc hại nhỏ hơn ngưỡng phân vị trung tâm ($f < K/2$, tức nhỏ hơn $50\%$ số client tham gia trong vòng).
+
+\subsection{Module 6: Privacy Protection}
+Mặc dù không chia sẻ lưu lượng thô, các cập nhật trọng số vẫn tiềm ẩn nguy cơ rò rỉ thuộc tính thống kê của dữ liệu huấn luyện cục bộ. Kế thừa cơ chế \textbf{Gaussian Differential Privacy (DP)} từ phương pháp \textit{DP-SGD} của Abadi et al. \cite{abadi2016deep} (vốn cắt gradient theo từng mẫu), các hệ thống FL thực tế điều chỉnh công thức về cấp độ cập nhật nút biên (\textit{client-level / user-level DP}) bằng cách giới hạn chuẩn $L_2$ của hiệu số trọng số $\Delta\mathbf{w}_k = \mathbf{w}_k - \mathbf{w}^{(t)}$ theo ngưỡng $C_t$ rồi cộng nhiễu Gaussian tỷ lệ với $C_t$ và hệ số $\sigma$:
+\begin{equation}
+    \tilde{\mathbf{w}}_k = \mathbf{w}^{(t)} + \Delta\mathbf{w}_k \cdot \min\!\left(1,\, \frac{C_t}{\|\Delta\mathbf{w}_k\|_2}\right) + \boldsymbol{\xi}_k, \qquad \boldsymbol{\xi}_k \sim \mathcal{N}\!\left(\mathbf{0},\, (\sigma C_t)^2 \mathbf{I}\right),
+    \label{eq:lit_dp}
+\end{equation}
+trong đó $\tilde{\mathbf{w}}_k$ là trọng số sau bảo vệ, $\mathbf{w}^{(t)}$ là trọng số toàn cục vòng $t$, $\Delta\mathbf{w}_k = \mathbf{w}_k - \mathbf{w}^{(t)}$ là hiệu số cập nhật cục bộ, $C_t > 0$ là ngưỡng cắt chuẩn $L_2$, $\sigma \ge 0$ là hệ số nhân nhiễu (\textit{noise multiplier}), $\boldsymbol{\xi}_k$ là vector nhiễu Gaussian đẳng hướng, và $\mathbf{I}$ là ma trận đơn vị.
+
+Khó khăn thực tế của Gaussian DP cố định là giá trị chuẩn $L_2$ của vector cập nhật biến thiên mạnh qua từng giai đoạn hội tụ và tăng vọt dưới dữ liệu Non-IID: chọn $C$ quá nhỏ dễ gây thiên lệch cắt (\textit{clipping bias}), còn chọn $C$ quá lớn lại làm phương sai nhiễu $(\sigma C)^2$ tăng mạnh. Để khắc phục, Andrew et al. \cite{andrew2021differentially} đề xuất cơ chế \textbf{Adaptive Clipping DP}, sử dụng phân vị mục tiêu $Q_q$ của phân phối chuẩn $L_2$ để tự động điều chỉnh $C_t$ qua các vòng huấn luyện (cách điều chỉnh cụ thể cho kiến trúc nguyên mẫu được trình bày tại Chương~III).
+
+\subsection{Cross-Module Interactions and Trade-offs}
+Một điểm yếu phổ biến trong các nghiên cứu thuật toán rời rạc là giả định các cải tiến ở từng mô-đun cộng hưởng tuyến tính với nhau. Thực tế, sáu mô-đun FL tồn tại những mâu thuẫn nội tại bắt buộc phải kiểm chứng đồng thời trên cùng một nguyên mẫu:
+\begin{itemize}
+    \item \textbf{Stragglers \& Dropout $\leftrightarrow$ Statistical Heterogeneity:} Khi bật chính sách loại bỏ nút chậm theo hạn chót \eqref{eq:lit_straggler} trên dữ liệu Non-IID, các nút biên tài nguyên yếu thường xuyên bị loại sẽ làm mất hẳn mẫu huấn luyện của những lớp tấn công chỉ xuất hiện tại các nút đó.
+    \item \textbf{Privacy Noise $\leftrightarrow$ Communication Quantization:} Khi áp dụng nhiễu Gaussian DP \eqref{eq:lit_dp} đồng thời với nén trọng số \eqref{eq:lit_layer_quant} trên mô hình biên ít tham số, sai số lượng tử hóa cộng hưởng với nhiễu riêng tư có thể đẩy cập nhật vượt ngưỡng chịu đựng hội tụ.
+    \item \textbf{Byzantine Robustness $\leftrightarrow$ Statistical Skew:} Dưới phân phối lệch nhãn cực đoan ($\alpha = 0.1$), cập nhật hợp lệ của một nút biên chứa lớp hiếm có hướng lệch lớn so với số đông --- dễ bị nhầm với ngoại lai nếu áp dụng bộ lọc kháng tấn công quá chặt.
+\end{itemize}
+

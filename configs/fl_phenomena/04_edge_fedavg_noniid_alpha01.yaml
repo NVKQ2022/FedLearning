@@ -1,0 +1,49 @@
+# Axis 1: Statistical Skew
+# FedAvg severe Non-IID (Dirichlet alpha=0.1, K=5, T=12, E=2) exposing client drift & Class Gap.
+# Reproduce: ./venv/bin/fl-ids-sim --config configs/fl_phenomena/04_edge_fedavg_noniid_alpha01.yaml --output-root scenarios/fl_phenomena
+experiment_name: 04_edge_fedavg_noniid_alpha01
+seed: 42
+device: cpu
+data:
+  dataset_name: edge_iiotset
+  target_col: Attack_type
+  target_csv_path: datasets/Edge-IIoTset/ML-EdgeIIoT-dataset.csv
+  sample_size: 60000
+  test_size: 0.3
+  val_size: 0.1
+  scaler_type: robust
+  batch_size: 64
+model:
+  model_type: tabular_resnet
+  input_dim: 56
+  hidden_dims:
+  - 128
+  - 128
+  num_classes: 15
+  dropout_rate: 0.2
+loss:
+  loss_type: focal_loss
+  class_weight_strategy: none
+  focal_gamma: 2.0
+  use_class_weights: false
+optimizer:
+  optimizer_type: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 2
+  patience: 3
+  max_grad_norm: 5.0
+federated:
+  fraction_fit: 1.0
+  fraction_evaluate: 0.0
+  client_val_ratio: 0.2
+  client_test_ratio: 0.0
+  algorithm:
+    name: fedavg
+  num_clients: 5
+  num_rounds: 12
+  local_epochs: 2
+  partition_type: dirichlet
+  dirichlet_alpha: 0.1
+  min_fit_clients: 5
+  min_available_clients: 5

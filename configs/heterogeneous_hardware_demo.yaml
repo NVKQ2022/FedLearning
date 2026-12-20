@@ -1,0 +1,76 @@
+experiment_name: heterogeneous_hardware_demo
+seed: 42
+device: cpu
+
+data:
+  dataset_name: edge_iiotset
+  target_col: Attack_type
+  target_csv_path: datasets/Edge-IIoTset/ML-EdgeIIoT-dataset.csv
+  sample_size: 20000
+  test_size: 0.3
+  val_size: 0.1
+  scaler_type: robust
+  batch_size: 64
+
+model:
+  model_type: tabular_resnet
+  input_dim: 56
+  hidden_dims: [128, 128]
+  num_classes: 15
+  dropout_rate: 0.2
+
+loss:
+  loss_type: focal_loss
+  class_weight_strategy: none
+  focal_gamma: 2.0
+  use_class_weights: false
+
+optimizer:
+  optimizer_type: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 2
+  patience: 3
+  max_grad_norm: 5.0
+
+federated:
+  algorithm:
+    name: fedprox
+    mu: 0.001
+  num_clients: 5
+  num_rounds: 3
+  local_epochs: 2
+  partition_type: dirichlet
+  dirichlet_alpha: 0.5
+  fraction_fit: 1.0
+  fraction_evaluate: 0.0
+  client_val_ratio: 0.2
+  client_test_ratio: 0.0
+  min_fit_clients: 5
+  min_available_clients: 5
+  client_profiles:
+    0:
+      name: edge_server_gpu
+      device: cuda
+      num_threads: 4
+      batch_size: 128
+      local_epochs: 4
+    1:
+      name: jetson_orin
+      device: cpu
+      num_threads: 4
+      batch_size: 64
+      local_epochs: 3
+    2:
+      name: rpi4_gateway
+      device: cpu
+      num_threads: 2
+      batch_size: 32
+      local_epochs: 2
+    3:
+      name: rpi3_constrained
+      device: cpu
+      num_threads: 1
+      batch_size: 16
+      local_epochs: 1
+    # Client 4 omits custom overrides and uses shared experiment defaults (cpu, threads=1, bs=64, E_k=2)
