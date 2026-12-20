@@ -161,7 +161,12 @@ class TrackingStrategyWrapper(fl.server.strategy.Strategy if HAS_FLWR else objec
         if failures:
             logger.warning(f"[Server Round {server_round:02d}] ⚠️ {len(failures)} client(s) failed during fit.")
 
-        aggregated_parameters, aggregated_metrics = self.base_strategy.aggregate_fit(server_round, results, failures)
+        active_results = [(cp, fr) for cp, fr in results if getattr(fr, "num_examples", 0) > 0]
+        if not active_results:
+            logger.warning(f"[Server Round {server_round:02d}] ⚠️ All {len(results)} client(s) were dropped (0 valid updates); keeping previous weights.")
+            aggregated_parameters, aggregated_metrics = None, {}
+        else:
+            aggregated_parameters, aggregated_metrics = self.base_strategy.aggregate_fit(server_round, active_results, failures)
         round_duration = time.perf_counter() - self._round_start_time
         num_participating = len(results)
         round_comm_bytes = 2.0 * num_participating * self.model_size_bytes
