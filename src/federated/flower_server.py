@@ -202,6 +202,18 @@ class TrackingStrategyWrapper(fl.server.strategy.Strategy if HAS_FLWR else objec
         ]
         max_peak_rss = max(client_peak_rss) if client_peak_rss else 0.0
 
+        # Compute effective round bottleneck over kept (non-dropped) clients when available
+        # so dropped stragglers do not inflate simulated round/comm times.
+        kept_for_timing = active_results if active_results else results
+        active_sim_pairs = [
+            (
+                float(fit_res.metrics.get("sim_total_sec", 0.0)),
+                float(fit_res.metrics.get("sim_compute_sec", 0.0)),
+                float(fit_res.metrics.get("sim_comm_sec", 0.0)),
+            )
+            for _, fit_res in kept_for_timing
+            if fit_res.metrics and "sim_total_sec" in fit_res.metrics
+        ]
         sim_pairs = [
             (
                 float(fit_res.metrics.get("sim_total_sec", 0.0)),
@@ -211,10 +223,10 @@ class TrackingStrategyWrapper(fl.server.strategy.Strategy if HAS_FLWR else objec
             for _, fit_res in results
             if fit_res.metrics and "sim_total_sec" in fit_res.metrics
         ]
-        if sim_pairs:
-            bottleneck = max(sim_pairs, key=lambda t: t[0])
+        if active_sim_pairs:
+            bottleneck = max(active_sim_pairs, key=lambda t: t[0])
             sim_round_dur, _, sim_comm_overhead = bottleneck
-            sim_comp_max = max(t[1] for t in sim_pairs)
+            sim_comp_max = max(t[1] for t in active_sim_pairs)
             sim_oom_count = sum(
                 1 for _, fit_res in results
                 if fit_res.metrics and bool(fit_res.metrics.get("sim_oom_exceeded", False))
