@@ -130,7 +130,7 @@
     },
     "client_policy": {
       "type": "deadline_drop",
-      "deadline_sec": 3.0
+      "deadline_sec": 10.0
     }
   },
   "scenario_name": "09_mod4_straggler_deadline_drop",

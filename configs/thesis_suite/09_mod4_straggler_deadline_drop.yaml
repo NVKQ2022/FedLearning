@@ -87,4 +87,4 @@ modules:
     alpha: 0.1
   client_policy:
     type: deadline_drop
-    deadline_sec: 20.0
+    deadline_sec: 10.0
