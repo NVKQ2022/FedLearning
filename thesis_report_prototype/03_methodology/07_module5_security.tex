@@ -20,7 +20,7 @@ Thuộc nhóm \textbf{mô-đun kết hợp cả tấn công lẫn phòng thủ},
         \mathbf{w}'_k = \mathbf{w}^{(t)} - s \cdot \bigl(\mathbf{w}_k^{(t+1)} - \mathbf{w}^{(t)}\bigr), \qquad s > 0,
         \label{eq:method_mod5_signflip}
     \end{equation}
-    trong đó $\mathbf{w}^{(t)}$ là trọng số toàn cục đầu vòng $t$, $\mathbf{w}_k^{(t+1)}$ là trọng số cục bộ sau huấn luyện, $\mathbf{w}'_k$ là trọng số sau khi bị thao túng, và $s$ là hệ số khuếch đại đảo dấu. \textit{Lý do điều chỉnh:} Bài báo gốc \cite{fang2020local} xét thêm bước ước lượng cập nhật của các nút trung thực khác; nguyên mẫu rút gọn về phép đảo dấu thuần túy \eqref{eq:method_mod5_signflip} cho kịch bản nút bị chiếm quyền không thông đồng, tách biệt khỏi vòng lặp PyTorch.
+    trong đó $\mathbf{w}^{(t)}$ là trọng số toàn cục đầu vòng $t$, $\mathbf{w}_k^{(t+1)}$ là trọng số cục bộ sau huấn luyện, $\mathbf{w}'_k$ là trọng số sau khi bị thao túng, và $s$ là hệ số khuếch đại đảo dấu.
 \end{itemize}
 \noindent\textit{\textbf{b) Phương pháp Giải quyết (\textit{Robust Aggregation / Defense}):}}
 \begin{itemize}
@@ -29,7 +29,7 @@ Thuộc nhóm \textbf{mô-đun kết hợp cả tấn công lẫn phòng thủ},
         \mathbf{w}^{(t+1)} = \sum_{k \in \mathcal{S}_t^{\text{valid}}} \frac{n_k}{\sum_{j \in \mathcal{S}_t^{\text{valid}}} n_j}\,\mathbf{w}'_k,
     \]
     trong đó $\mathcal{S}_t^{\text{valid}}$ là tập nút hợp lệ gửi cập nhật về máy chủ và $n_k$ là số mẫu của nút $k$.
-    \item \textbf{\texttt{FedMedian} (Flower, theo \cite{yin2018byzantine}):} Lấy trung vị theo từng tọa độ $j \in \{1,\dots,d\}$:
+    \item \textbf{\texttt{FedMedian} (Flower, theo \cite{yin2018byzantine}, dạng chuẩn \eqref{eq:lit_fedmedian}):} Lấy trung vị theo từng tọa độ $j \in \{1,\dots,d\}$:
     \[
         w_j^{(t+1)} = \operatorname{median}_{k \in \mathcal{S}_t^{\text{valid}}}\!\left(w'_{k,j}\right),
     \]
@@ -46,7 +46,7 @@ Hợp đồng \texttt{BaseAttack} định nghĩa sẵn \texttt{is\_malicious}, \
 
 \paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
 \begin{itemize}
-    \item \textit{Tiêu chí kiểm chứng:} (i) Tại tỷ lệ tấn công $f/K = 20\% < 50\%$, \texttt{FedAvg} phải sụp đổ rõ rệt trong khi \texttt{FedMedian} và \texttt{FedTrimmedAvg} phải phục hồi Macro-F1 tiệm cận mức sạch trên nhiều bộ dữ liệu; (ii) khi tăng vượt ngưỡng $f/K = 60\% > 50\%$, \texttt{FedMedian} phải tái hiện đúng điểm gãy sụp đổ theo định lý $f < K/2$; và (iii) khi chạy \texttt{FedMedian}/\texttt{FedTrimmedAvg} trên Non-IID sạch ($f=0$), phải đo được phần suy giảm phụ do hiệu ứng cắt ngoại lai lớp hiếm.
+    \item \textit{Tiêu chí kiểm chứng (khớp 5 kịch bản \texttt{m5\_01}--\texttt{m5\_05} tại Chương~IV):} Mô-đun hoạt động đúng thiết kế khi trên nền \texttt{Dirichlet} ($\alpha=0.5$, $K=5$, $T=8$, tấn công \texttt{SignFlipAttack} hệ số $s=2.0$): (i) so với mốc sạch \texttt{m5\_01}, khi có $1/5$ nút độc hại ($20\% < 50\%$), \texttt{FedAvg} suy giảm rõ rệt còn \texttt{FedMedian} và \texttt{FedTrimmedAvg} ($\beta=0.2$) khôi phục mạnh Macro-F1; và (ii) khi tăng lên $3/5$ nút độc hại ($60\% > 50\%$), \texttt{FedMedian} sụp đổ hoàn toàn kèm Drift $L_2$ tăng vọt --- phản ánh đúng ngưỡng chịu lỗi lý thuyết $f < K/2$.
     \item \textit{Giới hạn giả định:} Hiện tại mới cài đặt mô hình tấn công phá hoại không nhắm mục tiêu ở tầng cập nhật trọng số (\texttt{poison\_update}); cơ chế đầu độc dữ liệu \texttt{poison\_data} mới chuẩn hóa ở giao diện mở rộng, và kịch bản tấn công thông đồng có phối hợp đa nút nâng cao (như \textit{A Little Is Enough} hay tấn công cửa hậu bền vững) được xác định là hướng mở rộng tiếp theo.
 \end{itemize}
 

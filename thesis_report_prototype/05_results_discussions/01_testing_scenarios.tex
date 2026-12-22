@@ -1,0 +1,104 @@
+\section{Testing Scenarios}
+\label{sec:testing_scenarios}
+
+Các kịch bản thử nghiệm trong chương này được thiết kế để \textbf{kiểm chứng từng mô-đun và từng phương pháp đã cài đặt trong nguyên mẫu hoạt động đúng như đặc tả}. Để bảo đảm kết quả kiểm chứng \textbf{không bị thiên lệch vào một bộ dữ liệu hay kiến trúc mô hình duy nhất}, cùng một bộ \textbf{22 kịch bản đồng nhất} (kiểm soát đúng một biến thay đổi tại mỗi thời điểm, lưu cấu hình YAML tại \texttt{configs/module\_ablation/}) được triển khai song song trên \textbf{hai cấu hình huấn luyện độc lập}, tạo thành tổng cộng \textbf{44 kết quả kịch bản}. Trong 22 kịch bản mỗi bộ, các kịch bản dùng chung cấu hình nền (đánh dấu $^{*}$ và $^{\dagger}$ tại Bảng~\ref{tab:ch4_ablation_spec}) được thực thi một lần làm mốc đối chứng chung.
+
+\subsection{Two Independent Training Setups}
+\label{subsec:ch4_training_sets}
+
+Bảng~\ref{tab:ch4_training_sets} đối chiếu hai cấu hình huấn luyện (\textit{training aspects}) được giữ cố định xuyên suốt 22 kịch bản mỗi bộ. Toàn bộ thực nghiệm chạy thực tế trên động cơ Ray VCE (CPU) với cùng hàm mất mát \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, trọng số cân bằng), bộ tối ưu \texttt{AdamW} ($\text{lr} = 10^{-3}$, $\text{weight\_decay} = 10^{-4}$), số nút biên $K = 5$, số vòng $T = 8$, số epoch cục bộ mặc định $E = 2$, nền phân hoạch \texttt{Dirichlet} $\alpha = 0.5$ cho Mô-đun~2--6 và hạt giống ngẫu nhiên khóa cứng \texttt{seed = 42}.
+
+\begin{table}[H]
+\centering
+\caption{Hai bộ cấu hình huấn luyện độc lập dùng chung giao thức 22 kịch bản.}
+\label{tab:ch4_training_sets}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{p{3.1cm} X X}
+\toprule
+\textbf{Thuộc tính} & \textbf{Bộ A: \texttt{edge\_iiotset\_resnet\_focal\_adamw}} & \textbf{Bộ B: \texttt{ton\_iot\_cnn1d\_focal\_adamw}} \\
+\midrule
+Bộ dữ liệu & Full \textbf{Edge-IIoTset} ($157{,}800$ bản ghi, $15$ lớp) & Full \textbf{TON\_IoT} ($211{,}043$ bản ghi, $10$ lớp) \\
+Kiến trúc mô hình & \texttt{TabularResNet} (\texttt{LayerNorm}, $[128,64]$) & \texttt{Tabular1DCNN} (\texttt{GroupNorm}, $[128,64]$) \\
+Dung lượng tải FP32 & $11.662\text{ MB}$ ($8$ vòng, $K=5$) & $3.605\text{ MB}$ ($8$ vòng, $K=5$) \\
+Tiền xử lý & Tách phân tầng chống rò rỉ, \texttt{RobustScaler} & Tách phân tầng chống rò rỉ, \texttt{RobustScaler} \\
+Ngưỡng \texttt{deadline\_sec} & $10.0\text{ s}$ (cắt $20\%$ nút chậm nhất/vòng) & $42.0\text{ s}$ (cắt $20\%$ nút chậm nhất/vòng) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cấu hình huấn luyện nền (\textit{training set}) được cố định trên từng bộ nhằm cô lập hoàn toàn tác động của sáu mô-đun FL, gồm ba thành phần chính:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Mô hình (\textit{Model}):} Sử dụng hai kiến trúc học sâu dạng bảng không dùng \texttt{BatchNorm} để tránh sai lệch thống kê dưới dữ liệu Non-IID: \texttt{TabularResNet} (khối dư dùng \texttt{LayerNorm}, hai tầng ẩn $[128, 64]$, dropout $0.2$) cho Bộ~A và \texttt{Tabular1DCNN} (tích chập 1D dùng \texttt{GroupNorm}, dung lượng tham số nhỏ hơn $\sim 3.2\times$) cho Bộ~B.
+    \item \textbf{Hàm mất mát (\textit{Loss}):} Áp dụng \texttt{MultiClassFocalLoss} ($\gamma = 2.0$, trọng số lớp \texttt{balanced}) nhằm tăng trọng số phạt cho các mẫu khó và lớp tấn công thiểu số dưới tỷ lệ mất cân bằng cao của dữ liệu IoT/IIoT.
+    \item \textbf{Bộ tối ưu (\textit{Optimizer}):} Sử dụng \texttt{AdamW} ($\text{lr} = 10^{-3}$, $\text{weight\_decay} = 10^{-4}$) giúp hội tụ nhanh, ổn định trong số vòng huấn luyện gọn ($T = 8$, $E = 2$) trên CPU và tách biệt suy giảm trọng số khỏi bước cập nhật gradient thích ứng.
+\end{itemize}
+
+\subsection{Uniform 22-Scenario Specification (Input / Output Parameters)}
+\label{subsec:ch4_scenario_spec}
+
+Bảng~\ref{tab:ch4_ablation_spec} liệt kê đầy đủ tham số đầu vào thay đổi (\textit{Input}), thước đo đầu ra cần quan sát (\textit{Output}) và hành vi dự kiến (\textit{Expect}) cho từng kịch bản trong cả 22 kịch bản của mỗi bộ. Trong đó, hồ sơ phần cứng--mạng bất đối xứng 5 tầng (\texttt{Het.\ 5-Tier}, áp dụng cho \texttt{m2\_02}, \texttt{m2\_03}, \texttt{m4\_01}, \texttt{m4\_02}) được khai báo tại Bảng~\ref{tab:ch4_het_profiles}, còn nhóm nén truyền thông (\texttt{m3\_01}--\texttt{m3\_03}) dùng chung hồ sơ băng thông hẹp (\texttt{cpu=2.0}, \texttt{BW=0.5 Mbps}, \texttt{RTT=80 ms}, \texttt{jitter=10 ms}, \texttt{loss=1\%}).
+
+\begin{table}[H]
+\centering
+\caption{Đặc tả 22 kịch bản đồng nhất (Input Parameters, Output Metrics và Expect) áp dụng cho cả hai bộ huấn luyện.}
+\label{tab:ch4_ablation_spec}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.03}
+\begin{tabularx}{\textwidth}{p{3.6cm} p{3.7cm} p{2.4cm} X}
+\toprule
+\textbf{Kịch bản (ID)} & \textbf{Tham số thay đổi (\textit{Input})} & \textbf{Chỉ số chính (\textit{Output})} & \textbf{Hành vi dự kiến (\textit{Expect})} \\
+\midrule
+\texttt{m1\_01\_iid} & \texttt{IIDDistribution}, \texttt{FedAvg} & Macro-F1, Drift, Gap & Đường chuẩn cao nhất, Gap thấp nhất \\
+\texttt{m1\_02\_dirichlet\_a10} & \texttt{Dirichlet} ($\alpha=1.0$) & Macro-F1, Drift, Gap & Giảm nhẹ so với IID \\
+\texttt{m1\_03\_dirichlet\_a05}$^{*}$ & \texttt{Dirichlet} ($\alpha=0.5$) & Macro-F1, Drift, Gap & Nền chung cho M2--M6 \\
+\texttt{m1\_04\_dirichlet\_a01} & \texttt{Dirichlet} ($\alpha=0.1$) & Macro-F1, Drift, Gap & Suy giảm mạnh, Gap tăng rõ \\
+\texttt{m1\_05\_label\_shard\_m3} & \texttt{LabelShard} ($m=3$) & Macro-F1, Drift, Gap & Thấp nhất nhóm M1, Gap cao nhất \\
+\addlinespace
+\texttt{m2\_01\_homogeneous}$^{*}$ & Hồ sơ đồng nhất, \texttt{FedAvg} & SimT, SimC, OOM & Mốc thời gian đồng đều, OOM $=0$ \\
+\texttt{m2\_02\_hetero\_5tier}$^{\dagger}$ & \texttt{Het.\ 5-Tier}, \texttt{FedAvg} & SimT, SimC, P95/Avg, OOM & Thời gian và P95/Avg tăng, OOM $>0$ \\
+\texttt{m2\_03\_fedprox\_mu005} & \texttt{Het.\ 5-Tier}, \texttt{FedProx} ($\mu=0.05$) & Drift $L_2$, Macro-F1 & Drift $L_2$ giảm mạnh so với \texttt{m2\_02} \\
+\addlinespace
+\texttt{m3\_01\_noop\_fp32} & BW $0.5$ Mbps, \texttt{NoOp} (\texttt{FP32}) & Upload MB, SimC, F1 & Mốc tải lên và trễ mạng gốc \\
+\texttt{m3\_02\_fp16} & BW $0.5$ Mbps, \texttt{FP16} & Upload MB, SimC, F1 & Upload $-50\%$, SimC giảm gần nửa \\
+\texttt{m3\_03\_layer\_adaptive} & BW $0.5$ Mbps, \texttt{LayerAdaptive} & Upload MB, SimC, F1 & Upload $\approx -49\%$, giữ ổn định lớp nhỏ \\
+\addlinespace
+\texttt{m4\_01\_noop\_policy}$^{\dagger}$ & \texttt{Het.\ 5-Tier}, \texttt{NoOpClientPolicy} & Drop, SimC, P95/Avg & Drop $=0$, lộ rõ đuôi chậm \\
+\texttt{m4\_02\_deadline\_drop} & \texttt{Het.\ 5-Tier}, \texttt{DeadlineDrop} & Drop, SimT, SimC, Gap & Drop $>0$, giảm mạnh SimT/SimC \\
+\texttt{m4\_03\_partial\_06} & Đồng nhất, \texttt{fraction\_fit=0.6} & Upload MB, SimT, F1 & Chỉ chọn $3/5$ nút, Upload $-40\%$ \\
+\addlinespace
+\texttt{m5\_01\_clean\_fedavg}$^{*}$ & \texttt{NoOpAttack}, \texttt{FedAvg} & Macro-F1, Drift, Gap & Mốc sạch không bị tấn công \\
+\texttt{m5\_02\_signflip\_1of5\_avg} & \texttt{SignFlip} ($[1], s=2$), \texttt{FedAvg} & Macro-F1, Drift, Gap & Suy giảm rõ rệt do đảo dấu \\
+\texttt{m5\_03\_signflip\_1of5\_med} & \texttt{SignFlip} ($[1], s=2$), \texttt{FedMedian} & Macro-F1, Drift, Gap & Phục hồi gần mốc sạch ($f<K/2$) \\
+\texttt{m5\_04\_signflip\_1of5\_trim} & \texttt{SignFlip} ($[1], s=2$), \texttt{Trimmed} ($0.2$) & Macro-F1, Drift, Gap & Phục hồi gần mốc sạch ($f<K/2$) \\
+\texttt{m5\_05\_signflip\_3of5\_med} & \texttt{SignFlip} ($[1,2,3]$), \texttt{FedMedian} & Macro-F1, Drift, Gap & Sụp đổ hoàn toàn ($f>K/2$) \\
+\addlinespace
+\texttt{m6\_01\_noop\_privacy}$^{*}$ & \texttt{NoOpPrivacy}, \texttt{FedAvg} & Macro-F1, Drift, Gap & Mốc sạch không thêm nhiễu DP \\
+\texttt{m6\_02\_gaussian\_dp} & \texttt{GaussianDP} ($C=1, \sigma=0.01$) & Macro-F1, Drift, Gap & Giảm F1, tăng Drift và Gap Alerts \\
+\texttt{m6\_03\_adaptive\_dp} & \texttt{AGC-DP} ($C_0=1, \sigma=0.01, q=0.5$) & Macro-F1, Drift, Gap & Đánh đổi tương tự, trượt ngưỡng $C_t$ \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Các kịch bản đánh dấu $^{*}$ có cấu hình trùng hệt nhau (nền \texttt{Dirichlet} $\alpha=0.5$, \texttt{FedAvg}, đồng nhất); hai kịch bản đánh dấu $^{\dagger}$ có cấu hình trùng nhau (\texttt{Het.\ 5-Tier}, \texttt{FedAvg}, \texttt{NoOpClientPolicy}).
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Hồ sơ phần cứng--mạng 5 tầng (\texttt{Het.\ 5-Tier}) áp dụng cho các kịch bản \texttt{m2\_02}, \texttt{m2\_03}, \texttt{m4\_01} và \texttt{m4\_02}.}
+\label{tab:ch4_het_profiles}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{c l c c c c c c c}
+\toprule
+\textbf{Client} & \textbf{Vai trò mô phỏng} & \textbf{CPU} & \textbf{RAM} & \textbf{BW (Mbps)} & \textbf{RTT (ms)} & \textbf{Jitter (ms)} & \textbf{Loss (\%)} & \textbf{$E_k$} \\
+\midrule
+\texttt{0} & \texttt{strong\_gateway} & $4.0$ & $4\text{ GB}$ & $50.0$ & $10$ & $2$ & $0.0$ & $2$ \\
+\texttt{1} & \texttt{mid\_edge\_box} & $2.0$ & $2\text{ GB}$ & $10.0$ & $25$ & $5$ & $0.5$ & $2$ \\
+\texttt{2} & \texttt{arm\_gateway} & $1.0$ & $1\text{ GB}$ & $2.0$ & $60$ & $10$ & $1.0$ & $2$ \\
+\texttt{3} & \texttt{constrained\_rpi} & $0.5$ & $512\text{ MB}$ & $0.5$ & $150$ & $25$ & $3.0$ & $1$ \\
+\texttt{4} & \texttt{weak\_lte\_sensor} & $0.25$ & $256\text{ MB}$ & $0.25$ & $300$ & $50$ & $5.0$ & $1$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,97 @@
+{
+  "experiment_name": "m5_03_signflip_1of5_fedmedian",
+  "seed": 42,
+  "device": "auto",
+  "data": {
+    "dataset_name": "ton_iot",
+    "target_col": null,
+    "gdrive_csv": "/content/drive/MyDrive/NguyenVietKyQuanKLTN/datasets/merged_CICIOT2023_data.csv",
+    "alt_gdrive_csv": "/content/drive/MyDrive/FedLearning/merged_CICIOT2023_data.csv",
+    "target_csv_path": "/content/FedLearning/datasets/CICIOT2023/merged_CICIOT2023_data.csv",
+    "checkpoints_dir": "/content/drive/MyDrive/NguyenVietKyQuanKLTN/checkpoints",
+    "reports_dir": "/content/drive/MyDrive/NguyenVietKyQuanKLTN/reports",
+    "sample_size": null,
+    "test_size": 0.2,
+    "val_size": 0.1,
+    "scaler_type": "robust",
+    "batch_size": 128
+  },
+  "model": {
+    "model_type": "tabular_cnn1d",
+    "input_dim": 112,
+    "hidden_dims": [
+      128,
+      64
+    ],
+    "num_classes": 10,
+    "dropout_rate": 0.2
+  },
+  "loss": {
+    "loss_type": "focal_loss",
+    "class_weight_strategy": "balanced",
+    "focal_gamma": 2.0,
+    "use_class_weights": true
+  },
+  "optimizer": {
+    "optimizer_type": "adamw",
+    "learning_rate": 0.001,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "epochs": 15,
+    "patience": 4,
+    "max_grad_norm": 5.0,
+    "monitor_metric": "val_loss",
+    "save_top_k": 3,
+    "verbose": true
+  },
+  "federated": {
+    "scenario_name": "m5_03_signflip_1of5_fedmedian",
+    "algorithm": {
+      "name": "fedmedian"
+    },
+    "federated_strategy": "fedmedian",
+    "num_clients": 5,
+    "num_rounds": 8,
+    "local_epochs": 2,
+    "partition_type": "iid",
+    "dirichlet_alpha": 0.5,
+    "fraction_fit": 1.0,
+    "fraction_evaluate": 0.0,
+    "client_val_ratio": 0.2,
+    "client_test_ratio": 0.0,
+    "min_fit_clients": 2,
+    "min_available_clients": 2,
+    "mu": 0.0,
+    "client_profiles": {
+      "default": {
+        "memory_limit": "2g",
+        "cpu_limit": 2.0,
+        "bandwidth_mbps": 10.0,
+        "latency_ms": 20.0,
+        "jitter_ms": 5.0,
+        "packet_loss_pct": 0.0
+      }
+    }
+  },
+  "modules": {
+    "data_distribution": {
+      "type": "dirichlet",
+      "alpha": 0.5,
+      "min_samples_per_client": 100,
+      "max_retries": 50
+    },
+    "attack": {
+      "type": "sign_flip",
+      "malicious_client_ids": [
+        1
+      ],
+      "scale": 2.0
+    }
+  },
+  "scenario_name": "m5_03_signflip_1of5_fedmedian",
+  "num_clients": 5,
+  "input_dim": 112,
+  "num_classes": 10,
+  "client_val_ratio": 0.2,
+  "client_test_ratio": 0.0
+}

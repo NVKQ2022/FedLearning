@@ -17,7 +17,7 @@ Bám sát nguyên tắc không tái phát minh lại những thành phần hạ 
 \midrule
 \textbf{Điều phối FL \& Ảo hóa nút} & Flower (\texttt{flwr}), động cơ Ray VCE, các chiến lược chuẩn \texttt{FedAvg}, \texttt{FedProx}, \texttt{FedMedian}, \texttt{FedTrimmedAvg}. & Lớp bọc theo dõi \texttt{TrackingStrategyWrapper} đo đồng bộ tải hiệu dụng, Drift $L_2$, tỷ lệ straggler $P_{95}/\text{Avg}$, tỷ lệ rớt và kích hoạt đánh giá tập kiểm định độc lập. \\
 \addlinespace
-\textbf{Tiền xử lý \& Kiến trúc Mô hình} & Thư viện PyTorch, scikit-learn (\texttt{RobustScaler}, tách phân tầng), pandas/NumPy. & Đường ống chống rò rỉ đa bộ dữ liệu 60/10/30; ba kiến trúc bảng chuẩn hóa bất biến (\texttt{TabularMLP}, \texttt{TabularResNet} dùng \texttt{LayerNorm}, \texttt{Tabular1DCNN} dùng \texttt{GroupNorm}); hàm mất mát \texttt{MultiClassFocalLoss}. \\
+\textbf{Tiền xử lý \& Kiến trúc Mô hình} & Thư viện PyTorch, scikit-learn (\texttt{RobustScaler}, tách phân tầng), pandas/NumPy. & Đường ống chống rò rỉ đa bộ dữ liệu 70/10/20; ba kiến trúc bảng chuẩn hóa bất biến (\texttt{TabularMLP}, \texttt{TabularResNet} dùng \texttt{LayerNorm}, \texttt{Tabular1DCNN} dùng \texttt{GroupNorm}); hàm mất mát \texttt{MultiClassFocalLoss}. \\
 \addlinespace
 \textbf{Mô phỏng Phần cứng--Mạng} & Mô hình tham số độ trễ--băng thông kiểu FedScale \cite{lai2022fedscale}, giao diện \texttt{NumPyClient} của Flower. & Bộ điều hợp \texttt{FedScaleClientAdapter} chèn chuỗi móc nối 6 bước; trình chuẩn hóa cấu hình phân cấp \texttt{client\_profiles}; bộ đo RSS thực và cảnh báo \textit{soft OOM}. \\
 \addlinespace
@@ -47,9 +47,9 @@ Cơ chế đóng gói toàn bộ điểm mở rộng vào một bó mô-đun duy
 \addlinespace
 \textbf{3. Communication Efficiency} & Giải pháp & Hợp đồng nén trọng số (\texttt{FP32} nguyên bản) & \texttt{NoOpCompressor}, \texttt{FP16Compressor}, \texttt{Layer\-Adaptive\-Quantizer}. \\
 \addlinespace
-\textbf{4. Stragglers \& Participation} & Cả hai (Sự cố + Xử lý) & Hợp đồng chính sách nút (giữ 100\% nút hoàn tất) & \texttt{NoOpClientPolicy}, \texttt{DeadlineDropPolicy}, điểm mở rộng \texttt{select\_clients}. \\
+\textbf{4. Stragglers \& Participation} & Cả hai (Sự cố + Xử lý) & Hợp đồng chính sách nút (giữ 100\% nút hoàn tất) & \texttt{NoOpClientPolicy}, \texttt{DeadlineDropPolicy}, \texttt{fraction\_fit}. \\
 \addlinespace
-\textbf{5. Security} & Cả hai (Sự cố + Xử lý) & Hợp đồng tấn công (100\% nút trung thực) & \texttt{NoOpAttack}, \texttt{SignFlipAttack}, điểm mở rộng \texttt{poison\_data}; dùng sẵn \texttt{FedMedian}, \texttt{FedTrimmedAvg}. \\
+\textbf{5. Security} & Cả hai (Sự cố + Xử lý) & Hợp đồng tấn công (100\% nút trung thực) & \texttt{NoOpAttack}, \texttt{SignFlipAttack}; dùng sẵn \texttt{FedMedian}, \texttt{FedTrimmedAvg}. \\
 \addlinespace
 \textbf{6. Privacy Protection} & Giải pháp & Hợp đồng bảo vệ cập nhật (không thêm nhiễu) & \texttt{NoOpPrivacy}, \texttt{GaussianDP}, \texttt{Adaptive\-Gaussian\-Clipping\-DP}. \\
 \bottomrule

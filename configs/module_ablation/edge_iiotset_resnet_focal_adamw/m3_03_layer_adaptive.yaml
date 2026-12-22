@@ -1,0 +1,47 @@
+experiment:
+  name: m3_03_layer_adaptive
+  seed: 42
+  device: auto
+data:
+  dataset_name: edge_iiotset
+  sample_size: null
+  batch_size: 128
+  scaler_type: robust
+model:
+  model_type: tabular_resnet
+  hidden_dims:
+  - 128
+  - 64
+  dropout_rate: 0.2
+loss:
+  loss_type: focal_loss
+  focal_gamma: 2.0
+  class_weight_strategy: balanced
+optimizer:
+  optimizer_type: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+federated:
+  algorithm:
+    name: fedavg
+  num_clients: 5
+  num_rounds: 8
+  local_epochs: 2
+  fraction_fit: 1.0
+  client_profiles:
+    default:
+      cpu_limit: 2.0
+      memory_limit: 2g
+      bandwidth_mbps: 0.5
+      latency_ms: 80.0
+      jitter_ms: 10.0
+      packet_loss_pct: 1.0
+modules:
+  data_distribution:
+    type: dirichlet
+    alpha: 0.5
+    min_samples_per_client: 100
+    max_retries: 50
+  compressor:
+    type: layer_adaptive
+    min_fp16_size: 16

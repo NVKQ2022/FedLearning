@@ -1,0 +1,24 @@
+{
+  "scenario_name": "m5_04_signflip_1of5_fedtrimmed",
+  "model_type": "tabular_cnn1d",
+  "input_dim": 112,
+  "num_classes": 10,
+  "class_names": [
+    "backdoor",
+    "ddos",
+    "dos",
+    "injection",
+    "mitm",
+    "normal",
+    "password",
+    "ransomware",
+    "scanning",
+    "xss"
+  ],
+  "num_clients": 5,
+  "total_train_samples": 147730,
+  "total_val_samples": 21104,
+  "total_test_samples": 42209,
+  "client_val_ratio": 0.2,
+  "client_test_ratio": 0.0
+}

@@ -1,0 +1,30 @@
+\subsection{Module 4: Stragglers \& Client Participation}
+\label{subsec:results_m4}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả Mô-đun~4 (cắt hạn chót trên \texttt{Het.\ 5-Tier} và tham gia bán phần \texttt{fraction\_fit=0.6}).}
+\label{tab:ch4_m4}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{l | r r r r | r r r r}
+\toprule
+ & \multicolumn{4}{c|}{\textbf{Bộ A: Edge-IIoTset (ResNet)}} & \multicolumn{4}{c}{\textbf{Bộ B: TON\_IoT (1D-CNN)}} \\
+\textbf{Chính sách / Tham gia vòng} & \textbf{Drop} & \textbf{SimC (s)} & \textbf{Upload} & \textbf{F1 (\%)} & \textbf{Drop} & \textbf{SimC (s)} & \textbf{Upload} & \textbf{F1 (\%)} \\
+\midrule
+\texttt{m4\_01\_noop\_policy} (chờ tất cả) & 0.0 & 84.75 & 11.662 & 66.94 & 0.0 & 27.83 & 3.605 & 80.08 \\
+\texttt{m4\_02\_deadline\_drop} (cắt nút chậm) & \textbf{0.2} & \textbf{41.61} & 11.662 & 65.16 & \textbf{0.2} & \textbf{3.58} & 3.605 & 80.00 \\
+\texttt{m4\_03\_partial\_06} (chọn $3/5$ nút) & 0.0 & 2.11 & \textbf{6.997} & 68.92 & 0.0 & 0.76 & \textbf{2.163} & 81.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:} Khi không cắt hạn chót (\texttt{m4\_01}), máy chủ luôn phải chờ nút chậm nhất nên thời gian mạng kéo dài ($84.75\text{ s}$ và $27.83\text{ s}$). Khi bật \texttt{DeadlineDropPolicy} (\texttt{m4\_02}), nút yếu nhất ($20\%$ mỗi vòng) bị loại đúng theo ngưỡng, giúp thời gian mạng giảm mạnh ($84.75 \to 41.61\text{ s}$ và $27.83 \to 3.58\text{ s}$) nhưng làm tăng cảnh báo bỏ sót lớp cục bộ (\texttt{Gap}: $20 \to 30$ ở Bộ~A và $15 \to 18$ ở Bộ~B). Ở kịch bản tham gia bán phần \texttt{fraction\_fit=0.6} (\texttt{m4\_03}), dung lượng tải lên giảm chính xác $40\%$ đúng tỷ lệ $3/5$ nút tham gia ($6.997$ và $2.163\text{ MB}$, Hình~\ref{fig:ch4_m4}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig_ch4_m4.png}
+    \caption{Biểu đồ kết quả Mô-đun~4: (a) giảm thời gian mạng khi cắt hạn chót nút chậm và (b) giảm $40\%$ tải lên khi chọn $3/5$ client.}
+    \label{fig:ch4_m4}
+\end{figure}

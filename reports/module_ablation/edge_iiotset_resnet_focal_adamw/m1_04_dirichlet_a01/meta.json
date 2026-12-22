@@ -1,0 +1,29 @@
+{
+  "scenario_name": "m1_04_dirichlet_a01",
+  "model_type": "tabular_resnet",
+  "input_dim": 57,
+  "num_classes": 15,
+  "class_names": [
+    "Backdoor",
+    "DDoS_HTTP",
+    "DDoS_ICMP",
+    "DDoS_TCP",
+    "DDoS_UDP",
+    "Fingerprinting",
+    "MITM",
+    "Normal",
+    "Password",
+    "Port_Scanning",
+    "Ransomware",
+    "SQL_injection",
+    "Uploading",
+    "Vulnerability_scanner",
+    "XSS"
+  ],
+  "num_clients": 5,
+  "total_train_samples": 110460,
+  "total_val_samples": 15780,
+  "total_test_samples": 31560,
+  "client_val_ratio": 0.2,
+  "client_test_ratio": 0.0
+}

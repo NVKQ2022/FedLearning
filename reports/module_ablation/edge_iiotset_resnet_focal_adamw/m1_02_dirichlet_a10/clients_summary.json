@@ -1,0 +1,52 @@
+[
+  {
+    "client_id": 0,
+    "samples": 17751,
+    "train_samples": 14200,
+    "val_samples": 3551,
+    "test_samples": 0,
+    "dominant_class": "SQL_injection",
+    "dominant_pct": 20.61,
+    "entropy": 0.8051
+  },
+  {
+    "client_id": 1,
+    "samples": 24248,
+    "train_samples": 19398,
+    "val_samples": 4850,
+    "test_samples": 0,
+    "dominant_class": "Password",
+    "dominant_pct": 17.54,
+    "entropy": 0.8906
+  },
+  {
+    "client_id": 2,
+    "samples": 30621,
+    "train_samples": 24496,
+    "val_samples": 6125,
+    "test_samples": 0,
+    "dominant_class": "Normal",
+    "dominant_pct": 32.11,
+    "entropy": 0.7855
+  },
+  {
+    "client_id": 3,
+    "samples": 15152,
+    "train_samples": 12121,
+    "val_samples": 3031,
+    "test_samples": 0,
+    "dominant_class": "Ransomware",
+    "dominant_pct": 33.32,
+    "entropy": 0.7822
+  },
+  {
+    "client_id": 4,
+    "samples": 22688,
+    "train_samples": 18150,
+    "val_samples": 4538,
+    "test_samples": 0,
+    "dominant_class": "Normal",
+    "dominant_pct": 23.62,
+    "entropy": 0.8507
+  }
+]

@@ -1,0 +1,37 @@
+\section{Results and Analysis}
+\label{sec:results_analysis}
+
+Phần này trình bày kết quả kiểm chứng \textbf{riêng theo từng mô-đun} (từ Mô-đun~1 đến Mô-đun~6) trên hai cấu hình huấn luyện độc lập là \textbf{Bộ~A} (full \texttt{Edge-IIoTset} + \texttt{TabularResNet}) và \textbf{Bộ~B} (full \texttt{TON\_IoT} + \texttt{Tabular1DCNN}). Mỗi mô-đun gồm một bảng số liệu đối chiếu trực tiếp các phương pháp bên trong mô-đun và phần phân tích ngắn gọn xem kết quả có khớp kỳ vọng thiết kế hay không.
+
+\subsection{Module 1: Statistical Heterogeneity}
+\label{subsec:results_m1}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả Mô-đun~1 (\texttt{FedAvg}, $K=5$, $T=8$, chỉ thay đổi cách chia dữ liệu).}
+\label{tab:ch4_m1}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{l | r r r | r r r}
+\toprule
+ & \multicolumn{3}{c|}{\textbf{Bộ A: Edge-IIoTset (ResNet)}} & \multicolumn{3}{c}{\textbf{Bộ B: TON\_IoT (1D-CNN)}} \\
+\textbf{Phương pháp chia dữ liệu} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{Gap} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{Gap} \\
+\midrule
+\texttt{m1\_01\_iid} (chia đều) & \textbf{74.37} & 3.230 & \textbf{5} & \textbf{81.74} & \textbf{1.756} & \textbf{0} \\
+\texttt{m1\_02\_dirichlet\_a10} ($\alpha=1.0$) & 71.72 & 3.419 & 16 & 79.91 & 2.238 & 6 \\
+\texttt{m1\_03\_dirichlet\_a05} ($\alpha=0.5$) & 66.80 & 3.597 & 26 & 78.93 & 2.495 & 9 \\
+\texttt{m1\_04\_dirichlet\_a01} ($\alpha=0.1$) & 55.91 & 3.936 & 49 & 69.43 & 2.693 & 25 \\
+\texttt{m1\_05\_label\_shard\_m3} ($m=3$) & \textbf{41.16} & 3.076 & \textbf{64} & \textbf{27.17} & \textbf{2.774} & \textbf{58} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:} Khi giảm dần tham số $\alpha$ từ chia đều (\texttt{IID}) xuống lệch nặng ($\alpha=0.1$) rồi cắt lát lớp (\texttt{LabelShard} $m=3$), mô hình học kém dần rất đều đặn ở \textbf{cả hai bộ dữ liệu} (\texttt{F1} giảm từ $74.37\% \to 41.16\%$ ở Bộ~A và $81.74\% \to 27.17\%$ ở Bộ~B). Đồng thời, số cảnh báo lệch lớp cục bộ--toàn cục (\texttt{Gap}) tăng liên tục từ $5 \to 64$ và $0 \to 58$. Điều này cho thấy các bộ chia dữ liệu của Mô-đun~1 tạo đúng mức độ Non-IID từ nhẹ đến cực đoan như thiết kế (Hình~\ref{fig:ch4_m1}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig_ch4_m1.png}
+    \caption{Biểu đồ kết quả Mô-đun~1: (a) suy giảm \texttt{Macro-F1} và (b) gia tăng cảnh báo \texttt{Class-Gap} qua 5 mức phân phối dữ liệu.}
+    \label{fig:ch4_m1}
+\end{figure}

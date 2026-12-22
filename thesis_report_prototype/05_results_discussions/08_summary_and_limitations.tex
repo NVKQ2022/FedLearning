@@ -1,0 +1,31 @@
+\subsection{Summary and Limitations}
+\label{subsec:results_discussion}
+
+Bảng~\ref{tab:ch4_expectation_check} tóm tắt nhanh kết quả kiểm chứng của cả 6 mô-đun. Toàn bộ \textbf{6/6 mô-đun} đều phản ứng đúng với kỳ vọng thiết kế trên cả hai bộ huấn luyện độc lập (\texttt{Edge-IIoTset + ResNet} và \texttt{TON\_IoT + 1D-CNN}), cho thấy nguyên mẫu hoạt động đúng và không bị lệch vào riêng một bộ dữ liệu hay kiến trúc mô hình nào.
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt kiểm chứng kỳ vọng thiết kế của 6 mô-đun trên hai bộ huấn luyện.}
+\label{tab:ch4_expectation_check}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.00}
+\begin{tabularx}{\textwidth}{p{2.9cm} X c c}
+\toprule
+\textbf{Mô-đun} & \textbf{Kỳ vọng kiểm chứng ngắn gọn} & \textbf{Bộ A (Edge)} & \textbf{Bộ B (TON)} \\
+\midrule
+\textbf{M1. Statistical Het.} & Tăng độ lệch $\to$ F1 giảm đều, Gap tăng đều & Đạt ($5/5$) & Đạt ($5/5$) \\
+\textbf{M2. Systems Het.} & Bật 5 tầng $\to$ SimC tăng, có OOM; \texttt{FedProx} giảm Drift & Đạt ($3.4\times$) & Đạt ($2.8\times$) \\
+\textbf{M3. Comm. Efficiency} & Nén cắt $\sim 50\%$ dung lượng và thời gian mạng & Đạt ($-50\%$) & Đạt ($-50\%$) \\
+\textbf{M4. Stragglers} & Cắt nút chậm giảm SimC; chọn $3/5$ giảm $40\%$ Upload & Đạt & Đạt \\
+\textbf{M5. Security} & $1/5$ lọc được tấn công; $3/5$ vượt $K/2$ sụp đổ & Đạt ($4.7\%$) & Đạt ($4.3\%$) \\
+\textbf{M6. Privacy} & Bật nhiễu DP $\to$ F1 giảm, Drift và Gap tăng & Đạt & Đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Ghi chú ngắn về giới hạn thực nghiệm:}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+    \item \textbf{Tính nhất quán phép đo:} Các bảng đối chiếu ưu tiên các chỉ số độc lập tốc độ CPU vật lý (\texttt{SimC}, \texttt{Upload}, \texttt{Drop}, \texttt{P95/Avg}, \texttt{F1}, \texttt{Drift}, \texttt{Gap}), bảo đảm công bằng giữa các kịch bản trong mỗi bộ cấu hình.
+    \item \textbf{Phạm vi kiểm chứng:} Các kịch bản dùng một hạt giống chuẩn (\texttt{seed=42}) nhằm xác minh tính đúng đắn của nguyên mẫu với từng mô-đun độc lập; việc mở rộng đa hạt giống, tổ hợp chéo đa mô-đun và thực thi cùng giao thức trên \texttt{CICIoT2023} ($5.11$ triệu dòng) được đề xuất tại hướng phát triển ở Chương~V.
+\end{itemize}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,6 +17,7 @@
       --orange: #fb923c;
       --red: #f87171;
       --purple: #a78bfa;
+      --yellow: #facc15;
     }
     * { box-sizing: border-box; }
     body {
@@ -37,9 +38,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand { font-weight: 700; font-size: 16px; color: var(--accent); }
-    .tabs { display: flex; gap: 8px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: transparent;
       color: var(--muted);
@@ -48,6 +51,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 13px;
     }
     .tab-btn.active {
       background: var(--accent);
@@ -56,7 +60,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: 330px 1fr;
       min-height: calc(100vh - 53px);
     }
     .sidebar {
@@ -86,12 +90,29 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f8fafc;
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .kpi {
       background: var(--panel);
@@ -100,7 +121,8 @@
       padding: 10px 12px;
     }
     .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+    .kpi .val { font-size: 19px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .scen-item {
       border: 1px solid var(--border);
       border-radius: 7px;
@@ -112,13 +134,14 @@
     }
     .scen-item:hover { border-color: var(--accent); }
     .scen-item.active { border-color: var(--accent); background: #172a45; }
+    .scen-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
     .scen-name { font-weight: 600; font-size: 13px; word-break: break-word; }
-    .scen-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .scen-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
     .badge {
       display: inline-block;
       padding: 1px 6px;
       border-radius: 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       background: #0f172a;
       border: 1px solid var(--border);
@@ -127,8 +150,30 @@
     .badge.warn { border-color: var(--orange); color: var(--orange); }
     .badge.ok { border-color: var(--green); color: var(--green); }
     .badge.err { border-color: var(--red); color: var(--red); }
+    .badge.mod-sim { border-color: #38bdf8; color: #7dd3fc; background: rgba(56, 189, 248, 0.1); }
+    .badge.mod-sol { border-color: #34d399; color: #6ee7b7; background: rgba(52, 211, 153, 0.1); }
+    .badge.mod-atk { border-color: #f87171; color: #fca5a5; background: rgba(248, 113, 113, 0.12); }
+    .badge.mod-neutral { border-color: #64748b; color: #cbd5e1; }
+    .cmp-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cmp-btn.selected {
+      background: var(--purple);
+      color: #1e1b4b;
+      border-color: var(--purple);
+      font-weight: 700;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 1080px) {
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    @media (max-width: 1120px) {
       .layout { grid-template-columns: 1fr; }
       .grid-2 { grid-template-columns: 1fr; }
       .sidebar, .main { max-height: none; }
@@ -140,7 +185,7 @@
       text-align: left;
       white-space: nowrap;
     }
-    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.4); position: sticky; top: 0; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.45); position: sticky; top: 0; }
     .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
     input, select, textarea {
       background: #0f172a;
@@ -156,7 +201,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       line-height: 1.45;
-      min-height: 360px;
+      min-height: 350px;
     }
     .btn {
       background: var(--accent);
@@ -166,8 +211,10 @@
       padding: 8px 14px;
       font-weight: 700;
       cursor: pointer;
+      font-size: 13px;
     }
     .btn.secondary { background: #334155; color: var(--text); }
+    .btn.purple { background: var(--purple); color: #1e1b4b; }
     .btn.danger { background: #7f1d1d; color: #fecaca; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -178,7 +225,7 @@
       border-radius: 6px;
       padding: 10px;
       font-size: 11.5px;
-      max-height: 280px;
+      max-height: 300px;
       overflow: auto;
       white-space: pre-wrap;
     }
@@ -186,17 +233,113 @@
     .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 6px; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .plot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .plot-grid img { width: 100%; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
+    .plot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .plot-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .plot-card .pcap { font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .plot-card img { width: 100%; border-radius: 4px; background: #fff; display: block; }
     .hidden { display: none !important; }
     .alert-cell { background: rgba(251, 146, 60, 0.16); color: #fdba74; font-weight: 600; }
+    .chip-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid var(--purple);
+      color: #ddd6fe;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip button {
+      background: transparent;
+      border: none;
+      color: #ddd6fe;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0;
+    }
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .builder-grid { grid-template-columns: 1fr; }
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field input, .field select { width: 100%; }
+    .preset-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-card {
+      border: 1px solid var(--border);
+      background: #0f172a;
+      border-radius: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-card:hover { border-color: var(--accent); }
+    .preset-card.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .preset-card .ptitle { font-weight: 700; font-size: 12px; color: #f8fafc; }
+    .preset-card .pdesc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .profile-table input {
+      padding: 4px 5px;
+      font-size: 11.5px;
+      width: 54px;
+    }
+    .profile-table input.wide { width: 112px; }
+    .profile-table th, .profile-table td { padding: 5px 5px; }
+    .mod-box {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #0f172a;
+    }
+    .mod-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 12.5px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">FL-IoT-IDS Prototype — Observation &amp; Runner</div>
+    <div class="brand">FL-IoT-IDS Prototype — Observation, Comparison &amp; Runner</div>
     <div class="tabs">
       <button id="tab-obs" class="tab-btn active" onclick="switchTab('obs')">Observation Explorer</button>
+      <button id="tab-cmp" class="tab-btn" onclick="switchTab('cmp')">Compare Scenarios <span id="cmp-tab-count">(0)</span></button>
+      <button id="tab-bld" class="tab-btn" onclick="switchTab('bld')">Scenario Builder</button>
       <button id="tab-run" class="tab-btn" onclick="switchTab('run')">Run / YAML Studio</button>
     </div>
   </header>
@@ -205,16 +348,16 @@
   <div id="view-obs" class="layout">
     <aside class="sidebar">
       <div class="row" style="margin-bottom:8px;">
-        <input id="scen-filter" type="text" placeholder="Search name / dataset / strategy..." style="width:100%;" oninput="renderScenarioList()" />
+        <input id="scen-filter" type="text" placeholder="Search name / dataset / module..." style="width:100%;" oninput="renderScenarioList()" />
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
         <select id="group-filter" onchange="renderScenarioList()" title="Filter by folder group" style="grid-column:1 / -1; width:100%;">
           <option value="">All Groups</option>
         </select>
-        <select id="dataset-filter" onchange="renderScenarioList()" title="Filter by dataset" style="width:100%;">
+        <select id="dataset-filter" onchange="renderScenarioList()" title="Filter by dataset" style="width:100%; font-size:12px; padding:6px;">
           <option value="">All Datasets</option>
         </select>
-        <select id="strategy-filter" onchange="renderScenarioList()" title="Filter by FL strategy" style="width:100%;">
+        <select id="strategy-filter" onchange="renderScenarioList()" title="Filter by FL strategy" style="width:100%; font-size:12px; padding:6px;">
           <option value="">All Strategies</option>
         </select>
       </div>
@@ -222,32 +365,380 @@
         <span class="muted" id="scen-count">Loading...</span>
         <div class="row" style="gap:5px;">
           <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="resetFilters()">Reset</button>
-          <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="loadScenarios()">Refresh</button>
+          <button class="btn secondary" style="padding:4px 7px; font-size:11px;" onclick="loadScenarios(false)">Refresh</button>
         </div>
       </div>
       <div id="scen-list"></div>
     </aside>
 
     <main class="main" id="obs-main">
-      <div class="card"><span class="muted">Chọn một kịch bản ở bên trái để quan sát chi tiết server, client và từng round.</span></div>
+      <div class="card"><span class="muted">Select a scenario on the left to inspect server metrics, client profiles, module effects, and round-by-round Class-Gap alerts.</span></div>
     </main>
   </div>
 
-  <!-- TAB 2: RUN / YAML STUDIO -->
-  <div id="view-run" class="main hidden" style="max-width: 1280px; margin: 0 auto;">
+  <!-- TAB 2: COMPARE SCENARIOS -->
+  <div id="view-cmp" class="main hidden" style="max-width: 1440px; margin: 0 auto;">
+    <div class="card">
+      <h3>
+        <span>Scenario Comparison Selector</span>
+        <div class="row" style="gap:6px;">
+          <select id="cmp-group-select" onchange="populateCompareQuickAdd()">
+            <option value="">Select group for quick presets...</option>
+          </select>
+          <button class="btn secondary" style="padding:5px 9px; font-size:11.5px;" onclick="quickSelectPrefix('m1_')">M1</button>
+          <button class="btn secondary" style="padding:5px 9px; font-size:11.5px;" onclick="quickSelectPrefix('m2_')">M2</button>
+          <button class="btn secondary" style="padding:5px 9px; font-size:11.5px;" onclick="quickSelectPrefix('m3_')">M3</button>
+          <button class="btn secondary" style="padding:5px 9px; font-size:11.5px;" onclick="quickSelectPrefix('m4_')">M4</button>
+          <button class="btn secondary" style="padding:5px 9px; font-size:11.5px;" onclick="quickSelectPrefix('m5_')">M5</button>
+          <button class="btn secondary" style="padding:5px 9px; font-size:11.5px;" onclick="quickSelectPrefix('m6_')">M6</button>
+          <button class="btn danger" style="padding:5px 9px; font-size:11.5px;" onclick="clearCompare()">Clear</button>
+        </div>
+      </h3>
+      <div id="cmp-chips" class="chip-bar"></div>
+      <div class="row">
+        <select id="cmp-add-select" style="flex:1; min-width:260px;"></select>
+        <button class="btn purple" style="padding:7px 12px; font-size:12px;" onclick="addCompareFromDropdown()">+ Add Scenario</button>
+      </div>
+      <div class="muted" style="margin-top:6px;">Tip: You can also toggle <b>+ Cmp</b> on any scenario card in the Observation Explorer sidebar.</div>
+    </div>
+    <div id="cmp-results">
+      <div class="card"><span class="muted">Select at least 2 scenarios to compare KPIs side-by-side and overlay round curves.</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SCENARIO BUILDER -->
+  <div id="view-bld" class="main hidden" style="max-width: 1460px; margin: 0 auto;">
+    <div class="builder-grid">
+      <div>
+        <div class="card">
+          <h3>1. Experiment &amp; Federated Core</h3>
+          <div class="field-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="b-exp-name">Experiment Name</label>
+              <input id="b-exp-name" type="text" value="custom_edge_demo" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-seed">Seed</label>
+              <input id="b-seed" type="number" value="42" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-device">Device</label>
+              <select id="b-device" onchange="updateBuilderYaml()">
+                <option value="auto">auto</option>
+                <option value="cpu">cpu</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-clients">Num Clients (K)</label>
+              <input id="b-clients" type="number" min="2" max="50" value="5" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-rounds">Num Rounds (T)</label>
+              <input id="b-rounds" type="number" min="1" max="100" value="8" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-epochs">Local Epochs (E)</label>
+              <input id="b-epochs" type="number" min="1" max="20" value="2" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-frac">Fraction Fit</label>
+              <input id="b-frac" type="number" min="0.1" max="1.0" step="0.1" value="1.0" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-alg">FL Strategy</label>
+              <select id="b-alg" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                <option value="fedavg">fedavg</option>
+                <option value="fedprox">fedprox (proximal)</option>
+                <option value="fedmedian">fedmedian (robust)</option>
+                <option value="fedtrimmedmean">fedtrimmedmean (robust)</option>
+              </select>
+            </div>
+            <div class="field hidden" id="b-alg-mu-wrap">
+              <label for="b-alg-mu">FedProx μ</label>
+              <input id="b-alg-mu" type="number" min="0.001" step="0.01" value="0.05" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field hidden" id="b-alg-trim-wrap">
+              <label for="b-alg-trim">Trim Fraction (β)</label>
+              <input id="b-alg-trim" type="number" min="0.05" max="0.45" step="0.05" value="0.2" oninput="updateBuilderYaml()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Training Set Preset &amp; Components</h3>
+          <div id="b-train-presets" class="preset-cards"></div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="b-dataset">Dataset</label>
+              <select id="b-dataset" onchange="updateBuilderYaml()">
+                <option value="edge_iiotset">edge_iiotset</option>
+                <option value="ton_iot">ton_iot</option>
+                <option value="ciciot2023">ciciot2023</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="b-data-path">CSV Data Path (override)</label>
+              <input id="b-data-path" type="text" placeholder="datasets/Edge-IIoTset/ML-EdgeIIoT-dataset.csv" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-sample">Sample Size (blank = full)</label>
+              <input id="b-sample" type="number" min="200" placeholder="full" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-batch">Batch Size</label>
+              <input id="b-batch" type="number" min="8" value="128" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-scaler">Scaler</label>
+              <select id="b-scaler" onchange="updateBuilderYaml()">
+                <option value="robust">robust</option>
+                <option value="standard">standard</option>
+                <option value="minmax">minmax</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-model">Model Architecture</label>
+              <select id="b-model" onchange="updateBuilderYaml()">
+                <option value="tabular_resnet">tabular_resnet</option>
+                <option value="tabular_cnn1d">tabular_cnn1d</option>
+                <option value="tabular_mlp">tabular_mlp</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-hidden">Hidden Dims (comma-sep)</label>
+              <input id="b-hidden" type="text" value="128,64" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-dropout">Dropout</label>
+              <input id="b-dropout" type="number" min="0" max="0.8" step="0.05" value="0.2" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-loss">Loss Function</label>
+              <select id="b-loss" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                <option value="focal_loss">focal_loss</option>
+                <option value="cross_entropy">cross_entropy</option>
+              </select>
+            </div>
+            <div class="field" id="b-gamma-wrap">
+              <label for="b-gamma">Focal Gamma</label>
+              <input id="b-gamma" type="number" min="0" step="0.5" value="2.0" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-cw">Class Weighting</label>
+              <select id="b-cw" onchange="updateBuilderYaml()">
+                <option value="balanced">balanced</option>
+                <option value="none">none</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-opt">Optimizer</label>
+              <select id="b-opt" onchange="updateBuilderYaml()">
+                <option value="adamw">adamw</option>
+                <option value="adam">adam</option>
+                <option value="sgd">sgd</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-lr">Learning Rate</label>
+              <input id="b-lr" type="number" min="0.00001" step="0.0005" value="0.001" oninput="updateBuilderYaml()" />
+            </div>
+            <div class="field">
+              <label for="b-wd">Weight Decay</label>
+              <input id="b-wd" type="number" min="0" step="0.0001" value="0.0001" oninput="updateBuilderYaml()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>3. Client Profile Preset (M2 Systems Heterogeneity)</span>
+            <button class="btn secondary" style="padding:4px 9px; font-size:11.5px;" onclick="addBuilderClientRow()">+ Add Client Profile</button>
+          </h3>
+          <div id="b-profile-presets" class="preset-cards"></div>
+          <div class="table-wrap">
+            <table class="profile-table">
+              <thead><tr>
+                <th>ID</th><th>Name</th><th>CPU</th><th>RAM</th><th>BW (Mbps)</th>
+                <th>RTT (ms)</th><th>Jitter</th><th>Loss (%)</th><th>Epochs</th><th></th>
+              </tr></thead>
+              <tbody id="b-profile-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4. FL Module Hooks (M1, M3, M4, M5, M6)</h3>
+          <div class="grid-2">
+            <div class="mod-box">
+              <h4><span>M1 · Statistical Heterogeneity</span><span class="badge mod-sim">Simulation</span></h4>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="b-m1-type">Partition</label>
+                  <select id="b-m1-type" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                    <option value="dirichlet" selected>dirichlet</option>
+                    <option value="iid">iid</option>
+                    <option value="label_shard">label_shard</option>
+                  </select>
+                </div>
+                <div class="field" id="b-m1-alpha-wrap">
+                  <label for="b-m1-alpha">Alpha (α)</label>
+                  <input id="b-m1-alpha" type="number" min="0.05" step="0.1" value="0.5" oninput="updateBuilderYaml()" />
+                </div>
+                <div class="field hidden" id="b-m1-shard-wrap">
+                  <label for="b-m1-shard">Classes / Client (m)</label>
+                  <input id="b-m1-shard" type="number" min="1" max="15" value="3" oninput="updateBuilderYaml()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mod-box">
+              <h4><span>M3 · Communication Efficiency</span><span class="badge mod-sol">Solution</span></h4>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="b-m3-type">Compressor</label>
+                  <select id="b-m3-type" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                    <option value="none">none (FP32)</option>
+                    <option value="fp16">fp16</option>
+                    <option value="layer_adaptive">layer_adaptive</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="b-m3-min-wrap">
+                  <label for="b-m3-min">Min FP16 Size</label>
+                  <input id="b-m3-min" type="number" min="1" value="16" oninput="updateBuilderYaml()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mod-box">
+              <h4><span>M4 · Stragglers &amp; Policy</span><span class="badge mod-sol">Policy</span></h4>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="b-m4-type">Client Policy</label>
+                  <select id="b-m4-type" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                    <option value="none">none (keep all)</option>
+                    <option value="deadline_drop">deadline_drop</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="b-m4-dl-wrap">
+                  <label for="b-m4-dl">Deadline (sec)</label>
+                  <input id="b-m4-dl" type="number" min="0.5" step="0.5" value="10.0" oninput="updateBuilderYaml()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mod-box">
+              <h4><span>M5 · Security (Attack)</span><span class="badge mod-atk">Attack</span></h4>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="b-m5-type">Attack Type</label>
+                  <select id="b-m5-type" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                    <option value="none">none</option>
+                    <option value="sign_flip">sign_flip</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="b-m5-ids-wrap">
+                  <label for="b-m5-ids">Malicious IDs</label>
+                  <input id="b-m5-ids" type="text" value="1" placeholder="1,2" oninput="updateBuilderYaml()" />
+                </div>
+                <div class="field hidden" id="b-m5-scale-wrap">
+                  <label for="b-m5-scale">Scale (s)</label>
+                  <input id="b-m5-scale" type="number" min="0.5" step="0.5" value="2.0" oninput="updateBuilderYaml()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mod-box" style="grid-column: 1 / -1;">
+              <h4><span>M6 · Privacy Protection</span><span class="badge mod-sol">Solution</span></h4>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="b-m6-type">Privacy Mechanism</label>
+                  <select id="b-m6-type" onchange="toggleBuilderConditionals(); updateBuilderYaml()">
+                    <option value="none">none</option>
+                    <option value="gaussian_dp">gaussian_dp</option>
+                    <option value="adaptive_gaussian_dp">adaptive_gaussian_dp (AGC-DP)</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="b-m6-clip-wrap">
+                  <label for="b-m6-clip">Clip Norm (C)</label>
+                  <input id="b-m6-clip" type="number" min="0.1" step="0.1" value="1.0" oninput="updateBuilderYaml()" />
+                </div>
+                <div class="field hidden" id="b-m6-sigma-wrap">
+                  <label for="b-m6-sigma">Noise Multiplier (σ)</label>
+                  <input id="b-m6-sigma" type="number" min="0" step="0.005" value="0.01" oninput="updateBuilderYaml()" />
+                </div>
+                <div class="field hidden" id="b-m6-q-wrap">
+                  <label for="b-m6-q">Quantile (q)</label>
+                  <input id="b-m6-q" type="number" min="0.1" max="0.95" step="0.05" value="0.5" oninput="updateBuilderYaml()" />
+                </div>
+                <div class="field hidden" id="b-m6-rate-wrap">
+                  <label for="b-m6-rate">Adapt Rate (η)</label>
+                  <input id="b-m6-rate" type="number" min="0.05" max="1" step="0.05" value="0.2" oninput="updateBuilderYaml()" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="position: sticky; top: 68px;">
+        <h3>Live Generated YAML Preview</h3>
+        <textarea id="b-yaml-preview" readonly spellcheck="false" style="min-height: 440px;"></textarea>
+        <div class="field-grid" style="margin-top:10px;">
+          <div class="field">
+            <label for="b-run-mode">Execution Mode</label>
+            <select id="b-run-mode">
+              <option value="simulation" selected>simulation (Ray VCE)</option>
+              <option value="in_process">in_process (Fast)</option>
+              <option value="grpc">grpc (Legacy)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="b-run-cpus">Ray CPUs</label>
+            <input id="b-run-cpus" type="number" min="1" max="16" value="2" />
+          </div>
+          <div class="field">
+            <label for="b-run-subdir">Output Subdir</label>
+            <input id="b-run-subdir" type="text" value="webui_runs" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
+            <input id="b-synth" type="checkbox" /> Synthetic demo (skip CSV)
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" onclick="builderRunNow()">Run Experiment Now</button>
+          <button class="btn purple" onclick="builderSavePreset()">Save YAML Preset</button>
+          <button class="btn secondary" onclick="builderSendToStudio()">Open in YAML Studio</button>
+        </div>
+        <div id="b-status" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: RUN / YAML STUDIO -->
+  <div id="view-run" class="main hidden" style="max-width: 1320px; margin: 0 auto;">
     <div class="grid-2">
       <div class="card">
-        <h3>1. Chọn Preset YAML hoặc Tải Tệp Lên</h3>
+        <h3>1. Select Preset YAML or Upload File</h3>
         <div class="row" style="margin-bottom:10px;">
           <select id="preset-select" style="flex:1; min-width:220px;" onchange="loadPresetContent()">
-            <option value="">-- Chọn config YAML có sẵn --</option>
+            <option value="">-- Choose an existing YAML config --</option>
           </select>
-          <label class="btn secondary" style="font-size:12px; padding:7px 10px;">
+          <label class="btn secondary" style="font-size:12px; padding:7px 10px; cursor:pointer;">
             Upload .yaml
             <input type="file" accept=".yaml,.yml" style="display:none;" onchange="uploadYamlFile(event)" />
           </label>
         </div>
-        <textarea id="yaml-editor" spellcheck="false" placeholder="Dán nội dung YAML ExperimentConfig tại đây..."></textarea>
+        <textarea id="yaml-editor" spellcheck="false" placeholder="Paste ExperimentConfig YAML here..."></textarea>
+        <div class="row" style="margin-top:10px;">
+          <label class="muted">Data CSV path (optional):
+            <input id="run-data-path" type="text" placeholder="datasets/Edge-IIoTset/ML-EdgeIIoT-dataset.csv" style="width:300px;" />
+          </label>
+          <label class="muted">Output subdir:
+            <input id="run-subdir" type="text" value="webui_runs" style="width:120px;" />
+          </label>
+        </div>
         <div class="row" style="margin-top:10px;">
           <label class="muted">Mode:
             <select id="run-mode">
@@ -260,27 +751,28 @@
             <input id="run-cpus" type="number" value="2" min="1" max="16" style="width:64px;" />
           </label>
           <label class="muted">Seeds:
-            <input id="run-seeds" type="text" placeholder="42 hoặc 42,123" style="width:120px;" />
+            <input id="run-seeds" type="text" placeholder="42 or 42,123" style="width:115px;" />
           </label>
           <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
             <input id="run-synth" type="checkbox" /> Synthetic demo
           </label>
-          <button class="btn" onclick="launchExperiment()">Run Experiment</button>
+          <button id="run-btn" type="button" class="btn" onclick="launchExperiment()">Run Experiment</button>
         </div>
-        <div id="run-error" class="muted" style="color:var(--red); margin-top:8px;"></div>
+        <div id="run-status" class="muted" style="color:var(--green); margin-top:8px;"></div>
+        <div id="run-error" class="muted" style="color:var(--red); margin-top:4px;"></div>
       </div>
 
       <div class="card">
         <h3>
-          <span>2. Trạng thái Jobs &amp; Live Log</span>
+          <span>2. Jobs &amp; Live Log (Persisted History)</span>
           <button class="btn secondary" style="padding:4px 9px; font-size:11px;" onclick="refreshJobs()">Refresh</button>
         </h3>
-        <div id="jobs-list" style="margin-bottom:12px;"></div>
+        <div id="jobs-list" style="margin-bottom:12px; max-height:240px; overflow-y:auto;"></div>
         <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <span class="muted" id="active-job-label">Chưa chọn job</span>
+          <span class="muted" id="active-job-label">No job selected</span>
           <button id="stop-job-btn" class="btn danger hidden" style="padding:4px 9px; font-size:11px;" onclick="stopActiveJob()">Stop Job</button>
         </div>
-        <pre id="job-log" class="logs">Log thực thi sẽ hiển thị tại đây...</pre>
+        <pre id="job-log" class="logs">Execution logs will appear here...</pre>
       </div>
     </div>
   </div>
@@ -290,6 +782,8 @@
     let allScenarios = [];
     let currentDetail = null;
     let selectedScenarioId = null;
+    let compareIds = [];
+    let detailCache = {};
     let activeJobId = null;
     let jobPollTimer = null;
 
@@ -297,20 +791,32 @@
       if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
       return (Number(v) * 100).toFixed(2) + '%';
     }
-    function fmtNum(v, d = 4) {
+    function fmtNum(v, d = 3) {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
       return Number(v).toFixed(d);
     }
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    function encPath(p) {
+      return String(p || '').split('/').map(encodeURIComponent).join('/');
+    }
+    function renderModuleBadges(modules) {
+      if (!modules || !modules.length) return '';
+      return modules.map(m => {
+        const cls = m.kind === 'atk' ? 'mod-atk' : (m.kind === 'sol' ? 'mod-sol' : (m.kind === 'sim' ? 'mod-sim' : 'mod-neutral'));
+        return `<span class="badge ${cls}">${esc(m.module)}: ${esc(m.label)}</span>`;
+      }).join('');
+    }
 
     function switchTab(tab) {
-      document.getElementById('tab-obs').classList.toggle('active', tab === 'obs');
-      document.getElementById('tab-run').classList.toggle('active', tab === 'run');
-      document.getElementById('view-obs').classList.toggle('hidden', tab !== 'obs');
-      document.getElementById('view-run').classList.toggle('hidden', tab !== 'run');
+      ['obs', 'cmp', 'bld', 'run'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', tab === t);
+        document.getElementById(`view-${t}`).classList.toggle('hidden', tab !== t);
+      });
       if (tab === 'run') refreshJobs();
+      if (tab === 'cmp') renderCompareTab();
+      if (tab === 'bld') updateBuilderYaml();
     }
 
     async function loadScenarios(autoSelect = true) {
@@ -318,6 +824,7 @@
       const data = await res.json();
       allScenarios = data.scenarios || [];
       populateFilterDropdowns();
+      populateCompareDropdowns();
       renderScenarioList();
       if (autoSelect && allScenarios.length > 0 && !selectedScenarioId) {
         selectScenario(allScenarios[0].id);
@@ -345,12 +852,73 @@
       _fillSelectWithCounts('strategy-filter', 'All Strategies', 'strategy');
     }
 
+    function populateCompareDropdowns() {
+      const gSel = document.getElementById('cmp-group-select');
+      const prevG = gSel.value;
+      const groups = [...new Set(allScenarios.map(s => s.group))].sort();
+      gSel.innerHTML = '<option value="">Select group for quick presets...</option>' +
+        groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      if (prevG && groups.includes(prevG)) gSel.value = prevG;
+      else if (groups.some(g => g.startsWith('ablation/'))) gSel.value = groups.find(g => g.startsWith('ablation/'));
+      populateCompareQuickAdd();
+    }
+
+    function populateCompareQuickAdd() {
+      const sel = document.getElementById('cmp-add-select');
+      const grp = document.getElementById('cmp-group-select').value;
+      const list = grp ? allScenarios.filter(s => s.group === grp) : allScenarios;
+      const sorted = [...list].sort((a, b) => a.id.localeCompare(b.id));
+      sel.innerHTML = sorted.map(s =>
+        `<option value="${esc(s.id)}">[${esc(s.group)}] ${esc(s.name)} — F1 ${fmtPct(s.macro_f1)}</option>`
+      ).join('');
+    }
+
     function resetFilters() {
       document.getElementById('scen-filter').value = '';
       document.getElementById('group-filter').value = '';
       document.getElementById('dataset-filter').value = '';
       document.getElementById('strategy-filter').value = '';
       renderScenarioList();
+    }
+
+    function toggleCompare(id, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = compareIds.indexOf(id);
+      if (idx >= 0) compareIds.splice(idx, 1);
+      else compareIds.push(id);
+      document.getElementById('cmp-tab-count').textContent = `(${compareIds.length})`;
+      renderScenarioList();
+      if (!document.getElementById('view-cmp').classList.contains('hidden')) renderCompareTab();
+    }
+
+    function addCompareFromDropdown() {
+      const id = document.getElementById('cmp-add-select').value;
+      if (id && !compareIds.includes(id)) {
+        compareIds.push(id);
+        document.getElementById('cmp-tab-count').textContent = `(${compareIds.length})`;
+        renderScenarioList();
+        renderCompareTab();
+      }
+    }
+
+    function quickSelectPrefix(prefix) {
+      const grp = document.getElementById('cmp-group-select').value;
+      const matches = allScenarios
+        .filter(s => (!grp || s.group === grp) && s.name.startsWith(prefix))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(s => s.id);
+      if (!matches.length) return;
+      compareIds = matches;
+      document.getElementById('cmp-tab-count').textContent = `(${compareIds.length})`;
+      renderScenarioList();
+      renderCompareTab();
+    }
+
+    function clearCompare() {
+      compareIds = [];
+      document.getElementById('cmp-tab-count').textContent = '(0)';
+      renderScenarioList();
+      renderCompareTab();
     }
 
     function renderScenarioList() {
@@ -364,10 +932,12 @@
         if (ds && String(s.dataset || '') !== ds) return false;
         if (strat && String(s.strategy || '') !== strat) return false;
         if (q) {
+          const modText = (s.modules || []).map(m => `${m.module} ${m.label}`).join(' ').toLowerCase();
           const hit = s.id.toLowerCase().includes(q)
             || String(s.group || '').toLowerCase().includes(q)
             || String(s.dataset || '').toLowerCase().includes(q)
-            || String(s.strategy || '').toLowerCase().includes(q);
+            || String(s.strategy || '').toLowerCase().includes(q)
+            || modText.includes(q);
           if (!hit) return false;
         }
         return true;
@@ -377,42 +947,55 @@
       const el = document.getElementById('scen-list');
       el.innerHTML = filtered.map(s => {
         const active = s.id === selectedScenarioId ? 'active' : '';
-        const alphaTxt = s.alpha !== null && s.alpha !== undefined ? `α=${s.alpha}` : s.partition;
+        const inCmp = compareIds.includes(s.id);
+        const effUp = s.effective_upload_mb !== null && s.effective_upload_mb !== undefined
+          ? `${fmtNum(s.effective_upload_mb, 2)} MB` : `${fmtNum(s.comm_cost_mb, 2)} MB`;
         return `
           <div class="scen-item ${active}" onclick="selectScenario('${esc(s.id)}')">
-            <div class="scen-name">${esc(s.name)}</div>
+            <div class="scen-head">
+              <div class="scen-name">${esc(s.name)}</div>
+              <button class="cmp-btn ${inCmp ? 'selected' : ''}" onclick="toggleCompare('${esc(s.id)}', event)">${inCmp ? '✓ Cmp' : '+ Cmp'}</button>
+            </div>
             <div class="scen-meta">
               <span class="badge" style="border-color:#475569; color:#cbd5e1;">${esc(s.group)}</span>
               <span class="badge">${esc(s.dataset)}</span>
-              <span class="badge">${esc(s.strategy)}</span>
-              <span class="badge">${esc(alphaTxt)}</span>
               <span class="badge">K=${s.num_clients} · T=${s.num_rounds}</span>
               <span class="badge ok">F1 ${fmtPct(s.macro_f1)}</span>
+              <span class="badge">${esc(effUp)}</span>
               ${s.class_gap_alerts > 0 ? `<span class="badge warn">Gap ${s.class_gap_alerts}</span>` : ''}
             </div>
+            ${(s.modules && s.modules.length) ? `<div class="scen-meta" style="margin-top:4px;">${renderModuleBadges(s.modules)}</div>` : ''}
           </div>
         `;
       }).join('');
+    }
+
+    async function fetchDetailCached(id) {
+      if (detailCache[id]) return detailCache[id];
+      const res = await fetch(`/api/scenarios/${encPath(id)}/detail`);
+      if (!res.ok) throw new Error(`Failed to load ${id}`);
+      const json = await res.json();
+      detailCache[id] = json;
+      return json;
     }
 
     async function selectScenario(id) {
       selectedScenarioId = id;
       renderScenarioList();
       const main = document.getElementById('obs-main');
-      main.innerHTML = '<div class="card"><span class="muted">Đang tải dữ liệu chi tiết...</span></div>';
-      const res = await fetch(`/api/scenarios/${encodeURIComponent(id)}/detail`);
-      if (!res.ok) {
-        main.innerHTML = `<div class="card"><span style="color:var(--red)">Lỗi tải scenario ${esc(id)}</span></div>`;
-        return;
+      main.innerHTML = '<div class="card"><span class="muted">Loading scenario details...</span></div>';
+      try {
+        currentDetail = await fetchDetailCached(id);
+        renderScenarioDetail();
+      } catch (e) {
+        main.innerHTML = `<div class="card"><span style="color:var(--red)">Error loading scenario: ${esc(id)}</span></div>`;
       }
-      currentDetail = await res.json();
-      renderScenarioDetail();
     }
 
     function renderSvgLineChart(seriesList, xLabels, yTitle, isPct = false) {
-      const W = 540, H = 220, padL = 48, padR = 16, padT = 16, padB = 28;
+      const W = 540, H = 220, padL = 50, padR = 16, padT = 16, padB = 28;
       const allVals = seriesList.flatMap(s => s.values.filter(v => v !== null && v !== undefined && !Number.isNaN(v)));
-      if (allVals.length === 0) return '<div class="muted">Không có dữ liệu chuỗi thời gian.</div>';
+      if (allVals.length === 0) return '<div class="muted">No time-series data recorded.</div>';
 
       let minY = Math.min(...allVals);
       let maxY = Math.max(...allVals);
@@ -454,7 +1037,7 @@
           paths += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.join(' ')}" />`;
           pts.forEach(p => {
             const [cx, cy] = p.split(',');
-            paths += `<circle cx="${cx}" cy="${cy}" r="2.8" fill="${col}" />`;
+            paths += `<circle cx="${cx}" cy="${cy}" r="2.6" fill="${col}" />`;
           });
         }
       });
@@ -480,8 +1063,6 @@
       const d = currentDetail;
       const rh = d.round_history || {};
       const tr = d.test_results || {};
-      const cfg = d.config || {};
-      const fed = cfg.federated || {};
       const gap = d.class_gap || {};
       const gapSum = gap.summary || {};
       const clients = d.clients || [];
@@ -495,26 +1076,39 @@
       const trainLoss = rh.train_loss || [];
       const driftL2 = rh.drift_l2 || [];
       const commList = rh.comm_cost_mb || [];
-      const lastComm = commList.length ? commList[commList.length - 1] : 0;
-      const lastDrift = driftL2.length ? driftL2[driftL2.length - 1] : 0;
+      const effUpList = rh.effective_upload_mb || [];
+      const p95List = rh.straggler_p95_to_avg_ratio || [];
+      const dropList = rh.dropped_ratio || [];
+      const simRndList = rh.simulated_round_duration_sec || [];
+      const simCompList = rh.simulated_compute_max_sec || [];
+      const simNetList = rh.simulated_comm_overhead_sec || [];
 
-      // Server curves alignment (note evaluate_fn logs Round 0 initial eval as index 0 when present)
+      const lastComm = commList.length ? commList[commList.length - 1] : 0;
+      const lastEffUp = effUpList.length ? effUpList[effUpList.length - 1] : null;
+      const lastDrift = driftL2.length ? driftL2[driftL2.length - 1] : null;
+      const lastP95 = p95List.length ? p95List[p95List.length - 1] : null;
+      const lastDrop = dropList.length ? dropList[dropList.length - 1] : null;
+      const totalSimComm = simNetList.length ? simNetList.reduce((a, b) => a + (Number(b) || 0), 0) : null;
+
       const evalLabels = (valAcc.length === rounds.length + 1) ? ['R0', ...xLabels] : xLabels;
+      const align = (arr) => (valAcc.length === rounds.length + 1) ? [null, ...arr] : arr;
 
       const serverTableRows = rounds.map((r, i) => {
         const evalIdx = (valAcc.length === rounds.length + 1) ? i + 1 : i;
         return `<tr>
           <td><b>Round ${r}</b></td>
-          <td>${fmtNum(trainLoss[i])}</td>
-          <td>${fmtNum(valLoss[evalIdx])}</td>
+          <td>${fmtNum(trainLoss[i], 4)}</td>
+          <td>${fmtNum(valLoss[evalIdx], 4)}</td>
           <td>${fmtPct(rh.val_acc?.[evalIdx])}</td>
           <td><b>${fmtPct(rh.val_macro_f1?.[evalIdx])}</b></td>
-          <td>${fmtNum(driftL2[i])}</td>
-          <td>${fmtNum(commList[i], 2)}</td>
-          <td>${fmtNum(rh.round_duration_sec?.[i], 2)}</td>
-          <td>${fmtNum(rh.simulated_round_duration_sec?.[i], 3)}</td>
-          <td>${fmtNum(rh.simulated_compute_max_sec?.[i], 3)}</td>
-          <td>${fmtNum(rh.simulated_comm_overhead_sec?.[i], 3)}</td>
+          <td>${fmtNum(driftL2[i], 3)}</td>
+          <td><b>${fmtNum(effUpList[i], 3)}</b></td>
+          <td class="muted">${fmtNum(commList[i], 3)}</td>
+          <td>${fmtNum(simRndList[i], 2)}</td>
+          <td>${fmtNum(simCompList[i], 2)}</td>
+          <td>${fmtNum(simNetList[i], 2)}</td>
+          <td>${fmtNum(p95List[i], 2)}</td>
+          <td>${fmtNum(dropList[i], 2)}</td>
           <td>${rh.simulated_oom_exceeded_count?.[i] ?? 0}</td>
         </tr>`;
       }).join('');
@@ -528,11 +1122,9 @@
           <td><b>Client ${c.client_id}</b> ${p.profile_name ? `<span class="badge">${esc(p.profile_name)}</span>` : ''}</td>
           <td>${c.train_samples.toLocaleString()} (${wPct}%)</td>
           <td>${c.val_samples.toLocaleString()}</td>
-          <td>${esc(e.dominant_class || '—')} (${e.dominant_class_pct ?? '—'}%)</td>
+          <td>${esc(e.dominant_class || '—')} ${e.dominant_class_pct !== undefined ? `(${e.dominant_class_pct}%)` : ''}</td>
           <td>${e.shannon_entropy ?? '—'}</td>
-          <td>${e.imbalance_ratio ?? '—'}</td>
-          <td>${(e.missing_classes || []).length ? esc(e.missing_classes.join(', ')) : 'None'}</td>
-          <td>${esc(p.device || 'cpu')} / thr=${p.num_threads ?? 1}</td>
+          <td>${(e.missing_classes || []).length ? esc(e.missing_classes.join(', ')) : '—'}</td>
           <td>bs=${p.batch_size ?? 64} / E=${p.local_epochs ?? 2}</td>
           <td>cpu=${p.cpu_limit ?? '1.0'} / ram=${esc(p.memory_limit || '—')}</td>
           <td>${p.bandwidth_mbps ? `${p.bandwidth_mbps} Mbps, ${p.latency_ms ?? 0}ms, loss=${p.packet_loss_pct ?? 0}%` : 'Clean'}</td>
@@ -548,19 +1140,65 @@
         <td>${tr.support?.[cls] ?? '—'}</td>
       </tr>`).join('');
 
-      const plotsHtml = (d.available_plots || []).map(p =>
-        `<img src="/api/scenarios/${encodeURIComponent(d.id)}/image/server/${encodeURIComponent(p)}" alt="${esc(p)}" />`
-      ).join('');
+      const plotsHtml = (d.available_plots || []).map(p => `
+        <div class="plot-card">
+          <div class="pcap">${esc(p.name)}</div>
+          <img src="/api/scenarios/${encPath(d.id)}/image/${encPath(p.path)}" alt="${esc(p.name)}" />
+        </div>
+      `).join('');
+
+      const clientDistPlots = clients.filter(c => c.has_dist_plot && c.dist_plot_path);
+      const clientDistHtml = clientDistPlots.length ? `
+        <div class="card">
+          <h3>Per-Client Label Distribution (${clientDistPlots.length} Clients)</h3>
+          <div class="plot-grid">
+            ${clientDistPlots.map(c => `
+              <div class="plot-card">
+                <div class="pcap">Client ${c.client_id} — class_distribution.png</div>
+                <img src="/api/scenarios/${encPath(d.id)}/image/${encPath(c.dist_plot_path)}" alt="Client ${c.client_id} distribution" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
 
       const roundOptions = rounds.map(r => `<option value="${r}">Round ${r}</option>`).join('');
+      const hasClientRounds = clients.some(c => c.rounds && c.rounds.length > 0);
+      const inCmp = compareIds.includes(d.id);
 
       document.getElementById('obs-main').innerHTML = `
+        <div class="header-strip">
+          <div>
+            <div class="header-title">${esc(d.name || d.id)}</div>
+            <div class="scen-meta" style="margin-top:5px;">
+              <span class="badge">${esc(d.id)}</span>
+              ${renderModuleBadges(d.modules || [])}
+            </div>
+          </div>
+          <button class="btn ${inCmp ? 'purple' : 'secondary'}" style="padding:6px 12px; font-size:12px;" onclick="toggleCompare('${esc(d.id)}', event)">
+            ${inCmp ? '✓ Added to Compare' : '+ Add to Compare'}
+          </button>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi"><div class="lbl">Holdout Accuracy</div><div class="val">${fmtPct(tr.accuracy)}</div></div>
           <div class="kpi"><div class="lbl">Holdout Macro-F1</div><div class="val" style="color:var(--accent)">${fmtPct(tr.macro_f1)}</div></div>
           <div class="kpi"><div class="lbl">Clients / Rounds</div><div class="val">${clients.length || 1} / ${rounds.length}</div></div>
-          <div class="kpi"><div class="lbl">Comm Cost</div><div class="val">${fmtNum(lastComm, 2)} MB</div></div>
-          <div class="kpi"><div class="lbl">Final L2 Drift</div><div class="val">${fmtNum(lastDrift, 4)}</div></div>
+          <div class="kpi">
+            <div class="lbl">Effective Upload (M3)</div>
+            <div class="val" style="color:var(--green)">${lastEffUp !== null ? fmtNum(lastEffUp, 3) : fmtNum(lastComm, 3)} MB</div>
+            <div class="sub">Raw FP32: ${fmtNum(lastComm, 3)} MB</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Straggler P95/Avg (M4)</div>
+            <div class="val">${lastP95 !== null ? fmtNum(lastP95, 2) + '×' : '—'}</div>
+            <div class="sub">${totalSimComm !== null ? `SimComm: ${fmtNum(totalSimComm, 2)} s` : 'No sim timing'}</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Dropped Ratio (M4)</div>
+            <div class="val" style="color:${(lastDrop || 0) > 0 ? 'var(--orange)' : 'var(--text)'}">${lastDrop !== null ? fmtNum(lastDrop, 2) : '—'}</div>
+          </div>
+          <div class="kpi"><div class="lbl">Final L2 Drift</div><div class="val">${fmtNum(lastDrift, 3)}</div></div>
           <div class="kpi"><div class="lbl">Class-Gap Alerts</div><div class="val" style="color:${(gapSum.total_alerts || 0) > 0 ? 'var(--orange)' : 'var(--green)'}">${gapSum.total_alerts ?? 0}</div></div>
         </div>
 
@@ -570,16 +1208,34 @@
             ${renderSvgLineChart([
               { label: 'Val Macro-F1 (%)', values: valF1, color: '#38bdf8' },
               { label: 'Val Accuracy (%)', values: valAcc, color: '#34d399' },
-              ...(trainAcc.length ? [{ label: 'Train Accuracy (%)', values: (valAcc.length === rounds.length + 1 ? [null, ...trainAcc] : trainAcc), color: '#a78bfa' }] : [])
+              ...(trainAcc.length ? [{ label: 'Train Accuracy (%)', values: align(trainAcc), color: '#a78bfa' }] : [])
             ], evalLabels, 'Score (%)', true)}
           </div>
           <div class="card">
             <h3>Server Loss &amp; Client Drift L2 per Round</h3>
             ${renderSvgLineChart([
               { label: 'Val Loss', values: valLoss, color: '#fb923c' },
-              ...(trainLoss.length ? [{ label: 'Train Loss', values: (valLoss.length === rounds.length + 1 ? [null, ...trainLoss] : trainLoss), color: '#f87171' }] : []),
-              ...(driftL2.length ? [{ label: 'Mean L2 Drift', values: (valLoss.length === rounds.length + 1 ? [null, ...driftL2] : driftL2), color: '#facc15' }] : [])
+              ...(trainLoss.length ? [{ label: 'Train Loss', values: align(trainLoss), color: '#f87171' }] : []),
+              ...(driftL2.length ? [{ label: 'Mean L2 Drift', values: align(driftL2), color: '#facc15' }] : [])
             ], evalLabels, 'Value', false)}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Upload Volume: Effective (M3) vs Raw FP32 (MB)</h3>
+            ${renderSvgLineChart([
+              ...(effUpList.length ? [{ label: 'Effective Upload (MB)', values: effUpList, color: '#34d399' }] : []),
+              ...(commList.length ? [{ label: 'Raw Comm (MB)', values: commList, color: '#94a3b8' }] : []),
+            ], xLabels, 'MB', false)}
+          </div>
+          <div class="card">
+            <h3>Simulated Round Timing Breakdown (FedScale, s)</h3>
+            ${renderSvgLineChart([
+              ...(simRndList.length ? [{ label: 'Sim Round (s)', values: simRndList, color: '#38bdf8' }] : []),
+              ...(simCompList.length ? [{ label: 'Sim Compute Max (s)', values: simCompList, color: '#a78bfa' }] : []),
+              ...(simNetList.length ? [{ label: 'Sim Network (s)', values: simNetList, color: '#fb923c' }] : []),
+            ], xLabels, 'Seconds (s)', false)}
           </div>
         </div>
 
@@ -589,9 +1245,11 @@
             <table>
               <thead><tr>
                 <th>Round</th><th>Train Loss</th><th>Val Loss</th><th>Val Acc</th><th>Val Macro-F1</th>
-                <th>Drift L2</th><th>Comm (MB)</th><th>FL Time (s)</th><th>Sim Rnd (s)</th><th>Sim Comp (s)</th><th>Sim Net (s)</th><th>OOM</th>
+                <th>Drift L2</th><th>Eff Upload (MB)</th><th>Raw Comm (MB)</th>
+                <th>Sim Rnd (s)</th><th>Sim Comp (s)</th><th>Sim Net (s)</th>
+                <th>P95/Avg</th><th>Drop</th><th>OOM</th>
               </tr></thead>
-              <tbody>${serverTableRows || '<tr><td colspan="12" class="muted">No round records</td></tr>'}</tbody>
+              <tbody>${serverTableRows || '<tr><td colspan="14" class="muted">No round records</td></tr>'}</tbody>
             </table>
           </div>
         </div>
@@ -603,13 +1261,17 @@
             <table>
               <thead><tr>
                 <th>Client</th><th>Train (n_k/N)</th><th>Val</th><th>Dominant Class</th><th>Entropy</th>
-                <th>Imbalance</th><th>Missing Classes</th><th>Compute</th><th>Train Budget</th><th>Limits</th><th>Network QoS</th>
+                <th>Missing Classes</th><th>Train Budget</th><th>Limits</th><th>Network QoS</th>
               </tr></thead>
               <tbody>${clientProfileRows}</tbody>
             </table>
           </div>
         </div>
+        ` : ''}
 
+        ${clientDistHtml}
+
+        ${hasClientRounds ? `
         <div class="card">
           <h3>
             <span>Client-by-Client Training Trajectory Across Rounds</span>
@@ -625,10 +1287,12 @@
           </h3>
           <div id="client-curves-container"></div>
         </div>
+        ` : ''}
 
+        ${(clients.length > 0 && rounds.length > 0 && (hasClientRounds || (gap.alerts && gap.alerts.length))) ? `
         <div class="card">
           <h3>
-            <span>Per-Class Recall: Client Local vs Server Global &amp; Class-Gap Dilution</span>
+            <span>Per-Class Recall: Client Local vs Server Global &amp; Class-Gap Alerts</span>
             <select id="gap-round-select" onchange="renderPerClassRoundInspector()">${roundOptions}</select>
           </h3>
           <div id="per-class-inspector"></div>
@@ -652,10 +1316,10 @@
         </div>
       `;
 
-      if (clients.length > 0) {
-        renderClientCurves();
-        const sel = document.getElementById('gap-round-select');
-        if (sel && rounds.length) sel.value = String(rounds[rounds.length - 1]);
+      if (hasClientRounds) renderClientCurves();
+      const sel = document.getElementById('gap-round-select');
+      if (sel && rounds.length) {
+        sel.value = String(rounds[rounds.length - 1]);
         renderPerClassRoundInspector();
       }
     }
@@ -694,7 +1358,7 @@
       }).join('');
 
       document.getElementById('client-curves-container').innerHTML = `
-        ${d.clients.length > 10 ? '<div class="muted" style="margin-bottom:6px;">Biểu đồ hiển thị 10 client đầu tiên; bảng bên dưới hiển thị đầy đủ tất cả client.</div>' : ''}
+        ${d.clients.length > 10 ? '<div class="muted" style="margin-bottom:6px;">Chart shows first 10 clients; table below lists all clients.</div>' : ''}
         ${renderSvgLineChart(series, xLabels, metric, isPct)}
         <div class="table-wrap" style="margin-top:12px;">
           <table>
@@ -720,31 +1384,36 @@
         const found = (c.rounds || []).find(item => Number(item.server_round) === rNum);
         clientRoundMap[c.client_id] = found || null;
       });
+      const hasAnyLocal = d.clients.some(c => clientRoundMap[c.client_id]?.local_per_class_recall);
 
-      const rows = classNames.map(cls => {
-        const gVal = globalRecalls[cls];
-        const cCells = d.clients.map(c => {
-          const recObj = clientRoundMap[c.client_id]?.local_per_class_recall;
-          const supObj = clientRoundMap[c.client_id]?.local_per_class_support;
-          if (!recObj || recObj[cls] === undefined) return '<td class="muted">—</td>';
-          const isAlert = alertKeySet.has(`${c.client_id}::${cls}`);
-          const supp = supObj && supObj[cls] !== undefined ? ` (n=${supObj[cls]})` : '';
-          return `<td class="${isAlert ? 'alert-cell' : ''}">${fmtPct(recObj[cls])}${supp}</td>`;
-        }).join('');
-        return `<tr><td><b>${esc(cls)}</b></td><td><b>${fmtPct(gVal)}</b></td>${cCells}</tr>`;
-      }).join('');
-
-      const alertsHtml = alerts.length
-        ? alerts.slice(0, 12).map(a => `<div class="muted" style="color:#fdba74;">• ${esc(a.reason)}</div>`).join('')
-        : '<div class="muted" style="color:var(--green);">Không có cảnh báo pha loãng nghiêm trọng ở round này.</div>';
-
-      document.getElementById('per-class-inspector').innerHTML = `
+      const tableHtml = hasAnyLocal ? `
         <div class="table-wrap">
           <table>
             <thead><tr><th>Class</th><th>Server Global Recall</th>${d.clients.map(c => `<th>Client ${c.client_id} Local</th>`).join('')}</tr></thead>
-            <tbody>${rows}</tbody>
+            <tbody>
+              ${classNames.map(cls => {
+                const gVal = globalRecalls[cls];
+                const cCells = d.clients.map(c => {
+                  const recObj = clientRoundMap[c.client_id]?.local_per_class_recall;
+                  const supObj = clientRoundMap[c.client_id]?.local_per_class_support;
+                  if (!recObj || recObj[cls] === undefined) return '<td class="muted">—</td>';
+                  const isAlert = alertKeySet.has(`${c.client_id}::${cls}`);
+                  const supp = supObj && supObj[cls] !== undefined ? ` (n=${supObj[cls]})` : '';
+                  return `<td class="${isAlert ? 'alert-cell' : ''}">${fmtPct(recObj[cls])}${supp}</td>`;
+                }).join('');
+                return `<tr><td><b>${esc(cls)}</b></td><td><b>${fmtPct(gVal)}</b></td>${cCells}</tr>`;
+              }).join('')}
+            </tbody>
           </table>
         </div>
+      ` : '<div class="muted" style="margin-bottom:8px;">Per-client local recall tables are omitted in compact ablation exports; showing server Class-Gap alert log below.</div>';
+
+      const alertsHtml = alerts.length
+        ? alerts.slice(0, 15).map(a => `<div class="muted" style="color:#fdba74;">• ${esc(a.reason)}</div>`).join('')
+        : '<div class="muted" style="color:var(--green);">No severe dilution alerts recorded in this round.</div>';
+
+      document.getElementById('per-class-inspector').innerHTML = `
+        ${tableHtml}
         <div style="margin-top:10px;">
           <b>Class-Gap Alerts (Round ${rNum}: ${alerts.length} alerts)</b>
           ${alertsHtml}
@@ -752,21 +1421,445 @@
       `;
     }
 
+    // --- COMPARE SCENARIOS ---
+    async function renderCompareTab() {
+      const chipsEl = document.getElementById('cmp-chips');
+      const resEl = document.getElementById('cmp-results');
+      chipsEl.innerHTML = compareIds.map(id => {
+        const s = allScenarios.find(x => x.id === id);
+        const lbl = s ? s.name : id;
+        return `<span class="chip">${esc(lbl)} <button onclick="toggleCompare('${esc(id)}', event)" title="Remove">×</button></span>`;
+      }).join('');
+
+      if (compareIds.length < 2) {
+        resEl.innerHTML = '<div class="card"><span class="muted">Select at least 2 scenarios to compare KPIs side-by-side and overlay round curves.</span></div>';
+        return;
+      }
+
+      resEl.innerHTML = '<div class="card"><span class="muted">Loading selected scenario telemetry...</span></div>';
+      let details = [];
+      try {
+        details = await Promise.all(compareIds.map(id => fetchDetailCached(id)));
+      } catch (e) {
+        resEl.innerHTML = '<div class="card"><span style="color:var(--red)">Failed to load one or more selected scenarios.</span></div>';
+        return;
+      }
+
+      const maxRounds = Math.max(...details.map(d => (d.round_history?.round || []).length), 1);
+      const xLabels = Array.from({ length: maxRounds }, (_, i) => `R${i + 1}`);
+
+      const f1Series = details.map((d, idx) => {
+        const arr = (d.round_history?.val_macro_f1 || []).map(v => v * 100);
+        const rLen = (d.round_history?.round || []).length;
+        const aligned = (arr.length === rLen + 1) ? arr.slice(1) : arr;
+        return { label: d.name || d.id, color: COLORS[idx % COLORS.length], values: aligned };
+      });
+      const driftSeries = details.map((d, idx) => ({
+        label: d.name || d.id,
+        color: COLORS[idx % COLORS.length],
+        values: d.round_history?.drift_l2 || [],
+      }));
+      const uploadSeries = details.map((d, idx) => ({
+        label: d.name || d.id,
+        color: COLORS[idx % COLORS.length],
+        values: d.round_history?.effective_upload_mb || d.round_history?.comm_cost_mb || [],
+      }));
+
+      const rows = compareIds.map((id, idx) => {
+        const s = allScenarios.find(x => x.id === id) || {};
+        const col = COLORS[idx % COLORS.length];
+        return `<tr>
+          <td><span class="dot" style="background:${col}; margin-right:6px;"></span><b>${esc(s.name || id)}</b></td>
+          <td>${esc(s.dataset || '—')}</td>
+          <td>${esc(s.model || '—')}</td>
+          <td>${renderModuleBadges(s.modules || [])}</td>
+          <td>${fmtPct(s.accuracy)}</td>
+          <td><b>${fmtPct(s.macro_f1)}</b></td>
+          <td>${fmtNum(s.drift_l2, 3)}</td>
+          <td>${s.effective_upload_mb !== null && s.effective_upload_mb !== undefined ? fmtNum(s.effective_upload_mb, 3) : fmtNum(s.comm_cost_mb, 3)}</td>
+          <td>${fmtNum(s.sim_comm_sec, 2)}</td>
+          <td>${s.p95_avg !== null && s.p95_avg !== undefined ? fmtNum(s.p95_avg, 2) + '×' : '—'}</td>
+          <td>${s.dropped_ratio !== null && s.dropped_ratio !== undefined ? fmtNum(s.dropped_ratio, 2) : '—'}</td>
+          <td>${s.oom_alerts ?? 0}</td>
+          <td>${s.class_gap_alerts ?? 0}</td>
+        </tr>`;
+      }).join('');
+
+      resEl.innerHTML = `
+        <div class="card">
+          <h3>Side-by-Side KPI Comparison (${details.length} Scenarios)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Scenario</th><th>Dataset</th><th>Model</th><th>Active Modules</th>
+                <th>Acc</th><th>Macro-F1</th><th>Drift L2</th><th>Eff Upload (MB)</th>
+                <th>SimComm (s)</th><th>P95/Avg</th><th>Drop</th><th>OOM</th><th>Gap Alerts</th>
+              </tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Val Macro-F1 (%) Overlay</h3>
+            ${renderSvgLineChart(f1Series, xLabels, 'Macro-F1 (%)', true)}
+          </div>
+          <div class="card">
+            <h3>Client Drift L2 Overlay</h3>
+            ${renderSvgLineChart(driftSeries, xLabels, 'Drift L2', false)}
+          </div>
+          <div class="card">
+            <h3>Effective Upload (MB) Overlay</h3>
+            ${renderSvgLineChart(uploadSeries, xLabels, 'MB', false)}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SCENARIO BUILDER ---
+    let builderTrainingPresets = [];
+    let builderProfilePresets = [];
+    let activeTrainPresetId = null;
+    let activeProfilePresetId = null;
+    let builderDefaultProfile = { cpu_limit: 2.0, memory_limit: '2g', bandwidth_mbps: 10.0, latency_ms: 20.0, jitter_ms: 5.0, packet_loss_pct: 0.0 };
+    let builderClientRows = [];
+
+    async function loadBuilderPresets() {
+      const res = await fetch('/api/builder/presets');
+      if (!res.ok) return;
+      const data = await res.json();
+      builderTrainingPresets = data.training_presets || [];
+      builderProfilePresets = data.client_profile_presets || [];
+      if (builderTrainingPresets.length) applyTrainingPreset(builderTrainingPresets[0].id, false);
+      if (builderProfilePresets.length) applyProfilePreset(builderProfilePresets[0].id, false);
+      renderBuilderPresetCards();
+      toggleBuilderConditionals();
+      updateBuilderYaml();
+    }
+
+    function renderBuilderPresetCards() {
+      document.getElementById('b-train-presets').innerHTML = builderTrainingPresets.map(p => `
+        <button type="button" class="preset-card ${p.id === activeTrainPresetId ? 'active' : ''}" onclick="applyTrainingPreset('${esc(p.id)}')">
+          <div class="ptitle">${esc(p.label)}</div>
+          <div class="pdesc">${esc(p.description)}</div>
+        </button>
+      `).join('');
+      document.getElementById('b-profile-presets').innerHTML = builderProfilePresets.map(p => `
+        <button type="button" class="preset-card ${p.id === activeProfilePresetId ? 'active' : ''}" onclick="applyProfilePreset('${esc(p.id)}')">
+          <div class="ptitle">${esc(p.label)}</div>
+          <div class="pdesc">${esc(p.description)}</div>
+        </button>
+      `).join('');
+    }
+
+    function applyTrainingPreset(id, refresh = true) {
+      const p = builderTrainingPresets.find(x => x.id === id);
+      if (!p) return;
+      activeTrainPresetId = id;
+      document.getElementById('b-dataset').value = p.data.dataset_name;
+      document.getElementById('b-data-path').value = p.data_path || '';
+      document.getElementById('b-sample').value = p.data.sample_size ?? '';
+      document.getElementById('b-batch').value = p.data.batch_size;
+      document.getElementById('b-scaler').value = p.data.scaler_type;
+      document.getElementById('b-model').value = p.model.model_type;
+      document.getElementById('b-hidden').value = (p.model.hidden_dims || [128, 64]).join(',');
+      document.getElementById('b-dropout').value = p.model.dropout_rate;
+      document.getElementById('b-loss').value = p.loss.loss_type;
+      document.getElementById('b-gamma').value = p.loss.focal_gamma;
+      document.getElementById('b-cw').value = p.loss.class_weight_strategy;
+      document.getElementById('b-opt').value = p.optimizer.optimizer_type;
+      document.getElementById('b-lr').value = p.optimizer.learning_rate;
+      document.getElementById('b-wd').value = p.optimizer.weight_decay;
+      document.getElementById('b-synth').checked = Boolean(p.synthetic_demo);
+      if (refresh) {
+        renderBuilderPresetCards();
+        toggleBuilderConditionals();
+        updateBuilderYaml();
+      }
+    }
+
+    function applyProfilePreset(id, refresh = true) {
+      const p = builderProfilePresets.find(x => x.id === id);
+      if (!p) return;
+      activeProfilePresetId = id;
+      builderDefaultProfile = { ...p.default };
+      builderClientRows = (p.clients || []).map(c => ({ ...c }));
+      if (builderClientRows.length >= 2) {
+        document.getElementById('b-clients').value = builderClientRows.length;
+      }
+      renderBuilderProfileTable();
+      if (refresh) {
+        renderBuilderPresetCards();
+        updateBuilderYaml();
+      }
+    }
+
+    function renderBuilderProfileTable() {
+      const tbody = document.getElementById('b-profile-rows');
+      const rowHtml = (r, idx, isDef = false) => `
+        <tr>
+          <td><b>${isDef ? 'default' : esc(r.id)}</b></td>
+          <td>${isDef ? '<span class="muted">fallback</span>' : `<input class="wide" type="text" value="${esc(r.name || '')}" oninput="editProfile(${idx},'name',this.value)" />`}</td>
+          <td><input type="number" step="0.25" min="0.1" value="${esc(r.cpu_limit)}" oninput="editProfile(${isDef ? -1 : idx},'cpu_limit',this.value,true)" /></td>
+          <td><input type="text" value="${esc(r.memory_limit)}" oninput="editProfile(${isDef ? -1 : idx},'memory_limit',this.value)" /></td>
+          <td><input type="number" step="0.25" min="0.05" value="${esc(r.bandwidth_mbps)}" oninput="editProfile(${isDef ? -1 : idx},'bandwidth_mbps',this.value,true)" /></td>
+          <td><input type="number" step="1" min="0" value="${esc(r.latency_ms)}" oninput="editProfile(${isDef ? -1 : idx},'latency_ms',this.value,true)" /></td>
+          <td><input type="number" step="1" min="0" value="${esc(r.jitter_ms)}" oninput="editProfile(${isDef ? -1 : idx},'jitter_ms',this.value,true)" /></td>
+          <td><input type="number" step="0.5" min="0" max="95" value="${esc(r.packet_loss_pct)}" oninput="editProfile(${isDef ? -1 : idx},'packet_loss_pct',this.value,true)" /></td>
+          <td>${isDef ? '<span class="muted">core E</span>' : `<input type="number" min="1" max="20" value="${esc(r.local_epochs ?? 2)}" oninput="editProfile(${idx},'local_epochs',this.value,true)" />`}</td>
+          <td>${isDef ? '' : `<button class="btn danger" style="padding:2px 7px; font-size:11px;" onclick="removeBuilderClientRow(${idx})">×</button>`}</td>
+        </tr>
+      `;
+      tbody.innerHTML = rowHtml(builderDefaultProfile, -1, true) +
+        builderClientRows.map((c, idx) => rowHtml(c, idx, false)).join('');
+    }
+
+    function editProfile(idx, key, val, isNum = false) {
+      const target = idx === -1 ? builderDefaultProfile : builderClientRows[idx];
+      if (!target) return;
+      target[key] = isNum ? Number(val || 0) : val;
+      updateBuilderYaml();
+    }
+
+    function addBuilderClientRow() {
+      const nextId = builderClientRows.length ? Math.max(...builderClientRows.map(c => Number(c.id))) + 1 : 0;
+      builderClientRows.push({
+        id: nextId,
+        name: `client_tier_${nextId}`,
+        ...builderDefaultProfile,
+        local_epochs: Number(document.getElementById('b-epochs').value || 2),
+      });
+      renderBuilderProfileTable();
+      updateBuilderYaml();
+    }
+
+    function removeBuilderClientRow(idx) {
+      builderClientRows.splice(idx, 1);
+      renderBuilderProfileTable();
+      updateBuilderYaml();
+    }
+
+    function toggleBuilderConditionals() {
+      const alg = document.getElementById('b-alg').value;
+      document.getElementById('b-alg-mu-wrap').classList.toggle('hidden', alg !== 'fedprox');
+      document.getElementById('b-alg-trim-wrap').classList.toggle('hidden', alg !== 'fedtrimmedmean');
+      document.getElementById('b-gamma-wrap').classList.toggle('hidden', document.getElementById('b-loss').value !== 'focal_loss');
+      const m1 = document.getElementById('b-m1-type').value;
+      document.getElementById('b-m1-alpha-wrap').classList.toggle('hidden', m1 !== 'dirichlet');
+      document.getElementById('b-m1-shard-wrap').classList.toggle('hidden', m1 !== 'label_shard');
+      document.getElementById('b-m3-min-wrap').classList.toggle('hidden', document.getElementById('b-m3-type').value !== 'layer_adaptive');
+      document.getElementById('b-m4-dl-wrap').classList.toggle('hidden', document.getElementById('b-m4-type').value !== 'deadline_drop');
+      const m5 = document.getElementById('b-m5-type').value;
+      document.getElementById('b-m5-ids-wrap').classList.toggle('hidden', m5 !== 'sign_flip');
+      document.getElementById('b-m5-scale-wrap').classList.toggle('hidden', m5 !== 'sign_flip');
+      const m6 = document.getElementById('b-m6-type').value;
+      document.getElementById('b-m6-clip-wrap').classList.toggle('hidden', m6 === 'none');
+      document.getElementById('b-m6-sigma-wrap').classList.toggle('hidden', m6 === 'none');
+      document.getElementById('b-m6-q-wrap').classList.toggle('hidden', m6 !== 'adaptive_gaussian_dp');
+      document.getElementById('b-m6-rate-wrap').classList.toggle('hidden', m6 !== 'adaptive_gaussian_dp');
+    }
+
+    function buildYamlFromForm() {
+      const num = (id, fb) => { const v = document.getElementById(id).value; return v === '' ? fb : Number(v); };
+      const str = (id) => document.getElementById(id).value.trim();
+      const hidden = str('b-hidden').split(',').map(x => parseInt(x.trim(), 10)).filter(x => !Number.isNaN(x) && x > 0);
+      const sampleRaw = str('b-sample');
+      const alg = str('b-alg');
+      const lines = [
+        'experiment:',
+        `  name: ${str('b-exp-name') || 'custom_scenario'}`,
+        `  seed: ${Math.max(0, Math.round(num('b-seed', 42)))}`,
+        `  device: ${str('b-device')}`,
+        'data:',
+        `  dataset_name: ${str('b-dataset')}`,
+        `  sample_size: ${sampleRaw ? Math.round(Number(sampleRaw)) : 'null'}`,
+        `  batch_size: ${Math.max(8, Math.round(num('b-batch', 128)))}`,
+        `  scaler_type: ${str('b-scaler')}`,
+        'model:',
+        `  model_type: ${str('b-model')}`,
+        '  hidden_dims:',
+        ...(hidden.length ? hidden : [128, 64]).map(h => `  - ${h}`),
+        `  dropout_rate: ${num('b-dropout', 0.2)}`,
+        'loss:',
+        `  loss_type: ${str('b-loss')}`,
+        ...(str('b-loss') === 'focal_loss' ? [`  focal_gamma: ${num('b-gamma', 2.0)}`] : []),
+        `  class_weight_strategy: ${str('b-cw')}`,
+        'optimizer:',
+        `  optimizer_type: ${str('b-opt')}`,
+        `  learning_rate: ${num('b-lr', 0.001)}`,
+        `  weight_decay: ${num('b-wd', 0.0001)}`,
+        'federated:',
+        '  algorithm:',
+        `    name: ${alg}`,
+      ];
+      if (alg === 'fedprox') lines.push(`    mu: ${num('b-alg-mu', 0.05)}`);
+      if (alg === 'fedtrimmedmean') lines.push(`    trim_fraction: ${num('b-alg-trim', 0.2)}`);
+      lines.push(
+        `  num_clients: ${Math.max(2, Math.round(num('b-clients', 5)))}`,
+        `  num_rounds: ${Math.max(1, Math.round(num('b-rounds', 8)))}`,
+        `  local_epochs: ${Math.max(1, Math.round(num('b-epochs', 2)))}`,
+        `  fraction_fit: ${num('b-frac', 1.0)}`,
+        '  client_profiles:',
+        '    default:',
+        `      cpu_limit: ${builderDefaultProfile.cpu_limit}`,
+        `      memory_limit: ${builderDefaultProfile.memory_limit}`,
+        `      bandwidth_mbps: ${builderDefaultProfile.bandwidth_mbps}`,
+        `      latency_ms: ${builderDefaultProfile.latency_ms}`,
+        `      jitter_ms: ${builderDefaultProfile.jitter_ms}`,
+        `      packet_loss_pct: ${builderDefaultProfile.packet_loss_pct}`,
+      );
+      builderClientRows.forEach(c => {
+        lines.push(
+          `    ${c.id}:`,
+          `      name: ${c.name || `client_${c.id}`}`,
+          `      cpu_limit: ${c.cpu_limit}`,
+          `      memory_limit: ${c.memory_limit}`,
+          `      bandwidth_mbps: ${c.bandwidth_mbps}`,
+          `      latency_ms: ${c.latency_ms}`,
+          `      jitter_ms: ${c.jitter_ms}`,
+          `      packet_loss_pct: ${c.packet_loss_pct}`,
+          `      local_epochs: ${Math.max(1, Math.round(Number(c.local_epochs || 2)))}`,
+        );
+      });
+
+      lines.push('modules:');
+      const m1 = str('b-m1-type');
+      lines.push('  data_distribution:', `    type: ${m1}`);
+      if (m1 === 'dirichlet') {
+        lines.push(`    alpha: ${num('b-m1-alpha', 0.5)}`, '    min_samples_per_client: 100', '    max_retries: 50');
+      } else if (m1 === 'label_shard') {
+        lines.push(`    classes_per_client: ${Math.max(1, Math.round(num('b-m1-shard', 3)))}`);
+      }
+      const m3 = str('b-m3-type');
+      if (m3 !== 'none') {
+        lines.push('  compressor:', `    type: ${m3}`);
+        if (m3 === 'layer_adaptive') lines.push(`    min_fp16_size: ${Math.max(1, Math.round(num('b-m3-min', 16)))}`);
+      }
+      const m4 = str('b-m4-type');
+      if (m4 !== 'none') {
+        lines.push('  client_policy:', `    type: ${m4}`, `    deadline_sec: ${num('b-m4-dl', 10.0)}`);
+      }
+      const m5 = str('b-m5-type');
+      if (m5 === 'sign_flip') {
+        const mids = str('b-m5-ids').split(',').map(x => parseInt(x.trim(), 10)).filter(x => !Number.isNaN(x) && x >= 0);
+        lines.push('  attack:', '    type: sign_flip', '    malicious_client_ids:');
+        (mids.length ? mids : [1]).forEach(id => lines.push(`    - ${id}`));
+        lines.push(`    scale: ${num('b-m5-scale', 2.0)}`);
+      }
+      const m6 = str('b-m6-type');
+      if (m6 !== 'none') {
+        lines.push('  privacy:', `    type: ${m6}`, `    clip_norm: ${num('b-m6-clip', 1.0)}`, `    noise_multiplier: ${num('b-m6-sigma', 0.01)}`, '    delta: 1.0e-05');
+        if (m6 === 'adaptive_gaussian_dp') {
+          lines.push(`    quantile: ${num('b-m6-q', 0.5)}`, `    adapt_rate: ${num('b-m6-rate', 0.2)}`, '    min_clip: 0.1', '    max_clip: 10.0');
+        }
+      }
+      return lines.join('\n') + '\n';
+    }
+
+    function updateBuilderYaml() {
+      const el = document.getElementById('b-yaml-preview');
+      if (el) el.value = buildYamlFromForm();
+    }
+
+    function setBuilderStatus(msg, isErr = false) {
+      const el = document.getElementById('b-status');
+      el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+      el.textContent = msg;
+    }
+
+    function builderSendToStudio() {
+      document.getElementById('yaml-editor').value = buildYamlFromForm();
+      document.getElementById('run-data-path').value = document.getElementById('b-data-path').value.trim();
+      document.getElementById('run-mode').value = document.getElementById('b-run-mode').value;
+      document.getElementById('run-cpus').value = document.getElementById('b-run-cpus').value;
+      document.getElementById('run-subdir').value = document.getElementById('b-run-subdir').value;
+      document.getElementById('run-synth').checked = document.getElementById('b-synth').checked;
+      switchTab('run');
+    }
+
+    async function builderSavePreset() {
+      const name = document.getElementById('b-exp-name').value.trim() || 'custom_scenario';
+      const yamlContent = buildYamlFromForm();
+      const res = await fetch('/api/configs/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: name, yaml_content: yamlContent }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBuilderStatus(data.detail || 'Failed to save YAML preset.', true);
+        return;
+      }
+      setBuilderStatus(`Saved preset to configs/${data.path}`, false);
+      loadConfigsList();
+    }
+
+    async function builderRunNow() {
+      const yamlContent = buildYamlFromForm();
+      const synth = document.getElementById('b-synth').checked;
+      const dataPath = synth ? null : (document.getElementById('b-data-path').value.trim() || null);
+      const res = await fetch('/api/runs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          yaml_content: yamlContent,
+          execution_mode: document.getElementById('b-run-mode').value,
+          ray_num_cpus: Number(document.getElementById('b-run-cpus').value || 2),
+          data_path: dataPath,
+          output_subdir: document.getElementById('b-run-subdir').value.trim() || 'webui_runs',
+          synthetic_demo: synth,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBuilderStatus(data.detail || 'Failed to launch experiment.', true);
+        return;
+      }
+      setBuilderStatus(`Started job ${data.job_id} (${data.experiment_name})`, false);
+      activeJobId = data.job_id;
+      document.getElementById('yaml-editor').value = yamlContent;
+      switchTab('run');
+      await refreshJobs();
+      startJobPolling();
+    }
+
     // --- RUN / YAML STUDIO ---
     async function loadConfigsList() {
       const res = await fetch('/api/configs');
       const data = await res.json();
       const sel = document.getElementById('preset-select');
-      sel.innerHTML = '<option value="">-- Chọn config YAML có sẵn --</option>' +
+      sel.innerHTML = '<option value="">-- Choose an existing YAML config --</option>' +
         (data.configs || []).map(c => `<option value="${esc(c.path)}">${esc(c.path)}</option>`).join('');
     }
 
     async function loadPresetContent() {
       const path = document.getElementById('preset-select').value;
       if (!path) return;
-      const res = await fetch(`/api/configs/content?path=${encodeURIComponent(path)}`);
-      const data = await res.json();
-      document.getElementById('yaml-editor').value = data.content || '';
+      const errEl = document.getElementById('run-error');
+      errEl.textContent = '';
+      try {
+        const res = await fetch(`/api/configs/content?path=${encodeURIComponent(path)}`);
+        if (!res.ok) {
+          errEl.textContent = `Failed to load preset: HTTP ${res.status}`;
+          return;
+        }
+        const data = await res.json();
+        const content = data.content || '';
+        document.getElementById('yaml-editor').value = content;
+        // Auto-fill dataset CSV path when YAML specifies a known dataset
+        const dpEl = document.getElementById('run-data-path');
+        const m = content.match(/dataset_name:\s*([a-zA-Z0-9_\-]+)/);
+        if (m) {
+          const dsMap = {
+            edge_iiotset: 'datasets/Edge-IIoTset/ML-EdgeIIoT-dataset.csv',
+            ton_iot: 'datasets/TON_IoT/train_test_network.csv',
+            ciciot2023: 'datasets/CICIOT2023/merged_CICIOT2023_data.csv',
+          };
+          if (dsMap[m[1]]) dpEl.value = dsMap[m[1]];
+        }
+      } catch (e) {
+        errEl.textContent = `Network error loading preset: ${e.message || e}`;
+      }
     }
 
     function uploadYamlFile(ev) {
@@ -779,31 +1872,49 @@
 
     async function launchExperiment() {
       const errEl = document.getElementById('run-error');
+      const okEl = document.getElementById('run-status');
+      const btn = document.getElementById('run-btn');
       errEl.textContent = '';
+      okEl.textContent = '';
       const yamlContent = document.getElementById('yaml-editor').value;
       if (!yamlContent.trim()) {
-        errEl.textContent = 'Vui lòng chọn hoặc nhập nội dung YAML.';
+        errEl.textContent = 'Please select a preset YAML or paste YAML configuration first.';
         return;
       }
-      const res = await fetch('/api/runs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          yaml_content: yamlContent,
-          execution_mode: document.getElementById('run-mode').value,
-          ray_num_cpus: Number(document.getElementById('run-cpus').value || 2),
-          seeds: document.getElementById('run-seeds').value.trim() || null,
-          synthetic_demo: document.getElementById('run-synth').checked,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errEl.textContent = data.detail || 'Lỗi khởi chạy experiment.';
-        return;
+      const synth = document.getElementById('run-synth').checked;
+      btn.disabled = true;
+      btn.textContent = 'Launching...';
+      try {
+        const res = await fetch('/api/runs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            yaml_content: yamlContent,
+            execution_mode: document.getElementById('run-mode').value,
+            ray_num_cpus: Number(document.getElementById('run-cpus').value || 2),
+            seeds: document.getElementById('run-seeds').value.trim() || null,
+            data_path: synth ? null : (document.getElementById('run-data-path').value.trim() || null),
+            output_subdir: document.getElementById('run-subdir').value.trim() || 'webui_runs',
+            synthetic_demo: synth,
+          }),
+        });
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch (_) { data = { detail: raw }; }
+        if (!res.ok) {
+          errEl.textContent = data.detail || `Failed to start experiment (HTTP ${res.status}).`;
+          return;
+        }
+        activeJobId = data.job_id;
+        okEl.textContent = `Started job ${data.job_id} (${data.experiment_name}). Streaming logs on the right...`;
+        await refreshJobs();
+        startJobPolling();
+      } catch (e) {
+        errEl.textContent = `Could not reach Web UI server: ${e.message || e}. Make sure ./run_webui.sh is running.`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Experiment';
       }
-      activeJobId = data.job_id;
-      await refreshJobs();
-      startJobPolling();
     }
 
     async function refreshJobs() {
@@ -812,7 +1923,7 @@
       const jobs = data.jobs || [];
       const el = document.getElementById('jobs-list');
       if (!jobs.length) {
-        el.innerHTML = '<div class="muted">Chưa có job nào được chạy từ Web UI trong phiên này.</div>';
+        el.innerHTML = '<div class="muted">No jobs recorded yet.</div>';
         return;
       }
       el.innerHTML = jobs.map(j => {
@@ -825,8 +1936,9 @@
             </div>
             <div class="scen-meta">
               <span>mode=${esc(j.execution_mode)}</span>
+              ${j.data_path ? `<span>data=${esc(j.data_path)}</span>` : ''}
               <span>config=${esc(j.config_path)}</span>
-              ${j.status === 'completed' ? `<a href="#" onclick="event.stopPropagation(); openCompletedRun('${esc(j.experiment_name)}')" style="color:var(--accent);">Xem kết quả →</a>` : ''}
+              ${j.status === 'completed' ? `<a href="#" onclick="event.stopPropagation(); openCompletedRun('${esc(j.experiment_name)}')" style="color:var(--accent);">Open result →</a>` : ''}
             </div>
           </div>
         `;
@@ -849,7 +1961,7 @@
       document.getElementById('active-job-label').textContent = `Job ${job.job_id} — ${job.experiment_name} [${job.status}]`;
       document.getElementById('stop-job-btn').classList.toggle('hidden', job.status !== 'running');
       const pre = document.getElementById('job-log');
-      pre.textContent = job.log_tail || '(Đang khởi tạo...)';
+      pre.textContent = job.log_tail || '(Initializing...)';
       pre.scrollTop = pre.scrollHeight;
     }
 
@@ -860,6 +1972,7 @@
     }
 
     async function openCompletedRun(expName) {
+      detailCache = {};
       await loadScenarios(false);
       const match = allScenarios.find(s => s.name === expName || s.name.startsWith(expName));
       switchTab('obs');
@@ -877,6 +1990,7 @@
             if (j.status !== 'running') {
               clearInterval(jobPollTimer);
               jobPollTimer = null;
+              detailCache = {};
               loadScenarios(false);
             }
           }
@@ -884,8 +1998,43 @@
       }, 2000);
     }
 
-    loadScenarios(true);
-    loadConfigsList();
+    async function bootApp() {
+      const params = new URLSearchParams(window.location.search);
+      const qTab = params.get('tab');
+      const qScen = params.get('scenario');
+      const qCmpGrp = params.get('cmp_group');
+      const qCmpPrefix = params.get('cmp_prefix');
+      const qProfPreset = params.get('profile_preset');
+      const qTrainPreset = params.get('train_preset');
+
+      await Promise.all([
+        loadScenarios(!qScen),
+        loadConfigsList(),
+        loadBuilderPresets(),
+        refreshJobs(),
+      ]);
+
+      if (qTrainPreset) applyTrainingPreset(qTrainPreset, true);
+      if (qProfPreset) applyProfilePreset(qProfPreset, true);
+      if (qScen) {
+        await selectScenario(qScen);
+      }
+      if (qCmpGrp) {
+        const gSel = document.getElementById('cmp-group-select');
+        if ([...gSel.options].some(o => o.value === qCmpGrp)) {
+          gSel.value = qCmpGrp;
+          populateCompareQuickAdd();
+        }
+      }
+      if (qCmpPrefix) {
+        quickSelectPrefix(qCmpPrefix);
+      }
+      if (qTab && ['obs', 'cmp', 'bld', 'run'].includes(qTab)) {
+        switchTab(qTab);
+      }
+    }
+
+    bootApp();
   </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 
 Để đảm bảo khả năng tái lập và tránh rải rác siêu tham số trong mã nguồn, cấu hình thí nghiệm được gom vào đối tượng tổng hợp \texttt{ExperimentConfig} gồm năm cấu hình con (dữ liệu, kiến trúc mô hình, hàm mất mát, bộ tối ưu và tham số liên đoàn \texttt{FederatedConfig}) kết hợp bó \texttt{FLModules}.
 
-Trong thực thi, cơ chế phân giải \texttt{client\_profiles} hợp nhất cấu hình theo hai cấp: nạp khóa mặc định \texttt{default} trước, sau đó ghi đè bằng khóa định danh từng client (\texttt{0}, \texttt{1}, \dots) đối với mọi tham số phần cứng--mạng được khai báo. Lưu ý rằng ở tầng giao diện mở rộng, hai phương thức \texttt{select\_clients} (Mô-đun~4) và \texttt{poison\_data} (Mô-đun~5) hiện đã được định nghĩa đầy đủ trong hợp đồng trừu tượng nhưng chưa nối mặc định vào vòng lặp máy chủ/client chuẩn, giúp giữ lõi điều phối gọn nhẹ trong khi vẫn sẵn sàng cho nghiên cứu mở rộng.
+Trong thực thi, cơ chế phân giải \texttt{client\_profiles} hợp nhất cấu hình theo hai cấp: nạp khóa mặc định \texttt{default} trước, sau đó ghi đè bằng khóa định danh từng client (\texttt{0}, \texttt{1}, \dots) đối với mọi tham số phần cứng--mạng được khai báo.
 
 Bảng~\ref{tab:impl_default_params} liệt kê chính xác tên tham số cấu hình, giá trị mặc định và ý nghĩa điều chỉnh của từng phương pháp đã cài đặt sẵn trong nguyên mẫu.
 

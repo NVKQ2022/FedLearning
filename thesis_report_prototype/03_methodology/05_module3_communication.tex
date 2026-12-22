@@ -28,7 +28,7 @@ trong đó $S_{\text{payload}}^{(k,t)}$ là tổng dung lượng tải lên (byt
             4\text{ byte (FP32)}, & \text{ngược lại},
         \end{cases}
     \]
-    trong đó $\text{ndim}(\mathbf{w}_l)$ là số chiều tensor tầng $l$, $|\mathbf{w}_l|$ là số phần tử, $b_l$ là số byte trên mỗi phần tử sau chọn lọc, và $N_{\min}$ là ngưỡng kích thước tối thiểu để nén xuống \texttt{FP16}. \textit{Lý do điều chỉnh:} Thay cho bộ tối ưu đa mức bit ($2/4/8$-bit) chi phí cao theo từng vòng của FedFQ gốc \cite{li2024fedfq}, quy tắc ngưỡng tĩnh giữ các vector 1D (\textit{bias}, \texttt{LayerNorm}/\texttt{GroupNorm}) ở \texttt{FP32} với chi phí CPU xấp xỉ bằng không và giải nén tương thích trực tiếp với tensor \texttt{FP32} của Flower.
+    trong đó $\text{ndim}(\mathbf{w}_l)$ là số chiều tensor tầng $l$, $|\mathbf{w}_l|$ là số phần tử, $b_l$ là số byte trên mỗi phần tử sau chọn lọc, và $N_{\min}$ là ngưỡng kích thước tối thiểu để nén xuống \texttt{FP16}.
 \end{itemize}
 
 \paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
@@ -36,7 +36,7 @@ Hợp đồng \texttt{BaseCompressor} quy định ba phương thức: \texttt{co
 
 \paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
 \begin{itemize}
-    \item \textit{Tiêu chí kiểm chứng:} (i) Trên kênh mạng tiêu chuẩn, \texttt{FP16Compressor} phải cắt giảm đúng $50\%$ dung lượng \textit{Effective Upload} \eqref{eq:method_mod3_payload} so với \texttt{NoOp} và \texttt{LayerAdaptiveQuantizer} đạt mức giảm tiệm cận $49\%$ nhưng giữ Macro-F1 ổn định hơn; (ii) trên hạ tầng bất đối xứng băng thông hẹp ($0.4\text{ Mbps}$), nén trọng số phải rút ngắn tỷ lệ thuận gần $50\%$ thành phần độ trễ mạng $T_{\text{comm}}$ trong công thức \eqref{eq:method_mod2_timing}.
+    \item \textit{Tiêu chí kiểm chứng (khớp 3 kịch bản \texttt{m3\_01}--\texttt{m3\_03} tại Chương~IV):} Mô-đun hoạt động đúng thiết kế khi trên cùng băng thông hẹp $0.5\text{ Mbps}$ (nền \texttt{Dirichlet} $\alpha=0.5$, $K=5$, $T=8$): (i) \texttt{FP16Compressor} cắt giảm đúng $50\%$ dung lượng \textit{Effective Upload} \eqref{eq:method_mod3_payload} và giảm gần một nửa thời gian mạng $T_{\text{comm}}$ so với \texttt{NoOpCompressor}; và (ii) \texttt{LayerAdaptiveQuantizer} đạt mức giảm dung lượng gần tương đương ($\approx 49\%$) trong khi duy trì Macro-F1 ổn định hoặc nhỉnh hơn nhờ giữ \texttt{FP32} cho các vector \textit{bias} và lớp chuẩn hóa.
     \item \textit{Giới hạn giả định:} Cơ chế hiện tại thực hiện nén tại client rồi giải nén ngay về \texttt{FP32} trước khi trao đổi với chiến lược chuẩn của Flower để đo trung thực nhiễu lượng tử hóa và băng thông hiệu dụng, chưa mô hình hóa chi phí CPU của thuật toán nén/giải nén phần cứng hoặc độ trễ tuần tự hóa gói tin nhị phân ở tầng vận chuyển.
 \end{itemize}
 

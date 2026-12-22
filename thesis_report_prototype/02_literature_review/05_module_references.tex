@@ -1,50 +1,28 @@
 \subsection{Module References and Adaptations}
-Để người đọc dễ theo dõi nguồn gốc khoa học của từng mô-đun mà không bị quá tải bởi chi tiết toán học phức tạp, phần này giải thích ngắn gọn \textit{mỗi công trình gốc làm gì} và \textit{nguyên mẫu giữ lại hoặc điều chỉnh điểm nào cho phù hợp với hệ thống mô phỏng nhẹ}:
-
-\begin{enumerate}
-    \item \textbf{Dữ liệu phân tán (\textit{Statistical Heterogeneity}) --- McMahan et al. \cite{mcmahan2017communication} và Hsu et al. \cite{hsu2019measuring}:}
-    Hai công trình nền tảng này định nghĩa thuật toán \texttt{FedAvg} và cách dùng phân phối Dirichlet \eqref{eq:lit_dirichlet} (tham số $\alpha$) hoặc chia lát lớp (\textit{Label Shard}) để tạo độ lệch dữ liệu có kiểm soát giữa các client. Nguyên mẫu \textbf{giữ nguyên mô hình chia dữ liệu gốc}, chỉ bổ sung thêm điều kiện kích thước mẫu tối thiểu cho mỗi client để bảo đảm các nút yếu vẫn đủ dữ liệu chạy huấn luyện và kiểm định cục bộ mà không bị lỗi rỗng.
-
-    \item \textbf{Bất đồng nhất phần cứng--mạng (\textit{Systems Heterogeneity}) --- FedProx \cite{li2020federated} và FedScale \cite{lai2022fedscale}:}
-    \texttt{FedProx} \eqref{eq:lit_fedprox} bổ sung thành phần điều chuẩn bậc hai giữ trọng số cục bộ không đi quá xa mô hình chung khi các thiết bị chạy số epoch $E_k$ khác nhau; nguyên mẫu \textbf{dùng trực tiếp} thuật toán này từ Flower. Trong khi đó, \texttt{FedScale} sử dụng tệp dữ liệu đo thực từ hàng nghìn điện thoại di động để giả lập tốc độ. Vì bài toán IoT/IIoT cần người nghiên cứu tự nhập thông số của gateway hay cảm biến công nghiệp, nguyên mẫu \textbf{điều chỉnh thành hàm tính thời gian tường minh} theo CPU, RAM, băng thông, độ trễ RTT, jitter và mất gói.
-
-    \item \textbf{Nén truyền thông (\textit{Communication Efficiency}) --- Kone{\v{c}}n{\'y} et al. \cite{konecny2016federated} và FedFQ \cite{li2024fedfq}:}
-    Kone{\v{c}}n{\'y} et al. đề xuất giảm độ chính xác biểu diễn trọng số (như FP16) để cắt giảm băng thông tải lên. Mở rộng hướng này, bài báo gần đây \textbf{FedFQ} giải bài toán tối ưu chọn nhiều mức độ rộng bit ($2/4/8$-bit) khác nhau theo từng tầng mạng và từng nút. Để tránh gánh nặng giải tối ưu ở mỗi vòng mô phỏng trên CPU, nguyên mẫu \textbf{giữ lại tư tưởng cốt lõi của FedFQ} nhưng \textbf{rút gọn về hai mức FP16/FP32}: chỉ nén các ma trận trọng số lớn xuống 16-bit, còn các vector thiên vị và lớp chuẩn hóa nhạy cảm giữ nguyên 32-bit để mô hình dễ hội tụ và giải nén nhanh về Flower.
-
-    \item \textbf{Nút chậm và tham gia vòng (\textit{Stragglers \& Participation}) --- FedCS \cite{nishio2019client}:}
-    Nghiên cứu \texttt{FedCS} của Nishio và Yonetani đề xuất giao thức máy chủ đặt hạn chót thời gian theo từng vòng ($T_{\text{deadline}}$) để loại bỏ các nút hoàn thành quá chậm, qua đó rút ngắn thời gian chờ tổng thể. Nguyên mẫu \textbf{kế thừa đúng cơ chế hạn chót này} vào chính sách \texttt{DeadlineDropPolicy}, đồng thời đo thêm tỷ lệ rớt và độ lệch đuôi $P_{95}/\text{Avg}$ để quan sát tác dụng phụ làm mất lớp hiếm (\textit{selection bias}) khi cắt bỏ nút yếu.
-
-    \item \textbf{An ninh đối kháng (\textit{Security}) --- Fang et al. \cite{fang2020local} và Yin et al. \cite{yin2018byzantine}:}
-    Fang et al. mô hình hóa các cuộc tấn công đầu độc mô hình cục bộ (trong đó có thao tác đảo dấu cập nhật nhằm phá hội tụ), còn Yin et al. chứng minh các quy tắc tổng hợp theo trung vị tọa độ (\texttt{FedMedian} \eqref{eq:lit_fedmedian}) và trung bình cắt tỉa (\texttt{FedTrimmedAvg}) có thể chống lại nút độc hại chừng nào tỷ lệ nút xấu còn nhỏ hơn $50\%$. Nguyên mẫu \textbf{sử dụng trực tiếp \texttt{FedMedian} và \texttt{FedTrimmedAvg} của Flower}, còn phần tấn công \textbf{chọn biến thể đảo dấu thuần túy} vì sát với giả định kẻ tấn công chỉ thao túng nút bị chiếm quyền mà không biết trạng thái các nút trung thực khác.
-
-    \item \textbf{Quyền riêng tư (\textit{Privacy}) --- Abadi et al. \cite{abadi2016deep} và Andrew et al. \cite{andrew2021differentially}:}
-    Abadi et al. đề xuất cơ chế \textit{DP-SGD} cắt chuẩn gradient và cộng nhiễu Gaussian ở từng mini-batch trong học sâu tập trung; còn Andrew et al. (\texttt{AGC-DP}) tự động điều chỉnh ngưỡng cắt theo phân vị động qua một giao thức tổng hợp hai pha giữa máy chủ và client. Để phù hợp với kiến trúc hook độc lập trên FL (không sửa vào bên trong bộ tối ưu PyTorch hay giao thức Flower server), nguyên mẫu \textbf{đưa cơ chế DP lên mức cập nhật cuối vòng của mỗi client} và \textbf{rút gọn bước cập nhật ngưỡng cắt về dạng trung bình trượt hàm mũ} theo lịch sử chuẩn $L_2$ quan sát được.
-\end{enumerate}
-
-Bảng~\ref{tab:lit_ref_methods} tóm tắt nhanh nguồn tham khảo và cách điều chỉnh tương ứng cho cả sáu mô-đun.
+Các công trình gốc tương ứng với từng mô-đun đã được phân tích chi tiết ở mục~\ref{sec:lit_six_domains}. Nhằm tránh trùng lặp và cung cấp góc nhìn đối chiếu nhanh, Bảng~\ref{tab:lit_ref_methods} tổng hợp nguồn tham khảo học thuật, mức độ áp dụng và các điều chỉnh cụ thể để phù hợp với nguyên mẫu mô phỏng nhẹ.
 
 \begin{table}[H]
 \centering
-\caption[Tóm tắt nguồn tham khảo và mức độ điều chỉnh của các phương pháp theo mô-đun]{Tóm tắt nguồn tham khảo học thuật và cách điều chỉnh các phương pháp vào sáu mô-đun của nguyên mẫu.}
+\caption[Tóm tắt nguồn tham khảo và mức độ điều chỉnh của các phương pháp theo mô-đun]{Tóm tắt nguồn tham khảo học thuật và điều chỉnh áp dụng vào sáu mô-đun của nguyên mẫu.}
 \label{tab:lit_ref_methods}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.02}
+\renewcommand{\arraystretch}{1.04}
 \begin{tabularx}{\textwidth}{p{2.5cm} p{3.1cm} p{2.3cm} X}
 \toprule
-\textbf{Mô-đun} & \textbf{Công trình tham khảo} & \textbf{Mức độ áp dụng} & \textbf{Cách hiểu đơn giản về điều chỉnh cho nguyên mẫu} \\
+\textbf{Mô-đun} & \textbf{Công trình tham khảo} & \textbf{Mức độ áp dụng} & \textbf{Điều chỉnh áp dụng trong nguyên mẫu} \\
 \midrule
-\textbf{1. Statistical Het.} & McMahan et al. \cite{mcmahan2017communication}, Hsu et al. \cite{hsu2019measuring} & Dùng chuẩn + kiểm soát $n_{\min}$ & Giữ nguyên phân phối Dirichlet và Label Shard; chỉ thêm ngưỡng mẫu tối thiểu để tránh client bị rỗng. \\
+\textbf{1. Statistical Het.} & McMahan et al. \cite{mcmahan2017communication}, Hsu et al. \cite{hsu2019measuring} & Dùng chuẩn + kiểm soát $n_{\min}$ & Giữ nguyên phân phối Dirichlet và Label Shard; bổ sung ngưỡng mẫu tối thiểu $n_{\min}$ để tránh client bị rỗng. \\
 \addlinespace
-\textbf{2. Systems Het.} & FedScale \cite{lai2022fedscale}, FedProx \cite{li2020federated} & Tham số hóa lại FedScale; dùng sẵn FedProx & Thay trace điện thoại bằng công thức dễ chỉnh theo CPU, RAM, băng thông, RTT, jitter và mất gói. \\
+\textbf{2. Systems Het.} & FedScale \cite{lai2022fedscale}, FedProx \cite{li2020federated} & Tham số hóa lại FedScale; dùng sẵn FedProx & Thay trace điện thoại bằng hàm tính thời gian tường minh theo CPU, RAM, băng thông, RTT, jitter và mất gói. \\
 \addlinespace
-\textbf{3. Communication} & Kone{\v{c}}n{\'y} et al. \cite{konecny2016federated}, FedFQ \cite{li2024fedfq} & Rút gọn từ tối ưu đa bit & Chỉ dùng 2 mức FP16/FP32: nén ma trận lớn, giữ nguyên FP32 cho lớp chuẩn hóa và bias để hội tụ ổn định. \\
+\textbf{3. Communication} & Kone{\v{c}}n{\'y} et al. \cite{konecny2016federated}, FedFQ \cite{li2024fedfq} & Rút gọn từ tối ưu đa bit & Rút gọn về hai mức FP16/FP32: nén ma trận trọng số lớn, giữ FP32 cho lớp chuẩn hóa và bias để hội tụ ổn định. \\
 \addlinespace
 \textbf{4. Stragglers} & FedCS \cite{nishio2019client} & Kế thừa khái niệm deadline & Dùng ngưỡng thời gian vòng $T_{\text{deadline}}$ để mô phỏng nút rớt vòng và quan sát thiên lệch \textit{selection bias}. \\
 \addlinespace
-\textbf{5. Security} & Fang et al. \cite{fang2020local}, Yin et al. \cite{yin2018byzantine} & Biến thể đơn giản; dùng sẵn Flower & Tấn công đảo dấu không cần biết nút khác; phòng thủ dùng thẳng \texttt{FedMedian} và \texttt{FedTrimmedAvg}. \\
+\textbf{5. Security} & Fang et al. \cite{fang2020local}, Yin et al. \cite{yin2018byzantine} & Biến thể đơn giản; dùng sẵn Flower & Dùng tấn công đảo dấu cục bộ không thông đồng; phòng thủ dùng trực tiếp \texttt{FedMedian} và \texttt{FedTrimmedAvg}. \\
 \addlinespace
-\textbf{6. Privacy} & Abadi et al. \cite{abadi2016deep}, Andrew et al. \cite{andrew2021differentially} & Chuyển cấp client; rút gọn AGC-DP & Thêm nhiễu ở mức cập nhật thiết bị cuối vòng; ngưỡng cắt tự trượt theo phân vị $Q_q$ mà không thêm pha giao tiếp riêng. \\
+\textbf{6. Privacy} & Abadi et al. \cite{abadi2016deep}, Andrew et al. \cite{andrew2021differentially} & Chuyển cấp client; rút gọn AGC-DP & Chuyển DP lên mức cập nhật client cuối vòng; rút gọn ngưỡng cắt trượt theo phân vị $Q_q$ không thêm pha giao tiếp riêng. \\
 \bottomrule
 \end{tabularx}
 \end{table}

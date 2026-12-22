@@ -1,0 +1,9 @@
+\section{Future Works}
+\label{sec:conclusions_future}
+
+Từ nền tảng nguyên mẫu hiện có, hướng phát triển tiếp theo tập trung vào ba nội dung thiết thực:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{Mở rộng kiểm chứng dữ liệu và cấu hình:} Thực thi cùng bộ 22 kịch bản trên tập dữ liệu \texttt{CICIoT2023} ($5.11$ triệu dòng) khi có đủ tài nguyên tính toán, đồng thời bổ sung chạy nhiều hạt giống ngẫu nhiên để đánh giá độ ổn định của kết quả.
+    \item \textbf{Thử nghiệm phối hợp đa mô-đun:} Kết hợp một số cặp mô-đun sát thực tế (như \textit{nút chậm + Non-IID nặng} hoặc \textit{nén truyền thông + DP}) nhằm quan sát rõ hơn các đánh đổi chéo trên cùng một cấu hình.
+    \item \textbf{Bổ sung phương pháp qua giao diện cắm ghép:} Cài đặt và đánh giá thêm các cơ chế tham chiếu mới (như đầu độc dữ liệu qua \texttt{poison\_data} hoặc tuyển chọn nút qua \texttt{select\_clients}) bằng cách kế thừa các lớp hợp đồng trong \texttt{src/base/modules.py} và nạp qua YAML/\texttt{FLModules} mà không thay đổi lõi mô phỏng.
+\end{enumerate}

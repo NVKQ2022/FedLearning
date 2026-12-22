@@ -81,3 +81,9 @@ scratch/
 *.fdb_latexmk
 *.synctex.gz
 
+# Archived legacy experiments & runtime Web UI artifacts
+old/
+configs/webui_runs/
+scenarios/webui_runs/
+~$*
+

@@ -1,0 +1,30 @@
+\subsection{Module 3: Communication Efficiency}
+\label{subsec:results_m3}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả Mô-đun~3 (băng thông hẹp $0.5\text{ Mbps}$, nền \texttt{Dirichlet} $\alpha=0.5$).}
+\label{tab:ch4_m3}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{l | r r r | r r r}
+\toprule
+ & \multicolumn{3}{c|}{\textbf{Bộ A: Edge-IIoTset (ResNet)}} & \multicolumn{3}{c}{\textbf{Bộ B: TON\_IoT (1D-CNN)}} \\
+\textbf{Phương pháp nén trọng số} & \textbf{Upload (MB)} & \textbf{SimC (s)} & \textbf{F1 (\%)} & \textbf{Upload (MB)} & \textbf{SimC (s)} & \textbf{F1 (\%)} \\
+\midrule
+\texttt{m3\_01\_noop\_fp32} (không nén) & 11.662 & 40.16 & \textbf{69.40} & 3.605 & 12.86 & 79.62 \\
+\texttt{m3\_02\_fp16} (ép 16-bit toàn bộ) & \textbf{5.831} & \textbf{20.40} & 67.96 & \textbf{1.803} & \textbf{6.74} & 79.93 \\
+\texttt{m3\_03\_layer\_adaptive} (lai FP16/32) & \textbf{5.959} & \textbf{20.83} & 68.81 & \textbf{1.830} & \textbf{6.83} & \textbf{80.23} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:} Trên cùng đường truyền $0.5\text{ Mbps}$, cả hai bộ nén đều \textbf{giảm khoảng một nửa} dung lượng tải lên lẫn thời gian mạng trong khi giữ sát chất lượng phân loại: \texttt{FP16} cắt đúng $50.0\%$ dung lượng ($11.662 \to 5.831\text{ MB}$ và $3.605 \to 1.803\text{ MB}$) và cắt $\sim 48\text{--}49\%$ thời gian truyền; \texttt{LayerAdaptive} cắt gần tương đương ($\sim 49\%$) nhưng nhờ giữ \texttt{FP32} cho các vector \textit{bias} và chuẩn hóa nên đạt \texttt{F1} cao hơn \texttt{FP16} trên cả hai bộ ($68.81\%$ so với $67.96\%$ ở Bộ~A, và $80.23\%$ so với $79.93\%$ ở Bộ~B). Riêng ở Bộ~A, lớp hiếm \texttt{Fingerprinting} được giữ ở mức $73.0\%$ so với $67.0\%$ của \texttt{FP16} và $67.5\%$ của \texttt{NoOp} (Hình~\ref{fig:ch4_m3}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig_ch4_m3.png}
+    \caption{Biểu đồ kết quả Mô-đun~3 tại băng thông $0.5\text{ Mbps}$: (a) dung lượng tải lên thực tế và (b) thời gian mạng giả lập.}
+    \label{fig:ch4_m3}
+\end{figure}

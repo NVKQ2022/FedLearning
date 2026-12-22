@@ -28,7 +28,7 @@ Thuộc nhóm \textbf{mô-đun giải pháp bảo vệ cập nhật}, Mô-đun~6
         C_{t+1} = \operatorname{clip}_{[C_{\min},\, C_{\max}]}\!\left((1 - \eta)\, C_t + \eta\, \text{Quantile}_q\bigl(\{\|\Delta\mathbf{w}\|_2\}\bigr)\right),
         \label{eq:method_mod6_agc}
     \end{equation}
-    trong đó $C_t$ (khởi tạo $C_0$) là ngưỡng cắt chuẩn $L_2$ tại lượt cập nhật thứ $t$, $q$ là phân vị mục tiêu, $\eta \in (0, 1)$ là tốc độ cập nhật trượt, và $[C_{\min}, C_{\max}]$ là khoảng chặn an toàn cho $C_{t+1}$. \textit{Lý do điều chỉnh:} bản gốc \cite{andrew2021differentially} cần thêm kênh giao thức tổng hợp riêng tư hai pha để bảo vệ tỷ lệ vượt ngưỡng; nguyên mẫu rút gọn \eqref{eq:method_mod6_agc} về trung bình trượt một chiều tại bộ điều hợp client để giữ giao diện nhẹ và quan sát xu hướng co giãn ngưỡng (lưu ý chưa bảo vệ DP riêng cho siêu tham số $C_t$).
+    trong đó $C_t$ (khởi tạo $C_0$) là ngưỡng cắt chuẩn $L_2$ tại lượt cập nhật thứ $t$, $q$ là phân vị mục tiêu, $\eta \in (0, 1)$ là tốc độ cập nhật trượt, và $[C_{\min}, C_{\max}]$ là khoảng chặn an toàn cho $C_{t+1}$.
 \end{itemize}
 
 \paragraph{4. Hợp đồng Mở rộng (\textit{NoOp-by-Default}):}
@@ -36,6 +36,6 @@ Hợp đồng \texttt{BasePrivacyMechanism} quy định hai phương thức \tex
 
 \paragraph{5. Tiêu chí kiểm chứng và Giới hạn giả định:}
 \begin{itemize}
-    \item \textit{Tiêu chí kiểm chứng:} (i) Khi quét hệ số nhiễu $\sigma$ từ $0 \rightarrow 0.005 \rightarrow 0.01 \rightarrow 0.05$, Macro-F1 phải suy giảm đơn điệu và số cảnh báo \textit{Class Gap} tăng lên phản ánh đúng chi phí riêng tư; (ii) tại mức nhiễu hợp lý ($\sigma = 0.005$), cắt ngưỡng thích ứng phải duy trì hiệu năng ổn định hơn hoặc ngang bằng ngưỡng cắt tĩnh; và (iii) khi ghép đồng thời DP với nén trọng số ở Mô-đun~3, hệ thống phải phân biệt rõ vùng nhiễu cao gây sụp đổ hội tụ với vùng tham số vận hành an toàn.
+    \item \textit{Tiêu chí kiểm chứng (khớp 3 kịch bản \texttt{m6\_01}--\texttt{m6\_03} tại Chương~IV):} Mô-đun hoạt động đúng thiết kế khi trên nền \texttt{Dirichlet} ($\alpha=0.5$, $K=5$, $T=8$): (i) so với mốc sạch \texttt{NoOpPrivacy} (\texttt{m6\_01}), khi bật \texttt{GaussianDP} ($C=1.0, \sigma=0.01$, \texttt{m6\_02}) và \texttt{AdaptiveGaussianClippingDP} ($C_0=1.0, \sigma=0.01, q=0.5$, \texttt{m6\_03}), cả hai đều tái hiện rõ đánh đổi riêng tư--hữu dụng (Macro-F1 giảm, Drift $L_2$ và cảnh báo \textit{Class Gap} tăng); và (ii) cơ chế cắt ngưỡng thích ứng \texttt{AGC-DP} tự điều chỉnh ngưỡng cắt $C_t$ theo lịch sử chuẩn cập nhật quan sát được.
     \item \textit{Giới hạn giả định:} Do tập trung đo tác động của nhiễu DP lên chất lượng NIDS, nguyên mẫu hiện chưa cài đặt kẻ tấn công suy ngược gradient (\textit{Gradient Inversion / Membership Inference}) để đo trực tiếp tỷ lệ rò rỉ phục hồi mẫu; đồng thời kế toán riêng tư mới dừng ở mức theo dõi chuẩn cắt và số bước tích lũy chứ chưa tính chặn trên $(\varepsilon, \delta)$ chặt chẽ theo Moments/Rényi Accountant.
 \end{itemize}

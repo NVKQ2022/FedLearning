@@ -1,0 +1,30 @@
+\subsection{Module 2: Systems Heterogeneity}
+\label{subsec:results_m2}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả Mô-đun~2 (nền \texttt{Dirichlet} $\alpha=0.5$, đối chiếu hạ tầng đồng nhất và 5 tầng).}
+\label{tab:ch4_m2}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{l | r r r r | r r r r}
+\toprule
+ & \multicolumn{4}{c|}{\textbf{Bộ A: Edge-IIoTset (ResNet)}} & \multicolumn{4}{c}{\textbf{Bộ B: TON\_IoT (1D-CNN)}} \\
+\textbf{Cấu hình hạ tầng / chiến lược} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{SimC (s)} & \textbf{P95/Avg} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{SimC (s)} & \textbf{P95/Avg} \\
+\midrule
+\texttt{m2\_01\_homogeneous} (\texttt{FedAvg}) & 66.80 & 3.597 & 2.11 & 1.12 & 78.93 & 2.495 & 0.77 & 1.50 \\
+\texttt{m2\_02\_hetero\_5tier} (\texttt{FedAvg}) & 66.94 & 3.215 & \textbf{84.75} & \textbf{2.19} & 80.08 & 2.178 & \textbf{27.83} & \textbf{2.16} \\
+\texttt{m2\_03\_fedprox\_mu005} (\texttt{FedProx}) & 64.38 & \textbf{0.940} & 84.75 & 2.14 & 69.59 & \textbf{0.770} & 27.83 & 1.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:} Khi bật hồ sơ thiết bị 5 tầng (\texttt{m2\_02}), thời gian truyền mạng giả lập (\texttt{SimC}) tăng vọt gấp hàng chục lần ($2.11 \to 84.75\text{ s}$ và $0.77 \to 27.83\text{ s}$), độ lệch nút chậm \texttt{P95/Avg} vượt $2.1\times$ và bộ giám sát phát hiện đúng \textbf{2 cảnh báo vượt RAM} trên cả hai bộ (trong khi bản đồng nhất bằng $0$). Khi chạy kèm thành phần nền \texttt{FedProx} ($\mu=0.05$), độ trôi dạt tham số \texttt{Drift} giảm khoảng \textbf{$3\times$} ($3.215 \to 0.940$ và $2.178 \to 0.770$), đổi lại \texttt{F1} giảm nhẹ do ràng buộc $\mu$ hơi chặt (Hình~\ref{fig:ch4_m2}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig_ch4_m2.png}
+    \caption{Biểu đồ kết quả Mô-đun~2: (a) thời gian mạng giả lập tăng mạnh dưới hồ sơ 5 tầng và (b) giảm \texttt{Drift $L_2$} khi dùng kèm \texttt{FedProx}.}
+    \label{fig:ch4_m2}
+\end{figure}

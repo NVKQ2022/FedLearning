@@ -5,8 +5,31 @@ Nguyên mẫu được hiện thực bằng ngôn ngữ Python theo kiến trúc
 
 Để hỗ trợ vận hành thực nghiệm thuận tiện và minh bạch, nguyên mẫu tích hợp \textbf{giao diện Web UI} chạy trên nền \textbf{FastAPI}:
 \begin{itemize}
-    \item \textbf{Quản lý và khởi chạy kịch bản:} Duyệt danh sách tệp cấu hình có sẵn, nạp hoặc chỉnh sửa trực tiếp tham số YAML, phân bổ số luồng CPU cho Ray VCE, khóa hạt giống ngẫu nhiên và theo dõi nhật ký chạy theo thời gian thực.
-    \item \textbf{Bộ lọc thí nghiệm theo nhóm:} Phân loại và lọc nhanh các lần chạy theo từng trục vấn đề (phân phối dữ liệu, trôi dạt tham số, hệ thống/mạng, mở rộng quy mô, bảo mật, riêng tư hoặc đa bộ dữ liệu).
-    \item \textbf{Quan sát đa tầng client--server:} Hiển thị đồng thời đường cong hội tụ toàn cục qua từng vòng (\textit{Accuracy}, \textit{Macro-F1}, \textit{Drift $L_2$}, tải truyền thông thực tế, tỷ số nút chậm $P_{95}/\text{Avg}$, tỷ lệ rớt vòng), hồ sơ tài nguyên từng nút biên, phân bố lớp cục bộ và báo cáo cảnh báo \textit{Local--Global Class Gap}.
+    \item \textbf{Quản lý và khởi chạy kịch bản (\textit{Scenario Builder} \& \textit{Run / YAML Studio}):} Duyệt danh sách tệp cấu hình có sẵn, dựng kịch bản trực quan từ các preset huấn luyện và hồ sơ thiết bị 5 tầng hoặc chỉnh sửa trực tiếp YAML, phân bổ số luồng CPU cho Ray VCE, khóa hạt giống ngẫu nhiên và theo dõi nhật ký chạy theo thời gian thực (lưu lịch sử job qua các phiên).
+    \item \textbf{Bộ lọc và so sánh đa kịch bản (\textit{Compare Scenarios}):} Phân loại nhanh theo nhóm thư mục, bộ dữ liệu, chiến lược FL và huy hiệu mô-đun đang bật; hỗ trợ đối chiếu bảng KPI và chồng đường cong hội tụ, \textit{Drift $L_2$} và \textit{Effective Upload} giữa nhiều kịch bản.
+    \item \textbf{Quan sát đa tầng client--server (\textit{Observation Explorer}):} Hiển thị đồng thời đường cong hội tụ toàn cục qua từng vòng (\textit{Accuracy}, \textit{Macro-F1}, \textit{Drift $L_2$}, tải truyền thông thực tế sau nén, thời gian tính toán--truyền mạng FedScale, tỷ số nút chậm $P_{95}/\text{Avg}$, tỷ lệ rớt vòng), hồ sơ tài nguyên từng nút biên và báo cáo cảnh báo \textit{Local--Global Class Gap}.
 \end{itemize}
+
+Hình~\ref{fig:webui_obs}, Hình~\ref{fig:webui_cmp} và Hình~\ref{fig:webui_bld} minh họa trực tiếp ba màn hình chính của giao diện Web UI chạy trên dữ liệu thực nghiệm của khóa luận.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig_webui_observation.png}
+    \caption[Giao diện Observation Explorer trên dữ liệu thực nghiệm]{Giao diện \textit{Observation Explorer} hiển thị chi tiết kịch bản \texttt{m4\_02\_deadline\_drop\_10s} (Edge-IIoTset) với các chỉ số M3/M4, huy hiệu mô-đun đang bật và cảnh báo \textit{Class Gap}.}
+    \label{fig:webui_obs}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig_webui_compare.png}
+    \caption{Giao diện \textit{Compare Scenarios} đối chiếu đồng thời 5 kịch bản Mô-đun~5 (tấn công \texttt{SignFlip} và phòng thủ \texttt{FedMedian}/\texttt{FedTrimmedAvg}).}
+    \label{fig:webui_cmp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig_webui_builder.png}
+    \caption{Giao diện \textit{Scenario Builder} cung cấp sẵn bộ preset huấn luyện, hồ sơ phần cứng 5 tầng và khung xem trước YAML tự sinh.}
+    \label{fig:webui_bld}
+\end{figure}
 

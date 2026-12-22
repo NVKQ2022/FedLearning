@@ -1,0 +1,9 @@
+\section{Limitations}
+\label{sec:conclusions_limitations}
+
+Bên cạnh những kết quả đạt được, nguyên mẫu vẫn tồn tại một số giới hạn cần được ghi nhận trung thực:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{Phạm vi mô phỏng logic:} Bộ ước lượng kiểu FedScale giúp lặp kịch bản nhanh và ổn định trên CPU, nhưng chưa mô phỏng chi tiết tầng gói tin (nghẽn TCP động, tranh chấp kênh vô tuyến) hoặc chi phí CPU thực tế của thao tác nén/giải nén trên thiết bị nhúng.
+    \item \textbf{Phạm vi kịch bản thực nghiệm:} Chương~IV kiểm chứng độc lập từng mô-đun với đơn hạt giống (\texttt{seed=42}), quy mô $K=5, T=8$ trên hai bộ dữ liệu đầy đủ (\texttt{Edge-IIoTset}, \texttt{TON\_IoT}) nhằm ưu tiên tính rõ ràng và giới hạn tài nguyên CPU; bộ \texttt{CICIoT2023} ($5.11$ triệu dòng) hiện mới dừng ở mức hỗ trợ trong đường ống tiền xử lý.
+    \item \textbf{Độ phức tạp của cơ chế tham chiếu:} Các thuật toán tích hợp sẵn dừng ở mức tham chiếu minh họa cho kiến trúc \textit{NoOp-by-Default}: tấn công \texttt{SignFlip} chưa xét kịch bản thông đồng hoặc đầu độc dữ liệu (\texttt{poison\_data}); cơ chế DP hoạt động ở cấp client chưa kèm mô phỏng tấn công suy ngược; chính sách xử lý nút chậm dừng ở mô hình đồng bộ theo vòng.
+\end{itemize}

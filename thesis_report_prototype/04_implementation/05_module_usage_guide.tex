@@ -28,9 +28,9 @@ Bảng~\ref{tab:impl_usage_matrix} tóm tắt nhanh cách kích hoạt và lớp
 \addlinespace
 \textbf{3. Comm. Efficiency} & \texttt{modules.\-compressor} & Trường \texttt{compressor} & \texttt{BaseCompressor} (\texttt{compress}, \texttt{decompress}) \\
 \addlinespace
-\textbf{4. Stragglers} & \texttt{modules.\-client\_policy}, \texttt{fraction\_fit} & Trường \texttt{client\_policy} & \texttt{BaseClientPolicy} (\texttt{should\_drop}, \texttt{select\_clients}) \\
+\textbf{4. Stragglers} & \texttt{modules.\-client\_policy}, \texttt{fraction\_fit} & Trường \texttt{client\_policy} & \texttt{BaseClientPolicy} (\texttt{should\_drop}) \\
 \addlinespace
-\textbf{5. Security} & \texttt{modules.attack}, \texttt{algorithm} & Trường \texttt{attack} & \texttt{BaseAttack} (\texttt{is\_malicious}, \texttt{poison\_update}, \texttt{poison\_data}) \\
+\textbf{5. Security} & \texttt{modules.attack}, \texttt{algorithm} & Trường \texttt{attack} & \texttt{BaseAttack} (\texttt{is\_malicious}, \texttt{poison\_update}) \\
 \addlinespace
 \textbf{6. Privacy} & \texttt{modules.privacy} & Trường \texttt{privacy} & \texttt{BasePrivacyMechanism} (\texttt{protect\_update}, \texttt{report\_budget}) \\
 \bottomrule

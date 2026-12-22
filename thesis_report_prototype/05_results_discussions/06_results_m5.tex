@@ -1,0 +1,32 @@
+\subsection{Module 5: Security}
+\label{subsec:results_m5}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả Mô-đun~5 (tấn công \texttt{SignFlipAttack} hệ số $s=2.0$, nền \texttt{Dirichlet} $\alpha=0.5$).}
+\label{tab:ch4_m5}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{l | r r r | r r r}
+\toprule
+ & \multicolumn{3}{c|}{\textbf{Bộ A: Edge-IIoTset (ResNet)}} & \multicolumn{3}{c}{\textbf{Bộ B: TON\_IoT (1D-CNN)}} \\
+\textbf{Kịch bản tấn công / phòng thủ} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{Gap} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{Gap} \\
+\midrule
+\texttt{m5\_01\_clean\_fedavg} (không tấn công) & 66.80 & 3.597 & 26 & 78.93 & 2.495 & 9 \\
+\texttt{m5\_02\_signflip\_1of5\_fedavg} ($20\%$) & 49.36 & 4.769 & 88 & 72.53 & 2.889 & 18 \\
+\texttt{m5\_03\_signflip\_1of5\_fedmedian} ($20\%$) & \textbf{58.36} & 3.806 & 34 & \textbf{79.47} & 2.830 & 17 \\
+\texttt{m5\_04\_signflip\_1of5\_fedtrimmed} ($20\%$) & \textbf{59.20} & 3.878 & 50 & \textbf{80.11} & 2.683 & 24 \\
+\texttt{m5\_05\_signflip\_3of5\_fedmedian} ($60\%$) & \textbf{4.72} & \textbf{24.941} & \textbf{247} & \textbf{4.34} & \textbf{50.262} & \textbf{126} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:} Khi chỉ có $1/5$ client độc hại ($20\% < 50\%$), phép trung bình thường \texttt{FedAvg} bị kéo tụt mạnh ($66.80\% \to 49.36\%$ ở Bộ~A và $78.93\% \to 72.53\%$ ở Bộ~B). Hai bộ lọc bền vững \texttt{FedMedian} và \texttt{FedTrimmedAvg} đều \textbf{khôi phục rõ rệt} độ chính xác (lên $58.36\text{--}59.20\%$ ở Bộ~A và $79.47\text{--}80.11\%$ ở Bộ~B). Ngược lại, khi nâng số nút độc hại lên $3/5$ ($60\% > 50\%$), \texttt{FedMedian} \textbf{sụp đổ hoàn toàn} xuống chỉ còn $4.72\%$ và $4.34\%$ với \texttt{Drift} tăng vọt --- phản ánh chính xác ngưỡng chịu lỗi lý thuyết $f < K/2$ (Hình~\ref{fig:ch4_m5}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig_ch4_m5.png}
+    \caption{Biểu đồ kết quả Mô-đun~5 dưới tấn công \texttt{SignFlip}: (a) \texttt{Macro-F1} phục hồi ở $20\%$ và sụp đổ ở $60\%$; (b) độ phân kỳ \texttt{Drift $L_2$} tăng đột biến khi vượt $K/2$.}
+    \label{fig:ch4_m5}
+\end{figure}

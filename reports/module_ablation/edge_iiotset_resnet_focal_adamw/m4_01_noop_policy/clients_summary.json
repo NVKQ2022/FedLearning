@@ -1,0 +1,52 @@
+[
+  {
+    "client_id": 0,
+    "samples": 19621,
+    "train_samples": 15696,
+    "val_samples": 3925,
+    "test_samples": 0,
+    "dominant_class": "DDoS_UDP",
+    "dominant_pct": 24.13,
+    "entropy": 0.7865
+  },
+  {
+    "client_id": 1,
+    "samples": 24160,
+    "train_samples": 19328,
+    "val_samples": 4832,
+    "test_samples": 0,
+    "dominant_class": "Port_Scanning",
+    "dominant_pct": 28.37,
+    "entropy": 0.7705
+  },
+  {
+    "client_id": 2,
+    "samples": 21361,
+    "train_samples": 17088,
+    "val_samples": 4273,
+    "test_samples": 0,
+    "dominant_class": "Normal",
+    "dominant_pct": 34.17,
+    "entropy": 0.7494
+  },
+  {
+    "client_id": 3,
+    "samples": 20037,
+    "train_samples": 16029,
+    "val_samples": 4008,
+    "test_samples": 0,
+    "dominant_class": "DDoS_ICMP",
+    "dominant_pct": 32.62,
+    "entropy": 0.6785
+  },
+  {
+    "client_id": 4,
+    "samples": 25281,
+    "train_samples": 20224,
+    "val_samples": 5057,
+    "test_samples": 0,
+    "dominant_class": "Backdoor",
+    "dominant_pct": 22.34,
+    "entropy": 0.7788
+  }
+]

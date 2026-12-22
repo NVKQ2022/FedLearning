@@ -1,0 +1,91 @@
+experiment:
+  name: m4_01_noop_policy
+  seed: 42
+  device: auto
+data:
+  dataset_name: ton_iot
+  sample_size: null
+  batch_size: 128
+  scaler_type: robust
+model:
+  model_type: tabular_cnn1d
+  hidden_dims:
+  - 128
+  - 64
+  dropout_rate: 0.2
+loss:
+  loss_type: focal_loss
+  focal_gamma: 2.0
+  class_weight_strategy: balanced
+optimizer:
+  optimizer_type: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+federated:
+  algorithm:
+    name: fedavg
+  num_clients: 5
+  num_rounds: 8
+  local_epochs: 2
+  fraction_fit: 1.0
+  client_profiles:
+    default:
+      cpu_limit: 2.0
+      memory_limit: 2g
+      bandwidth_mbps: 10.0
+      latency_ms: 20.0
+      jitter_ms: 5.0
+      packet_loss_pct: 0.0
+    0:
+      name: strong_gateway
+      cpu_limit: 4.0
+      memory_limit: 4g
+      bandwidth_mbps: 50.0
+      latency_ms: 10.0
+      jitter_ms: 2.0
+      packet_loss_pct: 0.0
+      local_epochs: 2
+    1:
+      name: mid_edge_box
+      cpu_limit: 2.0
+      memory_limit: 2g
+      bandwidth_mbps: 10.0
+      latency_ms: 25.0
+      jitter_ms: 5.0
+      packet_loss_pct: 0.5
+      local_epochs: 2
+    2:
+      name: arm_gateway
+      cpu_limit: 1.0
+      memory_limit: 1g
+      bandwidth_mbps: 2.0
+      latency_ms: 60.0
+      jitter_ms: 10.0
+      packet_loss_pct: 1.0
+      local_epochs: 2
+    3:
+      name: constrained_rpi
+      cpu_limit: 0.5
+      memory_limit: 512m
+      bandwidth_mbps: 0.5
+      latency_ms: 150.0
+      jitter_ms: 25.0
+      packet_loss_pct: 3.0
+      local_epochs: 1
+    4:
+      name: weak_lte_sensor
+      cpu_limit: 0.25
+      memory_limit: 256m
+      bandwidth_mbps: 0.25
+      latency_ms: 300.0
+      jitter_ms: 50.0
+      packet_loss_pct: 5.0
+      local_epochs: 1
+modules:
+  data_distribution:
+    type: dirichlet
+    alpha: 0.5
+    min_samples_per_client: 100
+    max_retries: 50
+  client_policy:
+    type: none

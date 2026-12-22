@@ -1,0 +1,52 @@
+[
+  {
+    "client_id": 0,
+    "samples": 40018,
+    "train_samples": 32014,
+    "val_samples": 8004,
+    "test_samples": 0,
+    "dominant_class": "dos",
+    "dominant_pct": 23.46,
+    "entropy": 0.8575
+  },
+  {
+    "client_id": 1,
+    "samples": 20788,
+    "train_samples": 16630,
+    "val_samples": 4158,
+    "test_samples": 0,
+    "dominant_class": "backdoor",
+    "dominant_pct": 26.43,
+    "entropy": 0.7928
+  },
+  {
+    "client_id": 2,
+    "samples": 20592,
+    "train_samples": 16473,
+    "val_samples": 4119,
+    "test_samples": 0,
+    "dominant_class": "ddos",
+    "dominant_pct": 19.97,
+    "entropy": 0.8813
+  },
+  {
+    "client_id": 3,
+    "samples": 28750,
+    "train_samples": 23000,
+    "val_samples": 5750,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 54.45,
+    "entropy": 0.5962
+  },
+  {
+    "client_id": 4,
+    "samples": 37582,
+    "train_samples": 30065,
+    "val_samples": 7517,
+    "test_samples": 0,
+    "dominant_class": "scanning",
+    "dominant_pct": 30.1,
+    "entropy": 0.7264
+  }
+]

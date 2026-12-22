@@ -1,0 +1,52 @@
+[
+  {
+    "client_id": 0,
+    "samples": 29546,
+    "train_samples": 23636,
+    "val_samples": 5910,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 23.69,
+    "entropy": 0.9354
+  },
+  {
+    "client_id": 1,
+    "samples": 29546,
+    "train_samples": 23636,
+    "val_samples": 5910,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 23.69,
+    "entropy": 0.9354
+  },
+  {
+    "client_id": 2,
+    "samples": 29546,
+    "train_samples": 23636,
+    "val_samples": 5910,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 23.69,
+    "entropy": 0.9354
+  },
+  {
+    "client_id": 3,
+    "samples": 29546,
+    "train_samples": 23636,
+    "val_samples": 5910,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 23.69,
+    "entropy": 0.9354
+  },
+  {
+    "client_id": 4,
+    "samples": 29546,
+    "train_samples": 23636,
+    "val_samples": 5910,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 23.69,
+    "entropy": 0.9354
+  }
+]

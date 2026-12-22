@@ -1,0 +1,30 @@
+\subsection{Module 6: Privacy Protection}
+\label{subsec:results_m6}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả Mô-đun~6 (riêng tư vi phân cấp client, $\sigma=0.01$, nền \texttt{Dirichlet} $\alpha=0.5$).}
+\label{tab:ch4_m6}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{l | r r r | r r r}
+\toprule
+ & \multicolumn{3}{c|}{\textbf{Bộ A: Edge-IIoTset (ResNet)}} & \multicolumn{3}{c}{\textbf{Bộ B: TON\_IoT (1D-CNN)}} \\
+\textbf{Cơ chế bảo vệ riêng tư} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{Gap} & \textbf{F1 (\%)} & \textbf{Drift} & \textbf{Gap} \\
+\midrule
+\texttt{m6\_01\_noop\_privacy} (không nhiễu) & 66.80 & 3.597 & 26 & 78.93 & 2.495 & 9 \\
+\texttt{m6\_02\_gaussian\_dp} (cắt tĩnh $C=1.0$) & 59.09 & 4.653 & 79 & 49.59 & 4.653 & 113 \\
+\texttt{m6\_03\_adaptive\_gaussian\_dp} (trượt $C_t$) & 56.76 & 4.560 & \textbf{74} & \textbf{57.10} & 4.659 & \textbf{94} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phân tích kết quả:} Khi bật cơ chế cắt chuẩn và cộng nhiễu Gaussian ($\sigma=0.01$), cả hai bộ dữ liệu đều thể hiện rõ \textbf{sự đánh đổi giữa quyền riêng tư và độ chính xác}: \texttt{F1} giảm từ $66.80\% \to 56.76\text{--}59.09\%$ (Bộ~A) và từ $78.93\% \to 49.59\text{--}57.10\%$ (Bộ~B), kéo theo \texttt{Drift} và cảnh báo \texttt{Gap} tăng mạnh. Cơ chế cắt ngưỡng thích ứng \texttt{AGC-DP} giảm được số cảnh báo \texttt{Gap} ở cả hai bộ ($79 \to 74$ và $113 \to 94$), riêng trên \texttt{TON\_IoT} giúp tăng \texttt{F1} rõ rệt ($+7.51\%$ so với cắt tĩnh); trên \texttt{Edge-IIoTset}, \texttt{AGC-DP} thấp hơn nhẹ ($-2.33\%$) do chuẩn cập nhật lớn hơn khiến ngưỡng $C_t$ tự nâng và làm nhiễu mạnh hơn đôi chút (Hình~\ref{fig:ch4_m6}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig_ch4_m6.png}
+    \caption{Biểu đồ kết quả Mô-đun~6 ($\sigma=0.01$): (a) đánh đổi riêng tư--hữu dụng trên \texttt{Macro-F1} và (b) gia tăng cảnh báo \texttt{Class-Gap}.}
+    \label{fig:ch4_m6}
+\end{figure}

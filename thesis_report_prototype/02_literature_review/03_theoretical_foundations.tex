@@ -1,6 +1,6 @@
 \section{Theoretical Foundations of Six FL Modules}
 \label{sec:lit_six_domains}
-Nhằm bảo đảm nguyên mẫu mô phỏng phản ánh đầy đủ bức tranh đa chiều của Học Liên đoàn thực tế thay vì chỉ tập trung vào một góc nhìn thuật toán đơn lẻ, cơ sở lý thuyết được tổ chức theo sáu trục mô-đun phân tách rõ hai vai trò: \textbf{hai mô-đun mô phỏng môi trường nền} (\textit{Statistical Heterogeneity} và \textit{Systems Heterogeneity}, tái tạo điều kiện dữ liệu và hạ tầng biên một cách gọn nhẹ, minh bạch mà không đặt mục tiêu đề xuất giải pháp mới cho chúng) và \textbf{bốn mô-đun vận hành--bảo vệ} (\textit{Communication Efficiency}, \textit{Stragglers \& Client Participation}, \textit{Security}, \textit{Privacy}) có tích hợp điểm mở rộng giải pháp tham chiếu.
+Nhằm bảo đảm nguyên mẫu mô phỏng phản ánh đầy đủ bức tranh đa chiều của Học Liên đoàn thực tế thay vì chỉ tập trung vào một góc nhìn thuật toán đơn lẻ, cơ sở lý thuyết được tổ chức theo sáu trục mô-đun phân tách rõ hai vai trò: \textbf{hai mô-đun mô phỏng môi trường nền} (\textit{Statistical Heterogeneity} và \textit{Systems Heterogeneity}, tái tạo điều kiện dữ liệu và hạ tầng biên một cách tường minh) và \textbf{bốn mô-đun vận hành--bảo vệ} (\textit{Communication Efficiency}, \textit{Stragglers \& Client Participation}, \textit{Security}, \textit{Privacy}) có tích hợp điểm mở rộng giải pháp tham chiếu.
 
 Trước khi đi vào từng mô-đun, nền tảng chung của cả sáu trục là thuật toán \textbf{Federated Averaging (FedAvg)} \cite{mcmahan2017communication}: với $K$ nút biên sở hữu các tập dữ liệu rời nhau $\mathcal{D}_1, \dots, \mathcal{D}_K$ ($n_k = |\mathcal{D}_k|$, $N = \sum_{k=1}^{K} n_k$), mục tiêu tối ưu phân tán tổng quát và quy tắc cập nhật toàn cục tại vòng $t$ có dạng:
 \begin{equation}
@@ -74,12 +74,4 @@ Mặc dù không chia sẻ lưu lượng thô, các cập nhật trọng số v�
 trong đó $\tilde{\mathbf{w}}_k$ là trọng số sau bảo vệ, $\mathbf{w}^{(t)}$ là trọng số toàn cục vòng $t$, $\Delta\mathbf{w}_k = \mathbf{w}_k - \mathbf{w}^{(t)}$ là hiệu số cập nhật cục bộ, $C_t > 0$ là ngưỡng cắt chuẩn $L_2$, $\sigma \ge 0$ là hệ số nhân nhiễu (\textit{noise multiplier}), $\boldsymbol{\xi}_k$ là vector nhiễu Gaussian đẳng hướng, và $\mathbf{I}$ là ma trận đơn vị.
 
 Khó khăn thực tế của Gaussian DP cố định là giá trị chuẩn $L_2$ của vector cập nhật biến thiên mạnh qua từng giai đoạn hội tụ và tăng vọt dưới dữ liệu Non-IID: chọn $C$ quá nhỏ dễ gây thiên lệch cắt (\textit{clipping bias}), còn chọn $C$ quá lớn lại làm phương sai nhiễu $(\sigma C)^2$ tăng mạnh. Để khắc phục, Andrew et al. \cite{andrew2021differentially} đề xuất cơ chế \textbf{Adaptive Clipping DP}, sử dụng phân vị mục tiêu $Q_q$ của phân phối chuẩn $L_2$ để tự động điều chỉnh $C_t$ qua các vòng huấn luyện (cách điều chỉnh cụ thể cho kiến trúc nguyên mẫu được trình bày tại Chương~III).
-
-\subsection{Cross-Module Interactions and Trade-offs}
-Một điểm yếu phổ biến trong các nghiên cứu thuật toán rời rạc là giả định các cải tiến ở từng mô-đun cộng hưởng tuyến tính với nhau. Thực tế, sáu mô-đun FL tồn tại những mâu thuẫn nội tại bắt buộc phải kiểm chứng đồng thời trên cùng một nguyên mẫu:
-\begin{itemize}
-    \item \textbf{Stragglers \& Dropout $\leftrightarrow$ Statistical Heterogeneity:} Khi bật chính sách loại bỏ nút chậm theo hạn chót \eqref{eq:lit_straggler} trên dữ liệu Non-IID, các nút biên tài nguyên yếu thường xuyên bị loại sẽ làm mất hẳn mẫu huấn luyện của những lớp tấn công chỉ xuất hiện tại các nút đó.
-    \item \textbf{Privacy Noise $\leftrightarrow$ Communication Quantization:} Khi áp dụng nhiễu Gaussian DP \eqref{eq:lit_dp} đồng thời với nén trọng số \eqref{eq:lit_layer_quant} trên mô hình biên ít tham số, sai số lượng tử hóa cộng hưởng với nhiễu riêng tư có thể đẩy cập nhật vượt ngưỡng chịu đựng hội tụ.
-    \item \textbf{Byzantine Robustness $\leftrightarrow$ Statistical Skew:} Dưới phân phối lệch nhãn cực đoan ($\alpha = 0.1$), cập nhật hợp lệ của một nút biên chứa lớp hiếm có hướng lệch lớn so với số đông --- dễ bị nhầm với ngoại lai nếu áp dụng bộ lọc kháng tấn công quá chặt.
-\end{itemize}
 

@@ -26,7 +26,7 @@ Trong những năm gần đây, nhiều công trình đã đưa Học Liên đo�
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
     \item \textbf{Flower (\texttt{flwr}) \cite{beutel2020flower} và Ray Virtual Client Engine (Ray VCE):} Đảm nhiệm điều phối vòng giao tiếp FL, cung cấp sẵn các chiến lược tổng hợp chuẩn (\texttt{FedAvg}, \texttt{FedProx}, \texttt{FedMedian}, \texttt{FedTrimmedAvg}) và ảo hóa ghép kênh thời gian hàng chục nút biên trên một máy đơn.
     \item \textbf{PyTorch:} Đảm nhiệm xây dựng và huấn luyện thực tế các mô hình học sâu dạng bảng (\texttt{TabularMLP}, \texttt{TabularResNet} dùng \texttt{LayerNorm}, \texttt{Tabular1DCNN} dùng \texttt{GroupNorm}) cùng hàm mất mát \texttt{MultiClassFocalLoss} tại từng nút biên.
-    \item \textbf{scikit-learn, NumPy và pandas:} Phục vụ đường ống tiền xử lý dữ liệu bảng chống rò rỉ (tách phân tầng 60/10/30, \texttt{RobustScaler}), tính toán biến đổi trọng số ở các mô-đun nén/nhiễu DP và tổng hợp thước đo đánh giá.
+    \item \textbf{scikit-learn, NumPy và pandas:} Phục vụ đường ống tiền xử lý dữ liệu bảng chống rò rỉ (tách phân tầng 70/10/20, \texttt{RobustScaler}), tính toán biến đổi trọng số ở các mô-đun nén/nhiễu DP và tổng hợp thước đo đánh giá.
     \item \textbf{FastAPI:} Nền tảng dịch vụ web bất đồng bộ cho giao diện Web UI, hỗ trợ nạp cấu hình kịch bản, lọc thí nghiệm theo nhóm và theo dõi trực quan các chỉ số máy chủ--nút biên theo từng vòng.
     \item \textbf{YAML / JSON:} Chuẩn đặc tả cấu hình khai báo và lưu trữ ảnh chụp cấu hình kèm telemetry (\texttt{config.json}, lịch sử chỉ số) nhằm bảo đảm khả năng tái lập thực nghiệm.
 \end{itemize}
@@ -55,7 +55,7 @@ FedScale (2022) \cite{lai2022fedscale} & PyTorch + Resource Mgr (Cluster/Mobile)
 \addlinespace
 FLEET (2025) \cite{hamdan2025fleet} & Flower + Containernet + \texttt{tc} & Mạng SDN giả lập ($K \le 35$) & Rất sát tầng vận chuyển OS, nhưng nặng hạ tầng khi chạy nhiều tổ hợp tham số và chưa tích hợp sẵn DP/Nén/Poisoning. \\
 \addlinespace
-\textbf{Prototype đề tài} & \textbf{MLP / ResNet / 1D-CNN, Flower Ray VCE + FedScale} & \textbf{CICIoT2023, Edge-IIoTset, TON\_IoT ($K \le 50$, Web UI)} & \textbf{Một kiến trúc nhẹ thống nhất cho cả $6$ mô-đun, tiền xử lý đa dataset chống rò rỉ, chẩn đoán \textit{Class Gap} và giao diện cắm ghép mở cho nhà nghiên cứu.} \\
+\textbf{Prototype đề tài} & \textbf{ResNet / 1D-CNN (hỗ trợ MLP), Flower Ray VCE + FedScale} & \textbf{Thực nghiệm: Edge-IIoTset, TON\_IoT (hỗ trợ pipeline CICIoT2023; Web UI)} & \textbf{Kiến trúc nhẹ thống nhất cho cả $6$ mô-đun, tiền xử lý đa dataset chống rò rỉ, chẩn đoán \textit{Class Gap} và giao diện cắm ghép mở.} \\
 \bottomrule
 \end{tabularx}
 \end{table}

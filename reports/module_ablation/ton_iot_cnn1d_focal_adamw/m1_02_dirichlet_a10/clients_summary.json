@@ -1,0 +1,52 @@
+[
+  {
+    "client_id": 0,
+    "samples": 30376,
+    "train_samples": 24300,
+    "val_samples": 6076,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 51.09,
+    "entropy": 0.6892
+  },
+  {
+    "client_id": 1,
+    "samples": 22243,
+    "train_samples": 17794,
+    "val_samples": 4449,
+    "test_samples": 0,
+    "dominant_class": "normal",
+    "dominant_pct": 35.01,
+    "entropy": 0.8443
+  },
+  {
+    "client_id": 2,
+    "samples": 43040,
+    "train_samples": 34432,
+    "val_samples": 8608,
+    "test_samples": 0,
+    "dominant_class": "xss",
+    "dominant_pct": 22.46,
+    "entropy": 0.8297
+  },
+  {
+    "client_id": 3,
+    "samples": 30391,
+    "train_samples": 24312,
+    "val_samples": 6079,
+    "test_samples": 0,
+    "dominant_class": "password",
+    "dominant_pct": 36.47,
+    "entropy": 0.7831
+  },
+  {
+    "client_id": 4,
+    "samples": 21680,
+    "train_samples": 17344,
+    "val_samples": 4336,
+    "test_samples": 0,
+    "dominant_class": "ddos",
+    "dominant_pct": 25.41,
+    "entropy": 0.827
+  }
+]

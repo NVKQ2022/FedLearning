@@ -1,13 +1,13 @@
 \section{Benchmark Datasets}
 \label{sec:lit_datasets}
-Trong nghiên cứu NIDS cho IoT, một bộ mô phỏng đáng tin cậy không thể chỉ đánh giá trên một tập dữ liệu nhỏ hoặc tổng hợp nhân tạo mà phải kiểm chứng chéo trên các tập dữ liệu lưu lượng mạng thực đa dạng về quy mô, đặc trưng giao thức và mức độ mất cân bằng lớp. Đề tài lựa chọn ba bộ dữ liệu chuẩn quốc tế thu thập từ testbed IoT/IIoT thực tế là \textbf{CICIoT2023} \cite{neto2023ciciot2023}, \textbf{Edge-IIoTset} \cite{ferrag2022edgeiiotset} và \textbf{TON\_IoT Network} \cite{moustafa2021toniot}.
+Trong nghiên cứu NIDS cho IoT, một bộ mô phỏng đáng tin cậy cần hỗ trợ đánh giá chéo trên các tập dữ liệu lưu lượng mạng thực đa dạng về đặc trưng giao thức và mức độ mất cân bằng lớp. Đường ống tiền xử lý của nguyên mẫu được thiết kế hỗ trợ ba bộ dữ liệu chuẩn quốc tế từ testbed IoT/IIoT gồm \textbf{Edge-IIoTset} \cite{ferrag2022edgeiiotset}, \textbf{TON\_IoT Network} \cite{moustafa2021toniot} và \textbf{CICIoT2023} \cite{neto2023ciciot2023}. Do giới hạn tài nguyên tính toán CPU, toàn bộ thực nghiệm kiểm chứng tại Chương~IV tập trung chạy đầy đủ trên hai bộ \textbf{Edge-IIoTset} và \textbf{TON\_IoT}; bộ \textbf{CICIoT2023} ($5.11$ triệu bản ghi) được trình bày ngắn gọn ở vai trò tham chiếu chuẩn mà đường ống dữ liệu đã tích hợp sẵn cho hướng mở rộng.
 
 \subsection{Overview of the Three Datasets}
 Bảng~\ref{tab:lit_datasets_overview} đối chiếu quy mô, cấu trúc đặc trưng và các thách thức tiền xử lý đặc thù giữa ba tập dữ liệu.
 
 \begin{table}[H]
 \centering
-\caption{Đối chiếu đặc tính kỹ thuật của ba bộ dữ liệu IoT/IIoT NIDS được sử dụng trong nghiên cứu.}
+\caption{Đối chiếu đặc tính kỹ thuật của hai bộ dữ liệu thực nghiệm chính và bộ dữ liệu tham chiếu được đường ống hỗ trợ.}
 \label{tab:lit_datasets_overview}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -15,7 +15,7 @@ Bảng~\ref{tab:lit_datasets_overview} đối chiếu quy mô, cấu trúc đặ
 \toprule
 \textbf{Dataset} & \textbf{Số bản ghi gốc} & \textbf{Cột} & \textbf{Lớp} & \textbf{Kiểu đặc trưng} & \textbf{Thách thức tiền xử lý chống rò rỉ} \\
 \midrule
-\textbf{CICIoT2023} \cite{neto2023ciciot2023} & $5,116,391$ & $39$ & $8$ & Thuần số ở tầng L3/L4 & Phân phối đuôi dài, mất cân bằng $147.11:1$ giữa lớp DDoS và Brute-force. \\
+\textbf{CICIoT2023} \cite{neto2023ciciot2023} \textit{(tham chiếu pipeline)} & $5,116,391$ & $39$ & $8$ & Thuần số ở tầng L3/L4 & Phân phối đuôi dài, mất cân bằng $147.11:1$; thực nghiệm full-suite chuyển sang hướng phát triển. \\
 \addlinespace
 \textbf{Edge-IIoTset} \cite{ferrag2022edgeiiotset} & $157,800$ & $63$ & $15$ & Hỗn hợp số và hạng mục (HTTP/MQTT/Modbus) & Phải loại bỏ cột IP, mốc thời gian, chuỗi payload thô gây rò rỉ danh tính nút thu thập. \\
 \addlinespace
@@ -115,7 +115,7 @@ Từ số liệu thực tế ở Bảng~\ref{tab:lit_ciciot_dist}, Bảng~\ref{t
 \begin{enumerate}
     \item \textbf{Chỉ số Accuracy dễ gây ngộ nhận:} Nếu mô hình bỏ qua hoàn toàn \texttt{Web-based} và \texttt{Brute-force} trên CICIoT2023 (hoặc \texttt{MITM}/\texttt{Fingerprinting} trên Edge-IIoTset và \texttt{mitm} trên TON\_IoT), độ chính xác tổng thể vẫn có thể vượt ngưỡng $80\%\text{--}98\%$ nhờ các lớp thể tích lớn. Do đó, nguyên mẫu bắt buộc phải đặt \textbf{Macro-F1} và \textbf{Minority Recall} làm thước đo trọng tâm.
     \item \textbf{Tính bổ trợ của không gian đặc trưng khác nhau:} CICIoT2023 kiểm tra khả năng xử lý tập dữ liệu thuần số quy mô hàng triệu bản ghi; Edge-IIoTset kiểm tra khả năng lọc bỏ cột định danh nút thu thập trong IIoT đa giao thức; còn TON\_IoT kiểm tra tính toàn vẹn của từ điển mã hóa hạng mục (\textit{categorical encoding}) khi đưa từ tập huấn luyện sang tập kiểm thử độc lập.
-    \item \textbf{Sự cần thiết của kiểm chứng đa miền:} Kết hợp cả ba bộ dữ liệu giúp tách biệt hiện tượng do thiếu thông tin đặc trưng (như \texttt{Web-based} L3/L4 trên CICIoT2023) khỏi hiện tượng mang tính quy luật của thuật toán FL phân tán (lớp thiểu số cục bộ bị pha loãng trên cả ba tập dữ liệu độc lập).
+    \item \textbf{Sự cần thiết của kiểm chứng đa miền:} Trong phạm vi thực nghiệm của khóa luận, việc đối chiếu song song trên cả hai bộ dữ liệu độc lập \texttt{Edge-IIoTset} và \texttt{TON\_IoT} giúp kiểm tra tính nhất quán của nguyên mẫu giữa không gian đặc trưng giao thức IIoT hỗn hợp và log Zeek nhiều trường hạng mục, hạn chế nguy cơ thiên lệch vào một tập dữ liệu duy nhất. Đường ống tiền xử lý đồng thời sẵn sàng cho \texttt{CICIoT2023} khi mở rộng năng lực tính toán.
 \end{enumerate}
 
 \subsection{Protocol Features and Data Leakage Risks}
